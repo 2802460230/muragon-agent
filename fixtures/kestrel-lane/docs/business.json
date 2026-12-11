@@ -1,0 +1,113 @@
+{
+  "id": "kestrel-lane",
+  "name": "Kestrel Lane Electrical",
+  "fictional": true,
+  "disclosure": "Kestrel Lane Electrical is a fictional business used to demonstrate an AI assistant. No real booking is made.",
+  "timezone": "Australia/Sydney",
+  "currency": "AUD",
+  "taxNote": "Prices include GST.",
+  "hours": [
+    {
+      "weekday": 1,
+      "open": "07:00",
+      "close": "15:00"
+    },
+    {
+      "weekday": 2,
+      "open": "07:00",
+      "close": "15:00"
+    },
+    {
+      "weekday": 3,
+      "open": "07:00",
+      "close": "15:00"
+    },
+    {
+      "weekday": 4,
+      "open": "07:00",
+      "close": "15:00"
+    },
+    {
+      "weekday": 5,
+      "open": "07:00",
+      "close": "15:00"
+    },
+    {
+      "weekday": 6,
+      "open": "08:00",
+      "close": "12:00"
+    }
+  ],
+  "visitWindows": {
+    "lengthMinutes": 120,
+    "starts": {
+      "1": [
+        "07:00",
+        "09:00",
+        "11:00",
+        "13:00"
+      ],
+      "2": [
+        "07:00",
+        "09:00",
+        "11:00",
+        "13:00"
+      ],
+      "3": [
+        "07:00",
+        "09:00",
+        "11:00",
+        "13:00"
+      ],
+      "4": [
+        "07:00",
+        "09:00",
+        "11:00",
+        "13:00"
+      ],
+      "5": [
+        "07:00",
+        "09:00",
+        "11:00",
+        "13:00"
+      ],
+      "6": [
+        "08:00",
+        "10:00"
+      ]
+    },
+    "minLeadHours": 18,
+    "horizonDays": 14
+  },
+  "followUp": {
+    "afterDays": 5,
+    "maxMessages": 1
+  },
+  "proposalTtlMinutes": 30,
+  "staffReference": "the boss",
+  "askTimeoutMinutes": 15,
+  "autonomy": {
+    "book": "do",
+    "reschedule": "do",
+    "cancel": "ask",
+    "acceptQuote": "ask",
+    "reminder": "do",
+    "reviewRequest": "do",
+    "reactivation": "ask",
+    "invoiceChase": "ask"
+  },
+  "changeNoticeHours": 24,
+  "deposit": {
+    "overAmount": 2000,
+    "percent": 20
+  },
+  "paymentUrl": "https://pay.example.com/kestrel-lane/{jobId}",
+  "reviewUrl": "https://reviews.example.com/kestrel-lane",
+  "invoiceTermsDays": 14,
+  "reactivateAfterMonths": 12,
+  "source": {
+    "system": "business-docs",
+    "record": "business-settings.json",
+    "synthetic": true
+  }
+}

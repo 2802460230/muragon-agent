@@ -1,0 +1,37 @@
+{
+  "name": "muragon-agent",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "review": "tsx scripts/review.ts",
+    "import": "tsx scripts/import-conversations.ts fixtures/kestrel-lane tests/electrician/replays.json",
+    "chat": "tsx scripts/chat.ts",
+    "live": "tsx scripts/run-tests.ts",
+    "demo": "tsx scripts/serve.ts",
+    "dev": "tsx scripts/serve.ts",
+    "measure": "tsx scripts/measure.ts",
+    "live:checker": "tsx scripts/check-claims.ts",
+    "eval:reviewer": "tsx scripts/eval-reviewer.ts",
+    "sm8:setup": "tsx scripts/servicem8-setup.ts",
+    "sm8:check": "tsx scripts/servicem8-check.ts",
+    "bakeoff": "tsx scripts/bakeoff.ts",
+    "live:confirm": "tsx scripts/check-confirm.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "gpt-tokenizer": "^4.1.2",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  },
+  "type": "module"
+}

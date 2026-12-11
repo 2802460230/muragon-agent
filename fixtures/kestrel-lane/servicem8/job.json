@@ -1,0 +1,102 @@
+[
+  {
+    "uuid": "job-q1",
+    "status": "Quote",
+    "job_address": "4 Example Street, Leichhardt NSW 2040",
+    "job_description": "Install 2 outdoor sensor lights",
+    "company_uuid": "co-1",
+    "date": "2026-12-07",
+    "quote_date": "2026-12-07 14:10:00",
+    "quote_sent": 1,
+    "active": 1,
+    "total_invoice_amount": "640.00"
+  },
+  {
+    "uuid": "job-q2",
+    "status": "Quote",
+    "job_address": "18 Example Road, Stanmore NSW 2048",
+    "job_description": "Replace 10 downlights with LED",
+    "company_uuid": "co-2",
+    "date": "2026-12-08",
+    "quote_date": "2026-12-08 09:30:00",
+    "quote_sent": 1,
+    "active": 1,
+    "total_invoice_amount": "1450.00"
+  },
+  {
+    "uuid": "job-q3",
+    "status": "Quote",
+    "job_address": "7 Example Lane, Petersham NSW 2049",
+    "job_description": "Switchboard upgrade to a new board with safety switches on every circuit",
+    "company_uuid": "co-job-q3",
+    "date": "2026-12-10",
+    "quote_date": "2026-12-10 11:00:00",
+    "quote_sent": 1,
+    "active": 1,
+    "total_invoice_amount": "2850.00"
+  },
+  {
+    "uuid": "job-sched-1",
+    "status": "Work Order",
+    "job_address": "22 Example Avenue, Marrickville NSW 2204",
+    "job_description": "Fault finding: lights in the kitchen keep tripping",
+    "company_uuid": "co-job-sched-1",
+    "date": "2026-12-11",
+    "quote_date": "",
+    "quote_sent": 0,
+    "active": 1
+  },
+  {
+    "uuid": "job-sched-7",
+    "status": "Work Order",
+    "job_address": "3 Example Close, Ashfield NSW 2131",
+    "job_description": "Install 2 extra double power points in the study",
+    "company_uuid": "co-job-sched-7",
+    "date": "2026-12-12",
+    "quote_date": "",
+    "quote_sent": 0,
+    "active": 1
+  },
+  {
+    "uuid": "job-c1",
+    "status": "Completed",
+    "job_address": "9 Example Parade, Dulwich Hill NSW 2203",
+    "job_description": "Replace 4 smoke alarms with interconnected units",
+    "company_uuid": "co-job-c1",
+    "date": "2026-12-11",
+    "quote_date": "",
+    "quote_sent": 0,
+    "active": 1,
+    "completion_date": "2026-12-11 13:30:00",
+    "total_invoice_amount": "420.00",
+    "payment_received": 1
+  },
+  {
+    "uuid": "job-c2",
+    "status": "Completed",
+    "job_address": "15 Example Crescent, Summer Hill NSW 2130",
+    "job_description": "Install a ceiling fan in the main bedroom",
+    "company_uuid": "co-job-c2",
+    "date": "2026-11-20",
+    "quote_date": "",
+    "quote_sent": 0,
+    "active": 1,
+    "completion_date": "2026-11-20 12:00:00",
+    "total_invoice_amount": "380.00",
+    "payment_received": 0
+  },
+  {
+    "uuid": "job-c3",
+    "status": "Completed",
+    "job_address": "30 Example Street, Haberfield NSW 2045",
+    "job_description": "Safety inspection of the switchboard",
+    "company_uuid": "co-job-c3",
+    "date": "2025-10-02",
+    "quote_date": "",
+    "quote_sent": 0,
+    "active": 1,
+    "completion_date": "2025-10-02 10:00:00",
+    "total_invoice_amount": "260.00",
+    "payment_received": 1
+  }
+]

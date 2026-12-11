@@ -1,0 +1,12 @@
+node_modules
+.env
+.env.*
+!.env.example
+traces/
+runs/
+data/
+*.db
+*.db-wal
+*.db-shm
+lint.tmp.ts
+*.log

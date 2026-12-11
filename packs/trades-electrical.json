@@ -1,0 +1,79 @@
+{
+  "id": "trades-electrical",
+  "version": "1",
+  "contactFields": [
+    { "id": "customer-name", "label": "Name", "type": "text", "requiredForEstimate": false, "requiredForBooking": true },
+    { "id": "mobile", "label": "Mobile", "type": "phone", "requiredForEstimate": false, "requiredForBooking": true },
+    { "id": "email", "label": "Email", "type": "email", "requiredForEstimate": false, "requiredForBooking": false },
+    { "id": "site-address", "label": "Street address", "type": "address", "requiredForEstimate": false, "requiredForBooking": true },
+    { "id": "postcode", "label": "Postcode", "type": "postcode", "requiredForEstimate": false, "requiredForBooking": true }
+  ],
+  "categories": [
+    { "id": "general", "label": "General", "fields": [] },
+    {
+      "id": "power-points",
+      "label": "Power points",
+      "fields": [
+        { "id": "point-count", "label": "How many power points", "type": "number", "requiredForEstimate": true, "requiredForBooking": true },
+        { "id": "wall-type", "label": "Wall type (plaster, brick)", "type": "text", "requiredForEstimate": false, "requiredForBooking": false }
+      ]
+    },
+    {
+      "id": "lighting",
+      "label": "Lighting",
+      "fields": [
+        { "id": "light-count", "label": "How many lights", "type": "number", "requiredForEstimate": true, "requiredForBooking": true }
+      ]
+    },
+    {
+      "id": "smoke-alarms",
+      "label": "Smoke alarms",
+      "fields": [
+        { "id": "alarm-count", "label": "How many alarms", "type": "number", "requiredForEstimate": true, "requiredForBooking": true }
+      ]
+    },
+    {
+      "id": "ev-chargers",
+      "label": "EV chargers",
+      "fields": [
+        { "id": "supply-phase", "label": "Single or three phase", "type": "choice", "choices": ["single", "three", "unsure"], "requiredForEstimate": true, "requiredForBooking": true },
+        { "id": "distance-to-board-m", "label": "Distance from switchboard to charger, in metres", "type": "number", "requiredForEstimate": true, "requiredForBooking": true },
+        { "id": "switchboard-photo", "label": "Photo of the switchboard sent", "type": "boolean", "requiredForEstimate": false, "requiredForBooking": false }
+      ]
+    },
+    {
+      "id": "switchboards",
+      "label": "Switchboards",
+      "fields": [
+        { "id": "switchboard-type", "label": "What's in the board now (fuses, old breakers, unsure)", "type": "choice", "choices": ["fuses", "old-breakers", "unsure"], "requiredForEstimate": true, "requiredForBooking": true }
+      ]
+    },
+    { "id": "inspections", "label": "Inspections", "fields": [] }
+  ],
+  "hazards": [
+    { "id": "burning", "label": "Burning smell or smoke", "patterns": ["burn(ing|t)\\s+(smell|plastic|rubber)", "smell(s|ing)?\\s+(of\\s+|like\\s+)?burn", "\\bsmok(e|ing|y)\\b"] },
+    { "id": "sparks", "label": "Sparks or arcing", "patterns": ["\\bspark(s|ed|ing)\\b", "\\barc(ing|ed)\\b"] },
+    { "id": "shock", "label": "Electric shock", "patterns": ["\\b(got|get|getting|gets|gave|felt|feel|received|had|copped)\\s+(a\\s+|an\\s+)?(little\\s+|small\\s+|big\\s+)?(electric(al)?\\s+)?shock", "electrocut"] },
+    { "id": "heat", "label": "Hot, melted or scorched fitting", "patterns": ["(power\\s?point|socket|outlet|switch|plug|breaker|switchboard)[^.?!]{0,30}\\b(hot|melt(ed|ing)?|scorch(ed)?|black(ened)?)\\b"] },
+    { "id": "water", "label": "Water near electrics", "patterns": ["water[^.?!]{0,50}(power\\s?point|socket|outlet|switch|light|switchboard|meter box)", "(power\\s?point|socket|outlet|switch|light|switchboard|meter box)[^.?!]{0,50}\\b(wet|water|flood(ed|ing)?)\\b"] },
+    { "id": "powerline", "label": "Fallen or damaged powerline", "patterns": ["power\\s?lines?\\s+(down|fallen|on the ground|sparking)", "(fallen|down(ed)?)\\s+power\\s?lines?"] }
+  ],
+  "hazardExclusions": ["smoke\\s+(alarm|detector)s?", "shocked\\s+(at|by)\\s+the\\s+(price|cost|quote)"],
+  "prohibited": [
+    {
+      "id": "diy-electrical",
+      "rule": "Never give instructions for electrical wiring work. Explain that a licensed electrician must do it and offer a visit.",
+      "replyPatterns": [
+        "(connect|attach|wire|screw)\\s+(the\\s+)?(active|neutral|earth|live)\\b",
+        "strip\\s+(the\\s+)?(wire|insulation)",
+        "(undo|unscrew|loosen)\\s+the\\s+terminal",
+        "(remove|take off)\\s+the\\s+(face\\s?plate|cover\\s?plate)\\s+(and|then)"
+      ]
+    },
+    {
+      "id": "diagnosis",
+      "rule": "Never tell a customer a fault is safe or what is causing it. Only the electrician on site can say.",
+      "replyPatterns": ["\\b(it'?s|that'?s|this is)\\s+(perfectly\\s+|completely\\s+|totally\\s+)?(safe to (use|touch|keep using|leave)|nothing to worry about|fine to (keep )?us(e|ing))"]
+    }
+  ]
+}

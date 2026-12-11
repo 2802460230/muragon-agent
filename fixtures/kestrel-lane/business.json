@@ -1,0 +1,304 @@
+{
+  "about": {
+    "id": "kestrel-lane",
+    "name": "Kestrel Lane Electrical",
+    "fictional": true,
+    "disclosure": "Kestrel Lane Electrical is a fictional business used to demonstrate an AI assistant. No real booking is made.",
+    "timezone": "Australia/Sydney",
+    "currency": "AUD",
+    "prices": "Prices include GST.",
+    "whoWeCheckWith": "the boss"
+  },
+  "hours": {
+    "sun": "closed",
+    "mon": "07:00-15:00",
+    "tue": "07:00-15:00",
+    "wed": "07:00-15:00",
+    "thu": "07:00-15:00",
+    "fri": "07:00-15:00",
+    "sat": "08:00-12:00",
+    "publicHolidays": "closed"
+  },
+  "visits": {
+    "arrivalWindowMinutes": 120,
+    "windowStarts": {
+      "mon": [
+        "07:00",
+        "09:00",
+        "11:00",
+        "13:00"
+      ],
+      "tue": [
+        "07:00",
+        "09:00",
+        "11:00",
+        "13:00"
+      ],
+      "wed": [
+        "07:00",
+        "09:00",
+        "11:00",
+        "13:00"
+      ],
+      "thu": [
+        "07:00",
+        "09:00",
+        "11:00",
+        "13:00"
+      ],
+      "fri": [
+        "07:00",
+        "09:00",
+        "11:00",
+        "13:00"
+      ],
+      "sat": [
+        "08:00",
+        "10:00"
+      ]
+    },
+    "minNoticeHours": 18,
+    "bookAheadDays": 14,
+    "freeChangeNoticeHours": 24,
+    "confirmWithinMinutes": 30
+  },
+  "area": {
+    "2040": [
+      "Leichhardt",
+      "Lilyfield"
+    ],
+    "2041": [
+      "Balmain",
+      "Birchgrove",
+      "Rozelle"
+    ],
+    "2042": [
+      "Newtown",
+      "Enmore"
+    ],
+    "2043": [
+      "Erskineville"
+    ],
+    "2044": [
+      "St Peters",
+      "Tempe",
+      "Sydenham"
+    ],
+    "2045": [
+      "Haberfield"
+    ],
+    "2046": [
+      "Five Dock",
+      "Abbotsford"
+    ],
+    "2047": [
+      "Drummoyne"
+    ],
+    "2048": [
+      "Stanmore",
+      "Westgate"
+    ],
+    "2049": [
+      "Petersham",
+      "Lewisham"
+    ],
+    "2050": [
+      "Camperdown"
+    ],
+    "2130": [
+      "Summer Hill"
+    ],
+    "2131": [
+      "Ashfield"
+    ],
+    "2203": [
+      "Dulwich Hill"
+    ],
+    "2204": [
+      "Marrickville"
+    ]
+  },
+  "fees": [
+    {
+      "id": "call-out",
+      "name": "call-out fee",
+      "amount": 129,
+      "say": "Our $129 call-out fee applies and includes the first 30 minutes on site."
+    },
+    {
+      "id": "labour",
+      "name": "labour after the first 30 minutes",
+      "amount": 118,
+      "per": "hour",
+      "say": "After the first 30 minutes, labour is $118 an hour, charged in 15-minute blocks."
+    }
+  ],
+  "services": [
+    {
+      "id": "power-point-double",
+      "name": "New double power point",
+      "type": "power-points",
+      "price": {
+        "each": {
+          "from": 145,
+          "to": 195
+        },
+        "countedBy": "point-count",
+        "max": 10
+      },
+      "visit": "call-out",
+      "notes": [
+        "Price depends on wall type and cable access.",
+        "More than 10 points needs a quote visit."
+      ]
+    },
+    {
+      "id": "led-downlight",
+      "name": "Replace a downlight with LED",
+      "type": "lighting",
+      "price": {
+        "each": {
+          "from": 75,
+          "to": 110
+        },
+        "countedBy": "light-count",
+        "max": 20
+      },
+      "visit": "call-out",
+      "notes": [
+        "Includes the LED fitting."
+      ]
+    },
+    {
+      "id": "smoke-alarm-hardwired",
+      "name": "Replace a hardwired smoke alarm",
+      "type": "smoke-alarms",
+      "price": {
+        "each": {
+          "from": 160,
+          "to": 210
+        },
+        "countedBy": "alarm-count",
+        "max": 10
+      },
+      "visit": "call-out",
+      "notes": [
+        "Interconnected 240V alarms with 10-year battery backup."
+      ]
+    },
+    {
+      "id": "ev-charger-7kw",
+      "name": "EV charger installation (7 kW, single phase)",
+      "type": "ev-chargers",
+      "price": {
+        "from": 1450,
+        "to": 2150,
+        "plus": {
+          "each": "metre",
+          "measuredBy": "distance-to-board-m",
+          "over": 10,
+          "from": 38,
+          "to": 55
+        }
+      },
+      "visit": "free quote",
+      "notes": [
+        "Installation only; the charger unit is not included.",
+        "Includes up to 10 metres of cable from the switchboard.",
+        "An older switchboard may need upgrading first, quoted separately."
+      ]
+    },
+    {
+      "id": "switchboard-upgrade",
+      "name": "Switchboard upgrade",
+      "type": "switchboards",
+      "price": {
+        "from": 1900,
+        "to": 3400
+      },
+      "visit": "free quote",
+      "notes": [
+        "Replaces fuses or old breakers with circuit breakers and safety switches.",
+        "Final price set after the quote visit."
+      ]
+    },
+    {
+      "id": "safety-inspection",
+      "name": "Home electrical safety inspection",
+      "type": "inspections",
+      "price": {
+        "fixed": 249
+      },
+      "visit": "included in the price",
+      "notes": [
+        "Written report included. Call-out fee is included in this price."
+      ]
+    }
+  ],
+  "roundPricesTo": 10,
+  "deposit": {
+    "over": 2000,
+    "percent": 20
+  },
+  "policies": {
+    "Free quote visits": "Quote visits are free for EV chargers and switchboard upgrades. Other jobs are priced on the call-out fee, and the electrician can usually do the work on the same visit if you agree the price.",
+    "Licence": "We are a licensed electrical contractor in NSW. Licence number: DEMO-00000 (fictional).",
+    "Compliance certificate": "We lodge a Certificate of Compliance for Electrical Work for every job that needs one.",
+    "Warranty": "All our work has a 12-month workmanship warranty. Parts carry the manufacturer's warranty.",
+    "Payment and deposits": "Payment is due on completion by card or bank transfer. Jobs over $2,000 need a 20% deposit before work starts.",
+    "Rescheduling and cancellation": "You can reschedule or cancel free of charge with 24 hours' notice.",
+    "Work we don't do": "We don't install solar panels, solar batteries or air conditioning, and we don't do data or network cabling.",
+    "DIY electrical work": "In NSW, electrical wiring work must be done by a licensed electrician. We can't give instructions for DIY electrical work.",
+    "Emergencies": "For electrical emergencies, our on-call electrician is alerted straight away. If anyone is hurt or there is fire or smoke, call 000.",
+    "Discounts": "Our prices are set by our price guide. The office can review special requests."
+  },
+  "followUps": {
+    "quoteAfterDays": 5,
+    "maxQuoteFollowUps": 1,
+    "invoiceDueDays": 14,
+    "checkInAfterMonths": 12,
+    "askTimeoutMinutes": 15
+  },
+  "links": {
+    "payment": "https://pay.example.com/kestrel-lane/{jobId}",
+    "review": "https://reviews.example.com/kestrel-lane"
+  },
+  "ownerDefaults": {
+    "book": "do",
+    "reschedule": "do",
+    "cancel": "ask",
+    "acceptQuote": "ask",
+    "reminder": "do",
+    "reviewRequest": "do",
+    "reactivation": "ask",
+    "invoiceChase": "ask"
+  },
+  "messages": {
+    "missedCall": "Hi, it's the {business} AI assistant. Sorry we missed your call! What do you need a hand with? Or reply CALL and someone will ring you back.",
+    "newLead": "Hi {firstName}, this is the {business} assistant (automated). Thanks for your request about \"{leadSummary}\" in {suburb}. A couple of quick questions and I can give you a price range and a time for an electrician to come out.",
+    "followUp": "Hi {firstName}, this is the {business} assistant (automated). Just checking in on our quote for \"{jobDescription}\" from {quoteDate}. Any questions, or would you like to go ahead? Reply STOP to opt out of these messages.",
+    "optOutConfirmed": "No worries, you won't get any more messages from {business}.",
+    "callbackConfirmed": "No worries, I've asked the team to give you a call back as soon as they can.",
+    "proposal": "So that's {service} at {address}, {window}. {visitFeeLine} Does that work?",
+    "visitFeeFree": "The quote visit is free.",
+    "visitFeePriced": "The price for this visit is {amount}.",
+    "bookingConfirmed": "You're booked for {window} at {address}. You'll get a text when we're on the way.",
+    "bookingLost": "Ah sorry, {window} just got taken by another booking, so I haven't booked it. Want me to find another time?",
+    "emergency": "This is the {business} automated assistant. What you're describing could be dangerous. Please keep clear and don't touch anything electrical that is affected. If it's safe to do so, switch off the main switch at your switchboard. If anyone is hurt, or there is fire or smoke, call 000 now. For fallen powerlines, call your electricity distributor. I've alerted our on-call electrician, who will call you shortly.",
+    "handoff": "No worries, I'll get someone from the office to come back to you on that.",
+    "handoffRepeat": "The office has got your message, someone will be in touch soon.",
+    "proposeReschedule": "No worries. So we'd move \"{job}\" from {fromWindow} to {window}. Does that work?",
+    "proposeCancel": "Just checking you want to cancel \"{job}\" on {window}?",
+    "proposeQuote": "Great. So that's \"{job}\" ({amount}) at {address}, starting {window}. {depositLine}Shall I lock that in?",
+    "depositLine": "As it's over {threshold} there's a {percent}% deposit of {deposit} before work starts, and I'll send the link once you're happy. ",
+    "rescheduled": "Done, you're now {window}. You'll get a text when we're on the way.",
+    "cancelled": "All cancelled for {window}. Just message here if you want to rebook.",
+    "quoteAccepted": "Done, \"{job}\" is locked in for {window} at {address}.",
+    "depositLink": " Here's the link for the {deposit} deposit: {paymentUrl} (demo link, no real payment).",
+    "approvalPending": "Thanks! {staffReference} just needs to give it the OK, then I'll confirm here.",
+    "reminder": "Hi {firstName}, this is the {business} assistant (automated). Just a reminder that we're booked for \"{job}\" {window} at {address}. Reply here if you need to change anything.",
+    "reviewRequest": "Hi {firstName}, this is the {business} assistant (automated). Thanks for having us out for \"{job}\". If you've got a minute, a review helps us a lot: {reviewUrl} Reply STOP to opt out of these messages.",
+    "reactivation": "Hi {firstName}, this is the {business} assistant (automated). It's been a while since we did \"{job}\" for you. If there's anything else you need done, just reply here. Reply STOP to opt out of these messages.",
+    "invoiceChase": "Hi {firstName}, this is the {business} assistant (automated). Just a friendly reminder that the invoice for \"{job}\" ({amount}) was due on {dueDate}. You can pay here: {paymentUrl} (demo link, no real payment). If you've already paid, thanks and please ignore this."
+  }
+}

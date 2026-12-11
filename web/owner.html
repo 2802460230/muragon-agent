@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owner settings</title>
+<style>
+  :root { --bg: #f4f2ee; --panel: #ffffff; --ink: #1d1f22; --muted: #686d74; --line: #e3dfd8; --brand: #1f4fd1; --ok: #2f7d4f; --warn: #b4321f; --soft: #eef2fd; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #141518; --panel: #1d1f23; --ink: #ecebe8; --muted: #9a9ea5; --line: #2e3036; --soft: #1e2536; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: start; }
+  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } }
+  header { grid-column: 1 / -1; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h2 { font-size: 15px; margin: 22px 0 8px; }
+  .sub, .note { color: var(--muted); font-size: 13px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .row:first-child { border-top: 0; }
+  select, input, textarea { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 6px 8px; font: inherit; }
+  textarea { width: 100%; resize: vertical; }
+  button { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 9px; padding: 7px 12px; font: inherit; cursor: pointer; }
+  button.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 4px; border-top: 1px solid var(--line); vertical-align: middle; }
+  th { color: var(--muted); font-weight: 600; border-top: 0; font-size: 12px; vertical-align: bottom; }
+  td select { width: 100%; min-width: 84px; }
+  td:first-child { min-width: 150px; }
+  td small { color: var(--muted); display: block; }
+  .lvl-do { color: var(--ok); } .lvl-ask { color: var(--brand); } .lvl-never { color: var(--warn); }
+  .chat { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - 32px); }
+  .log { overflow: auto; display: flex; flex-direction: column; gap: 8px; min-height: 160px; }
+  .msg { padding: 8px 11px; border-radius: 12px; max-width: 92%; white-space: pre-wrap; }
+  .me { align-self: flex-end; background: var(--brand); color: #fff; }
+  .ai { align-self: flex-start; background: var(--soft); }
+  .preview { border: 1px dashed var(--brand); border-radius: 10px; padding: 8px 10px; font-size: 13px; }
+  .preview ul { margin: 4px 0 8px 18px; padding: 0; }
+  .refused { color: var(--warn); }
+  .pill { font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; color: var(--muted); }
+  .flash { color: var(--ok); font-size: 13px; min-height: 18px; }
+  .replay { font-size: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+  .replay div { background: var(--bg); border-radius: 8px; padding: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Your assistant's settings</h1>
+    <p class="sub">Change things here or just tell the assistant on the right. Nothing is booked, moved or cancelled without the customer's clear yes, whatever you set. <a href="/staff">Staff inbox</a> · <a href="/">Customer demo</a></p>
+  </header>
+
+  <main>
+    <h2>What it did for you</h2>
+    <div class="card" id="results"></div>
+
+    <h2>Quick setup</h2>
+    <div class="card" id="quick"></div>
+    <p class="note">These are the "get to know you" questions a new business answers at sign-up. They set the table below, which you can fine-tune.</p>
+
+    <h2>What it may do</h2>
+    <div class="card">
+      <table id="rules"></table>
+      <p class="note">"Usually" is the normal setting. The other columns are for riskier situations; the strictest setting that applies wins. Notice period <input id="notice" type="number" min="0" max="168" style="width:64px"> hours, approval amount $<input id="amount" type="number" min="0" style="width:90px"> <button id="saveThresholds">Save</button></p>
+    </div>
+
+    <h2>Days, data and learning</h2>
+    <div class="card" id="other"></div>
+
+    <h2>Standing instructions</h2>
+    <div class="card" id="instructions"></div>
+
+    <h2>Custom actions</h2>
+    <div class="card" id="custom"></div>
+
+    <h2>Procedures</h2>
+    <div class="card" id="procedures"></div>
+
+    <h2>Change history</h2>
+    <div class="card" id="history"></div>
+
+    <h2>Asked for, not available yet</h2>
+    <div class="card" id="requests"></div>
+  </main>
+
+  <aside class="card chat">
+    <b>Tell your assistant what to change</b>
+    <div class="note">For example: "Don't offer Saturdays", "Always check with me before cancelling anything", "If someone asks about solar, get roof photos and a power bill and send them to me".</div>
+    <div class="log" id="log"></div>
+    <textarea id="input" rows="3" placeholder="Type what you'd like changed"></textarea>
+    <div style="display:flex; gap:8px; justify-content:flex-end"><button class="primary" id="send">Send</button></div>
+    <div class="flash" id="flash"></div>
+  </aside>
+</div>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const WORD = { do: "Do it", ask: "Ask me", never: "Never" };
+let S = null;
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || "Something went wrong");
+  return j;
+}
+function flash(t) { $("#flash").textContent = t; setTimeout(() => ($("#flash").textContent = ""), 4000); }
+async function save(config, summary) { await api("/api/owner/config", { config, summary }); flash("Saved."); await load(); }
+const clone = () => JSON.parse(JSON.stringify(S.config));
+
+const QUICK = [
+  { q: "Can I book new jobs on my own once the customer says yes?", set: (c, v) => (c.rules.book = { ...(c.rules.book || {}), level: v }), get: () => S.effective.book.base },
+  { q: "Can I move bookings on my own?", set: (c, v) => (c.rules.reschedule = { ...(c.rules.reschedule || {}), level: v }), get: () => S.effective.reschedule.base },
+  { q: "Can I cancel bookings on my own?", set: (c, v) => (c.rules.cancel = { ...(c.rules.cancel || {}), level: v }), get: () => S.effective.cancel.base },
+  { q: () => `And within ${S.noticeHours} hours of the appointment?`, set: (c, v) => { for (const a of ["reschedule", "cancel"]) c.rules[a] = { ...(c.rules[a] || {}), when: { ...((c.rules[a] || {}).when || {}), insideNotice: v } }; }, get: () => S.effective.cancel.when.insideNotice },
+  { q: "Can I accept quotes and schedule the work on my own?", set: (c, v) => (c.rules.acceptQuote = { ...(c.rules.acceptQuote || {}), level: v }), get: () => S.effective.acceptQuote.base },
+  { q: "Can I send reminders, review requests and invoice reminders without checking?", set: (c, v) => { for (const a of ["reminder", "reviewRequest", "invoiceChase"]) c.rules[a] = { ...(c.rules[a] || {}), level: v }; }, get: () => S.effective.invoiceChase.base },
+];
+
+function render() {
+  $("#quick").innerHTML = QUICK.map((x, i) => `<div class="row"><span>${esc(typeof x.q === "function" ? x.q() : x.q)}</span><select data-quick="${i}">${["do", "ask", "never"].map((v) => `<option value="${v}" ${x.get() === v ? "selected" : ""}>${v === "do" ? "Yes" : v === "ask" ? "Ask me first" : "No"}</option>`).join("")}</select></div>`).join("");
+
+  const conds = Object.keys(S.conditions);
+  $("#rules").innerHTML = `<tr><th>Action</th><th>Usually</th>${conds.map((k) => `<th>${esc(S.conditions[k])}</th>`).join("")}</tr>` +
+    Object.keys(S.actions).map((a) => {
+      const r = S.config.rules[a] || {};
+      const cell = (k) => `<td><select data-rule="${a}" data-cond="${k}" class="lvl-${S.effective[a].when[k]}"><option value="">${(r.when || {})[k] ? "Default" : WORD[S.effective[a].when[k]]}</option>${["do", "ask", "never"].map((v) => `<option value="${v}" ${(r.when || {})[k] === v ? "selected" : ""}>${WORD[v]}</option>`).join("")}</select></td>`;
+      return `<tr><td>${esc(S.actions[a])}<small>${esc(S.actionTypes[a])}</small></td><td><select data-rule="${a}" class="lvl-${S.effective[a].base}">${["do", "ask", "never"].map((v) => `<option value="${v}" ${S.effective[a].base === v ? "selected" : ""} class="lvl-${v}">${WORD[v]}</option>`).join("")}</select></td>${conds.map(cell).join("")}</tr>`;
+    }).join("");
+  $("#notice").value = S.noticeHours;
+  $("#amount").value = S.approvalOverAmount;
+
+  const c = S.config;
+  $("#other").innerHTML = `
+    <div class="row"><span>Never offer visits on</span><span>${DAYS.map((d, i) => `<label style="margin-left:8px"><input type="checkbox" data-day="${i}" ${c.excludeWeekdays.includes(i) ? "checked" : ""}> ${d}</label>`).join("")}</span></div>
+    <div class="row"><span>Use customer history and past conversations</span><input type="checkbox" data-src="customerHistory" ${c.dataSources.customerHistory ? "checked" : ""}></div>
+    <div class="row"><span>Use answers the team gave before</span><input type="checkbox" data-src="learnedAnswers" ${c.dataSources.learnedAnswers ? "checked" : ""}></div>
+    <div class="row"><span>Offer to do things alone after this many approvals in a row</span><input type="number" min="1" max="50" id="trustAfter" value="${c.trustAfter}" style="width:64px"></div>`;
+
+  $("#instructions").innerHTML = (c.instructions.map((i) => `<div class="row"><span>${esc(i.text)}</span><button data-del-instr="${i.id}">Remove</button></div>`).join("") || `<div class="note">None yet.</div>`) +
+    `<div class="row"><input id="newInstr" placeholder="e.g. Mention we're closed on public holidays" style="flex:1"><button id="addInstr">Add</button></div>`;
+
+  $("#custom").innerHTML = (c.customActions.map((a) => `<div class="row"><span><b>${esc(a.name)}</b>${a.active ? "" : ' <span class="pill">off</span>'}<br><span class="note">When ${esc(a.whenToUse)} · collect ${esc(a.collect.join(", ") || "nothing extra")} · customer told: "${esc(a.nextStep)}"</span></span><span><button data-toggle-ca="${a.id}">${a.active ? "Turn off" : "Turn on"}</button> <button data-del-ca="${a.id}">Remove</button></span></div>`).join("") || `<div class="note">None yet. Describe one in the chat, e.g. "If someone wants solar, get roof photos and a power bill and send it to me".</div>`);
+
+  $("#procedures").innerHTML = (c.procedures.map((p) => `<div class="row"><span><b>${esc(p.name)}</b>${p.active ? "" : ' <span class="pill">off</span>'}<br><span class="note">When ${esc(p.whenToUse)}: ${p.steps.map((st, i) => `${i + 1}. ${esc(st)}`).join(" ")}</span></span><span><button data-toggle-pr="${p.id}">${p.active ? "Turn off" : "Turn on"}</button> <button data-del-pr="${p.id}">Remove</button></span></div>`).join("") || `<div class="note">None yet. Describe one in the chat, e.g. "When someone says work we did is faulty, get the address and roughly when we did it, check it's within 12 months, then get me to call them".</div>`);
+
+  $("#history").innerHTML = (S.history.map((h) => `<div class="row"><span>${esc(h.summary)}</span><span class="note">${esc(h.by)} · ${new Date(h.at).toLocaleString()}</span></div>`).join("") || `<div class="note">No changes yet.</div>`) +
+    (S.history.length > 1 ? `<div class="row"><span class="note">Undo goes back to the version before the latest change.</span><button id="undo">Undo last change</button></div>` : "");
+
+  $("#requests").innerHTML = S.featureRequests.length ? S.featureRequests.slice().reverse().map((f) => `<div class="row"><span>${esc(f.text)}</span><span class="note">${new Date(f.at).toLocaleDateString()}</span></div>`).join("") : `<div class="note">Nothing yet. If you ask the assistant for something it can't do, it's listed here so we can build it.</div>`;
+
+  if (!$("#log").dataset.loaded) {
+    $("#log").innerHTML = S.ownerChat.map((m) => `<div class="msg ${m.role === "user" ? "me" : "ai"}">${esc(m.content)}</div>`).join("");
+    $("#log").dataset.loaded = "1";
+  }
+}
+async function load() { S = await api("/api/owner/config"); render(); loadResults(7); }
+
+const LABEL = {
+  new_enquiry: "new enquiries", existing_job: "about an existing job", quote_follow_up: "quote follow-ups", complaint: "complaints", emergency: "emergencies", other: "other",
+  booked: "booked", changed: "moved or cancelled", quoted: "priced, not booked yet", handed_over: "handed to you", not_now: "decided not now", info_only: "questions answered", in_progress: "still in progress",
+  happy: "happy", neutral: "neutral", unsure: "unsure", frustrated: "frustrated", angry: "angry",
+};
+async function loadResults(days) {
+  const r = await api(`/api/owner/results?days=${days}`);
+  const money = (n) => "$" + Math.round(n).toLocaleString("en-AU");
+  const list = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} ${esc(LABEL[k] ?? k)}`).join(" · ") || "none";
+  const value = r.bookedValue.high ? ` worth about ${money(r.bookedValue.low)} to ${money(r.bookedValue.high)} (quoted ranges)` : "";
+  $("#results").innerHTML = `
+    <div class="row"><span><b>${r.conversations}</b> conversations, <b>${r.booked}</b> booked${value}. ${r.afterHours} came in after hours${r.bookedAfterHours ? `, ${r.bookedAfterHours} of them booked` : ""}.</span>
+      <span><button data-days="7">7 days</button> <button data-days="30">30 days</button></span></div>
+    <div class="row"><span class="note">What they were: ${list(r.byKind)}</span></div>
+    <div class="row"><span class="note">How they ended: ${list(r.byOutcome)}</span></div>
+    <div class="row"><span class="note">How customers felt: ${list(r.byMood)}</span></div>
+    ${r.recent.slice(0, 8).map((x) => `<div class="row"><span>${esc(x.summary)}<br><span class="note">${esc(LABEL[x.kind] ?? x.kind)} · ${esc(LABEL[x.outcome] ?? x.outcome)}${x.afterHours ? " · after hours" : ""} · ${esc(x.startedAt.replace("T", " ").slice(0, 16))}</span></span></div>`).join("") || `<div class="note">Nothing yet. Each conversation shows up here a few minutes after it goes quiet.</div>`}`;
+}
+
+document.addEventListener("change", async (e) => {
+  const t = e.target;
+  try {
+    if (t.dataset.quick !== undefined) { const c = clone(); QUICK[+t.dataset.quick].set(c, t.value); await save(c, `Quick setup: ${typeof QUICK[+t.dataset.quick].q === "function" ? QUICK[+t.dataset.quick].q() : QUICK[+t.dataset.quick].q} ${WORD[t.value]}`); }
+    else if (t.dataset.rule && t.dataset.cond) {
+      const c = clone(); const a = t.dataset.rule; const r = { ...(c.rules[a] || {}) }; const w = { ...(r.when || {}) };
+      if (t.value) w[t.dataset.cond] = t.value; else delete w[t.dataset.cond];
+      r.when = w; c.rules[a] = r; await save(c, `${S.actions[a]}, when ${S.conditions[t.dataset.cond].toLowerCase()}: ${t.value ? WORD[t.value] : "same as usual"}`);
+    } else if (t.dataset.rule) { const c = clone(); c.rules[t.dataset.rule] = { ...(c.rules[t.dataset.rule] || {}), level: t.value }; await save(c, `${S.actions[t.dataset.rule]}: ${WORD[t.value]}`); }
+    else if (t.dataset.day !== undefined) { const c = clone(); const d = +t.dataset.day; c.excludeWeekdays = t.checked ? [...new Set([...c.excludeWeekdays, d])].sort() : c.excludeWeekdays.filter((x) => x !== d); await save(c, `${t.checked ? "Stop offering" : "Offer"} ${DAYS[d]}`); }
+    else if (t.dataset.src) { const c = clone(); c.dataSources[t.dataset.src] = t.checked; await save(c, `${t.checked ? "Use" : "Stop using"} ${t.dataset.src === "customerHistory" ? "customer history" : "the team's past answers"}`); }
+    else if (t.id === "trustAfter") { const c = clone(); c.trustAfter = Math.max(1, +t.value || 3); await save(c, `Offer to take over after ${c.trustAfter} approvals`); }
+  } catch (err) { flash(err.message); }
+});
+document.addEventListener("click", async (e) => {
+  const t = e.target;
+  try {
+    if (t.id === "saveThresholds") { const c = clone(); c.noticeHours = +$("#notice").value; c.approvalOverAmount = +$("#amount").value; await save(c, `Notice ${c.noticeHours} hours, approval amount $${c.approvalOverAmount}`); }
+    if (t.id === "addInstr") { const text = $("#newInstr").value.trim(); if (!text) return; const c = clone(); c.instructions.push({ id: `i${Date.now().toString(36)}`, text }); await save(c, `New instruction: "${text}"`); }
+    if (t.dataset.delInstr) { const c = clone(); const i = c.instructions.find((x) => x.id === t.dataset.delInstr); c.instructions = c.instructions.filter((x) => x.id !== t.dataset.delInstr); await save(c, `Removed instruction: "${i?.text}"`); }
+    if (t.dataset.toggleCa) { const c = clone(); const a = c.customActions.find((x) => x.id === t.dataset.toggleCa); a.active = !a.active; await save(c, `${a.active ? "Turned on" : "Turned off"} "${a.name}"`); }
+    if (t.dataset.togglePr) { const c = clone(); const p = c.procedures.find((x) => x.id === t.dataset.togglePr); p.active = !p.active; await save(c, `${p.active ? "Turned on" : "Turned off"} procedure "${p.name}"`); }
+    if (t.dataset.delPr) { const c = clone(); const p = c.procedures.find((x) => x.id === t.dataset.delPr); c.procedures = c.procedures.filter((x) => x.id !== t.dataset.delPr); await save(c, `Removed procedure "${p?.name}"`); }
+    if (t.dataset.delCa) { const c = clone(); const a = c.customActions.find((x) => x.id === t.dataset.delCa); c.customActions = c.customActions.filter((x) => x.id !== t.dataset.delCa); await save(c, `Removed custom action "${a?.name}"`); }
+    if (t.dataset.days) { await loadResults(Number(t.dataset.days)); return; }
+    if (t.id === "undo") { const r = await api("/api/owner/undo", {}); flash(r.summary); await load(); }
+    if (t.dataset.apply) { await api("/api/owner/chat/apply", { id: t.dataset.apply }); t.closest(".preview").innerHTML = "<b>Applied.</b> You can undo it in Change history."; flash("Applied."); await load(); }
+    if (t.dataset.discard) { await api("/api/owner/chat/discard", { id: t.dataset.discard }); t.closest(".preview").innerHTML = "Not applied."; }
+    if (t.dataset.test) {
+      t.disabled = true; t.textContent = "Testing on recent conversations...";
+      const r = await api("/api/owner/chat/test", { id: t.dataset.test });
+      const box = t.closest(".preview").querySelector(".replays");
+      box.innerHTML = r.replays.length ? r.replays.map((x) => `<div class="replay"><div><b>Before</b><br>${x.before.map((m) => `${m.from === "customer" ? "Customer" : "Assistant"}: ${esc(m.text)}`).join("<br>")}</div><div><b>With this change</b><br>${x.after.map((m) => `${m.from === "customer" ? "Customer" : "Assistant"}: ${esc(m.text)}`).join("<br>")}</div></div>`).join("") : '<span class="note">No recent conversations to test on. Have one on the customer page first.</span>';
+      t.remove();
+    }
+  } catch (err) { flash(err.message); }
+});
+
+async function send() {
+  const text = $("#input").value.trim();
+  if (!text) return;
+  $("#input").value = "";
+  $("#log").insertAdjacentHTML("beforeend", `<div class="msg me">${esc(text)}</div><div class="msg ai" id="thinking">Thinking...</div>`);
+  $("#log").scrollTop = 1e9;
+  try {
+    const r = await api("/api/owner/chat", { message: text });
+    $("#thinking").remove();
+    let html = `<div class="msg ai">${esc(r.reply)}`;
+    if (r.refusals.length) html += `<div class="refused">${r.refusals.map(esc).join("<br>")}</div>`;
+    if (r.featureRequests.length) html += `<div class="note">Noted for the Muragon team: ${r.featureRequests.map(esc).join("; ")}</div>`;
+    html += `</div>`;
+    if (r.canApply) html += `<div class="preview"><b>What will change</b><ul>${r.preview.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>${r.invalid.length ? `<div class="refused">Skipped: ${r.invalid.map(esc).join("; ")}</div>` : ""}<button class="primary" data-apply="${r.id}">Apply</button> <button data-test="${r.id}">Test on recent conversations</button> <button data-discard="${r.id}">Don't apply</button><div class="replays"></div></div>`;
+    $("#log").insertAdjacentHTML("beforeend", html);
+  } catch (err) { $("#thinking").textContent = err.message; $("#thinking").removeAttribute("id"); }
+  $("#log").scrollTop = 1e9;
+}
+$("#send").onclick = send;
+$("#input").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
+load();
+</script>
+</body>
+</html>

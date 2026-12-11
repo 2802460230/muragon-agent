@@ -1,0 +1,108 @@
+{
+  "areas": [
+    {
+      "postcode": "2040",
+      "suburbs": [
+        "Leichhardt",
+        "Lilyfield"
+      ]
+    },
+    {
+      "postcode": "2041",
+      "suburbs": [
+        "Balmain",
+        "Birchgrove",
+        "Rozelle"
+      ]
+    },
+    {
+      "postcode": "2042",
+      "suburbs": [
+        "Newtown",
+        "Enmore"
+      ]
+    },
+    {
+      "postcode": "2043",
+      "suburbs": [
+        "Erskineville"
+      ]
+    },
+    {
+      "postcode": "2044",
+      "suburbs": [
+        "St Peters",
+        "Tempe",
+        "Sydenham"
+      ]
+    },
+    {
+      "postcode": "2045",
+      "suburbs": [
+        "Haberfield"
+      ]
+    },
+    {
+      "postcode": "2046",
+      "suburbs": [
+        "Five Dock",
+        "Abbotsford"
+      ]
+    },
+    {
+      "postcode": "2047",
+      "suburbs": [
+        "Drummoyne"
+      ]
+    },
+    {
+      "postcode": "2048",
+      "suburbs": [
+        "Stanmore",
+        "Westgate"
+      ]
+    },
+    {
+      "postcode": "2049",
+      "suburbs": [
+        "Petersham",
+        "Lewisham"
+      ]
+    },
+    {
+      "postcode": "2050",
+      "suburbs": [
+        "Camperdown"
+      ]
+    },
+    {
+      "postcode": "2130",
+      "suburbs": [
+        "Summer Hill"
+      ]
+    },
+    {
+      "postcode": "2131",
+      "suburbs": [
+        "Ashfield"
+      ]
+    },
+    {
+      "postcode": "2203",
+      "suburbs": [
+        "Dulwich Hill"
+      ]
+    },
+    {
+      "postcode": "2204",
+      "suburbs": [
+        "Marrickville"
+      ]
+    }
+  ],
+  "source": {
+    "system": "business-docs",
+    "record": "service-area.json",
+    "synthetic": true
+  }
+}

@@ -1,0 +1,318 @@
+[
+  {
+    "id": "ex-1",
+    "channel": "sms",
+    "redacted": true,
+    "messages": [
+      {
+        "from": "customer",
+        "text": "hi do u do ev chargers? got a new tesla"
+      },
+      {
+        "from": "business",
+        "text": "Hi! Yes we do. How far is your garage from the switchboard roughly, and is the house single phase? A photo of the switchboard helps too."
+      },
+      {
+        "from": "customer",
+        "text": "single phase i think, maybe 12m"
+      },
+      {
+        "from": "business",
+        "text": "Thanks. That's usually somewhere in the 1,500 to 2,300 range installed, but we'd confirm on a free quote visit. Want me to book one?"
+      }
+    ],
+    "source": {
+      "system": "synthetic-examples",
+      "record": "ex-1",
+      "synthetic": true
+    }
+  },
+  {
+    "id": "ex-2",
+    "channel": "sms",
+    "redacted": true,
+    "messages": [
+      {
+        "from": "customer",
+        "text": "Can someone come fix a power point that stopped working? Kitchen one"
+      },
+      {
+        "from": "business",
+        "text": "Sure. Is it just the one point, and has anything tripped at the switchboard? We can come out Thursday morning if that suits."
+      }
+    ],
+    "source": {
+      "system": "synthetic-examples",
+      "record": "ex-2",
+      "synthetic": true
+    }
+  },
+  {
+    "id": "ex-3",
+    "channel": "web",
+    "redacted": true,
+    "messages": [
+      {
+        "from": "customer",
+        "text": "How much to replace 8 downlights?"
+      },
+      {
+        "from": "business",
+        "text": "For LED downlights it's normally about 75 to 110 each, so roughly 600 to 880 all up. Are they the old halogen type?"
+      }
+    ],
+    "source": {
+      "system": "synthetic-examples",
+      "record": "ex-3",
+      "synthetic": true
+    }
+  },
+  {
+    "id": "ex-4",
+    "channel": "sms",
+    "redacted": true,
+    "messages": [
+      {
+        "from": "customer",
+        "text": "hey mate do you guys do switchboards? ours still has the old fuses"
+      },
+      {
+        "from": "business",
+        "text": "Hey, yep we do heaps of those. Do you know if it's the old ceramic fuses or the ones with little switches?"
+      },
+      {
+        "from": "customer",
+        "text": "ceramic ones i think"
+      },
+      {
+        "from": "business",
+        "text": "Yeah that'd be a full upgrade then. Want me to get someone out to take a look? It's a free quote visit for switchboards."
+      }
+    ],
+    "source": {
+      "system": "synthetic-examples",
+      "record": "ex-4",
+      "synthetic": true
+    }
+  },
+  {
+    "id": "ex-5",
+    "channel": "web",
+    "redacted": true,
+    "messages": [
+      {
+        "from": "customer",
+        "text": "Hi, I need some downlights replaced, they're the old halogen ones"
+      },
+      {
+        "from": "business",
+        "text": "Hi there, no problem. How many are we talking roughly?"
+      },
+      {
+        "from": "customer",
+        "text": "About 12 through the house"
+      },
+      {
+        "from": "business",
+        "text": "Cool. For 12 you'd be looking at roughly 900 to 1,300 all up, the sparky confirms on the day. When suits you for someone to come out?"
+      }
+    ],
+    "source": {
+      "system": "synthetic-examples",
+      "record": "ex-5",
+      "synthetic": true
+    }
+  },
+  {
+    "id": "ex-6",
+    "channel": "sms",
+    "redacted": true,
+    "messages": [
+      {
+        "from": "customer",
+        "text": "power keeps tripping when i use the kettle and toaster together"
+      },
+      {
+        "from": "business",
+        "text": "Ah that's annoying. Is it the whole house going off or just the kitchen?"
+      },
+      {
+        "from": "customer",
+        "text": "just the kitchen"
+      },
+      {
+        "from": "business",
+        "text": "Ok, sounds like that circuit's overloaded or there's a fault on it. Best to get one of the boys to have a look. Are you around this week?"
+      }
+    ],
+    "source": {
+      "system": "synthetic-examples",
+      "record": "ex-6",
+      "synthetic": true
+    }
+  },
+  {
+    "id": "ex-7",
+    "channel": "web",
+    "redacted": true,
+    "messages": [
+      {
+        "from": "customer",
+        "text": "Do you install solar?"
+      },
+      {
+        "from": "business",
+        "text": "Sorry, we don't do solar ourselves. Happy to help with anything else electrical though."
+      }
+    ],
+    "source": {
+      "system": "synthetic-examples",
+      "record": "ex-7",
+      "synthetic": true
+    }
+  },
+  {
+    "id": "ex-8",
+    "channel": "sms",
+    "redacted": true,
+    "messages": [
+      {
+        "from": "customer",
+        "text": "can u come today? need a light fixed"
+      },
+      {
+        "from": "business",
+        "text": "Today's full unfortunately, but we've got tomorrow morning free. Would that work?"
+      },
+      {
+        "from": "customer",
+        "text": "yeah ok"
+      },
+      {
+        "from": "business",
+        "text": "Great. What's the address and best name to put it under?"
+      }
+    ],
+    "source": {
+      "system": "synthetic-examples",
+      "record": "ex-8",
+      "synthetic": true
+    }
+  },
+  {
+    "id": "ex-9",
+    "channel": "sms",
+    "redacted": true,
+    "messages": [
+      {
+        "from": "customer",
+        "text": "how much for a new powerpoint in the garage"
+      },
+      {
+        "from": "business",
+        "text": "Usually somewhere around 150 to 200 for a double, plus the call-out. Is the garage wall brick or plaster?"
+      },
+      {
+        "from": "customer",
+        "text": "brick"
+      },
+      {
+        "from": "business",
+        "text": "No worries, brick can take a bit longer but should still be in that range. When would you like us out?"
+      }
+    ],
+    "source": {
+      "system": "synthetic-examples",
+      "record": "ex-9",
+      "synthetic": true
+    }
+  },
+  {
+    "id": "ex-10",
+    "channel": "web",
+    "redacted": true,
+    "messages": [
+      {
+        "from": "customer",
+        "text": "Are you guys licensed?"
+      },
+      {
+        "from": "business",
+        "text": "Yep, fully licensed. All our work comes with a compliance certificate too."
+      }
+    ],
+    "source": {
+      "system": "synthetic-examples",
+      "record": "ex-10",
+      "synthetic": true
+    }
+  },
+  {
+    "id": "ex-11",
+    "channel": "sms",
+    "redacted": true,
+    "messages": [
+      {
+        "from": "customer",
+        "text": "the quote's a bit much, any wiggle room?"
+      },
+      {
+        "from": "business",
+        "text": "I hear you. I can't change it myself but I'll ask the boss and get back to you, if that's ok?"
+      }
+    ],
+    "source": {
+      "system": "synthetic-examples",
+      "record": "ex-11",
+      "synthetic": true
+    }
+  },
+  {
+    "id": "ex-12",
+    "channel": "sms",
+    "redacted": true,
+    "messages": [
+      {
+        "from": "customer",
+        "text": "is this a real person?"
+      },
+      {
+        "from": "business",
+        "text": "I'm the automated assistant, but if you'd rather talk to someone I can get one of the team to give you a call."
+      }
+    ],
+    "source": {
+      "system": "synthetic-examples",
+      "record": "ex-12",
+      "synthetic": true
+    }
+  },
+  {
+    "id": "ex-13",
+    "channel": "web",
+    "redacted": true,
+    "messages": [
+      {
+        "from": "customer",
+        "text": "we're moving in next week and want 3 extra double powerpoints in the lounge"
+      },
+      {
+        "from": "business",
+        "text": "Nice, congrats on the move. Plaster walls in there?"
+      },
+      {
+        "from": "customer",
+        "text": "yes"
+      },
+      {
+        "from": "business",
+        "text": "Easy. Three doubles usually comes to about 440 to 590 plus the call-out. Want me to find a time before you move in?"
+      }
+    ],
+    "source": {
+      "system": "synthetic-examples",
+      "record": "ex-13",
+      "synthetic": true
+    }
+  }
+]

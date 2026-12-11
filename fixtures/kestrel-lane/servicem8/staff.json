@@ -1,0 +1,14 @@
+[
+  {
+    "uuid": "staff-jake",
+    "first": "Jake",
+    "last": "(fictional)",
+    "active": 1
+  },
+  {
+    "uuid": "staff-mia",
+    "first": "Mia",
+    "last": "(fictional)",
+    "active": 1
+  }
+]

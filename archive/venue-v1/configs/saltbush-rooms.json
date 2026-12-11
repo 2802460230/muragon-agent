@@ -1,0 +1,129 @@
+{
+  "id": "saltbush-rooms",
+  "version": "1",
+  "business": {
+    "name": "The Saltbush Rooms",
+    "fictional": true,
+    "disclosure": "The Saltbush Rooms is a fictional venue used to demonstrate an AI agent. No real booking is made.",
+    "timezone": "Australia/Sydney",
+    "locale": "en-AU",
+    "currency": "AUD",
+    "taxNote": "Prices include GST."
+  },
+  "labels": {
+    "quantityUnit": "guest",
+    "quantityUnitPlural": "guests",
+    "resource": "room",
+    "offering": "package",
+    "hold": "date hold"
+  },
+  "tone": {
+    "style": "Warm, relaxed and direct, like an experienced events coordinator. Short replies. Ask for one or two things at a time.",
+    "avoid": ["corporate filler", "exclamation marks in every sentence", "numbered forms"]
+  },
+  "facts": [
+    { "id": "capacity", "topic": "Room capacity", "answer": "The Long Room holds up to 180 guests standing or 150 seated. The Terrace Room holds up to 80 guests." },
+    { "id": "location", "topic": "Location", "answer": "The venue is in Sydney. It is a fictional demo venue, so there is no street address." },
+    { "id": "finish-time", "topic": "Finish time and noise", "answer": "Events must finish by 11:30 pm and amplified music stops at 11 pm." },
+    { "id": "catering", "topic": "Catering", "answer": "All catering is done in-house. Outside caterers are not permitted." },
+    { "id": "dietary", "topic": "Dietary needs", "answer": "Vegetarian, vegan and gluten-free meals are available at no extra charge with 14 days' notice." },
+    { "id": "alcohol", "topic": "Alcohol", "answer": "The venue is licensed. BYO alcohol is not permitted." },
+    { "id": "parking", "topic": "Parking", "answer": "There is free on-site parking for 40 cars." },
+    { "id": "accessibility", "topic": "Accessibility", "answer": "Both rooms have step-free access and accessible bathrooms." },
+    { "id": "av", "topic": "Audio-visual equipment", "answer": "A projector, screen and PA system are included in both rooms." },
+    { "id": "deposit", "topic": "Deposit", "answer": "A 25% deposit is due within 7 days of a date hold to secure the booking." },
+    { "id": "cancellation", "topic": "Cancellation", "answer": "The deposit is refunded if the event is cancelled more than 60 days ahead, and is not refunded after that." },
+    { "id": "date-hold", "topic": "What a date hold means", "answer": "A date hold reserves the date for 7 days at no cost. It is not a confirmed booking until the team confirms it and the deposit is paid." }
+  ],
+  "offerings": [
+    {
+      "id": "cocktail-evening",
+      "name": "Cocktail Evening",
+      "description": "Four hours of canapes and a drinks package.",
+      "includes": ["Four-hour event", "Canapes", "Drinks package", "Event coordinator"],
+      "unitPrice": { "low": 95, "high": 125 },
+      "minQuantity": 30,
+      "maxQuantity": 180
+    },
+    {
+      "id": "seated-dinner",
+      "name": "Seated Dinner",
+      "description": "Three-course dinner with a five-hour drinks package.",
+      "includes": ["Five-hour event", "Three-course dinner", "Drinks package", "Event coordinator"],
+      "unitPrice": { "low": 135, "high": 175 },
+      "minQuantity": 40,
+      "maxQuantity": 150
+    },
+    {
+      "id": "wedding-day",
+      "name": "Wedding Day",
+      "description": "Ceremony space, reception dinner and a six-hour drinks package.",
+      "includes": ["Ceremony space", "Six-hour reception", "Three-course dinner", "Drinks package", "Wedding coordinator"],
+      "unitPrice": { "low": 185, "high": 240 },
+      "minQuantity": 60,
+      "maxQuantity": 150
+    }
+  ],
+  "pricing": {
+    "roundTo": 10,
+    "modifiers": [
+      { "id": "saturday", "label": "Saturday rate", "when": { "weekdays": [6] }, "multiplier": 1.15 },
+      { "id": "december", "label": "December rate", "when": { "months": [12] }, "multiplier": 1.1 }
+    ],
+    "minimumSpends": [
+      { "id": "long-room-saturday", "label": "Long Room Saturday minimum spend", "resourceIds": ["long-room"], "when": { "weekdays": [6] }, "amount": 12000 },
+      { "id": "terrace-room-saturday", "label": "Terrace Room Saturday minimum spend", "resourceIds": ["terrace-room"], "when": { "weekdays": [6] }, "amount": 5000 }
+    ]
+  },
+  "availability": {
+    "kind": "calendar",
+    "resources": [
+      { "id": "long-room", "name": "The Long Room", "capacity": 180 },
+      { "id": "terrace-room", "name": "The Terrace Room", "capacity": 80 }
+    ],
+    "openWeekdays": [0, 2, 3, 4, 5, 6],
+    "closedDates": [
+      { "date": "2026-12-25", "reason": "Christmas Day" },
+      { "date": "2027-03-26", "reason": "Easter closure" },
+      { "date": "2027-03-27", "reason": "Easter closure" },
+      { "date": "2027-03-28", "reason": "Easter closure" }
+    ],
+    "minLeadDays": 7,
+    "bookableUntil": "2027-10-31",
+    "entries": [
+      { "date": "2026-11-28", "resourceId": "long-room", "status": "booked" },
+      { "date": "2026-11-28", "resourceId": "terrace-room", "status": "booked" },
+      { "date": "2026-12-05", "resourceId": "terrace-room", "status": "booked" },
+      { "date": "2027-03-06", "resourceId": "long-room", "status": "booked" },
+      { "date": "2027-03-06", "resourceId": "terrace-room", "status": "booked" },
+      { "date": "2027-03-13", "resourceId": "long-room", "status": "booked" },
+      { "date": "2027-04-10", "resourceId": "long-room", "status": "held" }
+    ]
+  },
+  "qualification": {
+    "fields": [
+      { "id": "event-date", "label": "Event date", "type": "date", "requiredForProposal": true },
+      { "id": "event-type", "label": "Type of event", "type": "text", "requiredForProposal": true },
+      { "id": "guest-count", "label": "Number of guests", "type": "number", "requiredForProposal": true },
+      { "id": "budget", "label": "Budget", "type": "text", "requiredForProposal": false },
+      { "id": "contact-name", "label": "Name", "type": "text", "requiredForProposal": true },
+      { "id": "contact-email", "label": "Email", "type": "email", "requiredForProposal": false },
+      { "id": "contact-phone", "label": "Phone", "type": "phone", "requiredForProposal": false }
+    ],
+    "requireOneOf": [["contact-email", "contact-phone"]]
+  },
+  "rules": {
+    "discounts": {
+      "allowed": false,
+      "response": "I can't change the package pricing myself, but I can pass this to the events team if you'd like them to take a look."
+    },
+    "handoffWhen": [
+      "The customer asks about something the facts and tools do not cover.",
+      "The customer asks for a discount or special pricing and wants it reviewed.",
+      "The customer wants a date or group size the rules do not allow and wants an exception.",
+      "The agent is unsure of the correct answer."
+    ],
+    "handoffMessage": "I've passed this to the events team and someone will follow up with you."
+  },
+  "holdPolicy": { "holdDays": 7, "proposalTtlMinutes": 30 }
+}

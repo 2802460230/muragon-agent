@@ -1,0 +1,42 @@
+[
+  {
+    "id": "sample-format",
+    "channel": "sms",
+    "redacted": true,
+    "messages": [
+      {
+        "from": "customer",
+        "text": "Hi, got your number off Google. Need a couple of extra power points in the kitchen, how much roughly?"
+      },
+      {
+        "from": "business",
+        "text": "Hi! How many are you after and is it plaster or brick? Usually around 150 to 200 each."
+      },
+      {
+        "from": "customer",
+        "text": "2, plaster. I'm [NAME] [NAME], [PHONE]"
+      },
+      {
+        "from": "customer",
+        "text": "[ADDRESS] Leichhardt"
+      },
+      {
+        "from": "business",
+        "text": "Thanks [NAME]. Jake can come Friday between 9 and 11, the $129 call-out covers the first half hour. Want me to lock it in?"
+      },
+      {
+        "from": "customer",
+        "text": "yes please"
+      },
+      {
+        "from": "business",
+        "text": "Done, see you Friday. Cheers, [NAME]"
+      }
+    ],
+    "source": {
+      "system": "imported",
+      "record": "sample-format.txt",
+      "synthetic": true
+    }
+  }
+]

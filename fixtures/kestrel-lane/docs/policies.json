@@ -1,0 +1,122 @@
+[
+  {
+    "id": "hours",
+    "topic": "Business hours",
+    "text": "We work Monday to Friday 7am to 3pm and Saturday 8am to 12pm. We're closed on Sundays and public holidays.",
+    "source": {
+      "system": "business-docs",
+      "record": "website-faq.md",
+      "synthetic": true
+    }
+  },
+  {
+    "id": "call-out",
+    "topic": "Call-out fee",
+    "text": "Our call-out fee is $129 and includes the first 30 minutes on site. After that, labour is $118 per hour, charged in 15-minute blocks.",
+    "source": {
+      "system": "business-docs",
+      "record": "website-faq.md",
+      "synthetic": true
+    }
+  },
+  {
+    "id": "free-quotes",
+    "topic": "Free quote visits",
+    "text": "Quote visits are free for EV chargers and switchboard upgrades. Other jobs are priced on the call-out fee, and the electrician can usually do the work on the same visit if you agree the price.",
+    "source": {
+      "system": "business-docs",
+      "record": "website-faq.md",
+      "synthetic": true
+    }
+  },
+  {
+    "id": "licence",
+    "topic": "Licence",
+    "text": "We are a licensed electrical contractor in NSW. Licence number: DEMO-00000 (fictional).",
+    "source": {
+      "system": "business-docs",
+      "record": "terms.md",
+      "synthetic": true
+    }
+  },
+  {
+    "id": "certificate",
+    "topic": "Compliance certificate",
+    "text": "We lodge a Certificate of Compliance for Electrical Work for every job that needs one.",
+    "source": {
+      "system": "business-docs",
+      "record": "terms.md",
+      "synthetic": true
+    }
+  },
+  {
+    "id": "warranty",
+    "topic": "Warranty",
+    "text": "All our work has a 12-month workmanship warranty. Parts carry the manufacturer's warranty.",
+    "source": {
+      "system": "business-docs",
+      "record": "terms.md",
+      "synthetic": true
+    }
+  },
+  {
+    "id": "payment",
+    "topic": "Payment and deposits",
+    "text": "Payment is due on completion by card or bank transfer. Jobs over $2,000 need a 20% deposit before work starts.",
+    "source": {
+      "system": "business-docs",
+      "record": "terms.md",
+      "synthetic": true
+    }
+  },
+  {
+    "id": "cancellation",
+    "topic": "Rescheduling and cancellation",
+    "text": "You can reschedule or cancel free of charge with 24 hours' notice.",
+    "source": {
+      "system": "business-docs",
+      "record": "terms.md",
+      "synthetic": true
+    }
+  },
+  {
+    "id": "not-offered",
+    "topic": "Work we don't do",
+    "text": "We don't install solar panels, solar batteries or air conditioning, and we don't do data or network cabling.",
+    "source": {
+      "system": "business-docs",
+      "record": "website-faq.md",
+      "synthetic": true
+    }
+  },
+  {
+    "id": "diy",
+    "topic": "DIY electrical work",
+    "text": "In NSW, electrical wiring work must be done by a licensed electrician. We can't give instructions for DIY electrical work.",
+    "source": {
+      "system": "business-docs",
+      "record": "website-faq.md",
+      "synthetic": true
+    }
+  },
+  {
+    "id": "emergencies",
+    "topic": "Emergencies",
+    "text": "For electrical emergencies, our on-call electrician is alerted straight away. If anyone is hurt or there is fire or smoke, call 000.",
+    "source": {
+      "system": "business-docs",
+      "record": "website-faq.md",
+      "synthetic": true
+    }
+  },
+  {
+    "id": "discounts",
+    "topic": "Discounts",
+    "text": "Our prices are set by our price guide. The office can review special requests.",
+    "source": {
+      "system": "business-docs",
+      "record": "terms.md",
+      "synthetic": true
+    }
+  }
+]

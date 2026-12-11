@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff Inbox</title>
+<style>
+  :root {
+    --bg: #f4f2ee; --panel: #ffffff; --ink: #1d1f22; --muted: #686d74; --line: #e3dfd8;
+    --brand: #1f4fd1; --ok: #2f7d4f; --warn: #b4321f; --them: #e9e6e0; --me: #1f4fd1; --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #141518; --panel: #1d1f23; --ink: #ecebe8; --muted: #9a9ea5; --line: #2e3036; --them: #2a2c31; --me: #3b66e0; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 24px 16px 40px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 18px; font-size: 14px; }
+  .who { display: flex; gap: 8px; align-items: center; margin-bottom: 18px; font-size: 14px; color: var(--muted); }
+  .who input { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 8px; padding: 6px 10px; font: inherit; width: 140px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
+  .card h2 { font-size: 16px; margin: 0 0 6px; }
+  .label { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 14px 0 6px; }
+  .empty { color: var(--muted); font-size: 14px; }
+  .q { font-weight: 600; margin: 2px 0 8px; }
+  .meta { font-size: 12px; color: var(--muted); }
+  .convo { max-height: 220px; overflow-y: auto; background: var(--bg); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+  .b { max-width: 85%; padding: 6px 10px; border-radius: 12px; white-space: pre-wrap; }
+  .b.customer { background: var(--panel); border: 1px solid var(--line); align-self: flex-start; }
+  .b.agent { background: var(--me); color: #fff; align-self: flex-end; }
+  .b.staff { background: var(--ok); color: #fff; align-self: flex-end; }
+  textarea, .reply input { width: 100%; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; padding: 8px 10px; font: inherit; resize: vertical; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  button { border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 8px 12px; border-radius: 10px; font: inherit; cursor: pointer; }
+  button.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+  button:disabled { opacity: .5; cursor: default; }
+  .scope { font-size: 14px; display: flex; gap: 14px; }
+  .pill { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .pill.answered { border-color: var(--ok); color: var(--ok); }
+  .pill.expired, .pill.declined { border-color: var(--warn); color: var(--warn); }
+  .pill.approved { border-color: var(--ok); color: var(--ok); }
+  .card.approval { border-color: var(--brand); }
+  .k { border-top: 1px solid var(--line); padding: 10px 0; font-size: 14px; }
+  .k:first-child { border-top: 0; }
+  .k .a { margin: 2px 0; }
+  .note { font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Staff inbox</h1>
+  <p class="sub">Questions the assistant couldn't answer from the business's data. Your answer goes straight back into the customer's conversation and is remembered for next time.</p>
+  <div class="who">Answering as <input id="by" value="Mia" maxlength="40"> · <a href="/owner">Owner settings</a></div>
+  <div class="grid">
+    <section>
+      <div class="label">Waiting for your OK</div>
+      <div id="approvals"></div>
+      <div class="label">Handed to you</div>
+      <div id="tasks"></div>
+      <div class="label">Waiting for an answer</div>
+      <div id="open"></div>
+      <div class="label">Conversations you've taken over</div>
+      <div id="taken"></div>
+    </section>
+    <section>
+      <div class="label">What the assistant has learnt</div>
+      <div class="card" id="learnt"></div>
+      <div class="label">Recently dealt with</div>
+      <div id="done"></div>
+    </section>
+  </div>
+</div>
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const by = () => $("#by").value.trim() || "Staff";
+let editing = false;
+
+async function api(path, body) {
+  const r = await fetch(path, { method: body ? "POST" : "GET", headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || "Request failed");
+  return j;
+}
+
+const convo = (t) => `<div class="convo">${t.map((m) => `<div class="b ${m.from === "customer" ? "customer" : m.source === "staff" ? "staff" : "agent"}">${esc(m.text)}</div>`).join("") || '<span class="note">Conversation no longer open.</span>'}</div>`;
+
+function openCard(r) {
+  const who = r.customer ? esc(r.customer.name || r.customer.mobile || r.customer.email) : "Customer";
+  return `<div class="card" data-id="${r.id}">
+    <div class="meta">${who} · ${new Date(r.createdAt).toLocaleTimeString()}</div>
+    <div class="q">${esc(r.question)}</div>
+    ${convo(r.transcript)}
+    ${r.suggestedAnswer ? `<div class="label">Assistant's suggested answer</div><div>${esc(r.suggestedAnswer)}</div>` : ""}
+    <div class="label">Your answer</div>
+    <textarea rows="2" placeholder="Type the answer for the customer">${""}</textarea>
+    <div class="scope"><label><input type="radio" name="s-${r.id}" value="everyone" checked> For everyone</label><label><input type="radio" name="s-${r.id}" value="customer" ${r.customerId ? "" : "disabled"}> Just this customer</label></div>
+    <div class="row">
+      ${r.suggestedAnswer ? `<button data-act="approve">Approve suggestion</button>` : ""}
+      <button class="primary" data-act="answer">Send answer</button>
+      ${r.live ? `<button data-act="takeover">Take over chat</button>` : ""}
+    </div>
+  </div>`;
+}
+
+function approvalCard(r) {
+  const who = r.customer ? esc(r.customer.name || r.customer.mobile || r.customer.email) : "Customer";
+  const send = r.action?.type === "send";
+  return `<div class="card approval" data-id="${r.id}">
+    <div class="meta">${who} · ${new Date(r.createdAt).toLocaleTimeString()} · ${send ? "message ready to send" : "the customer has already said yes"}</div>
+    <div class="q">${esc(r.question)}</div>
+    ${send ? "" : convo(r.transcript)}
+    <input class="why" placeholder="Note for the assistant if you decline (optional)" maxlength="300" style="width:100%;margin-top:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 10px;font:inherit">
+    ${r.trust?.suggest ? `<div class="meta" style="margin-top:10px">You've approved the last ${r.trust.streak} of these in a row. Want the assistant to just do them from now on?</div>` : ""}
+    <div class="row">
+      <button class="primary" data-act="ok">Approve</button>
+      <button data-act="no">Decline</button>
+      ${r.trust ? `<button data-act="always" title="Approve, and from now on do this without asking">Always do this</button>` : ""}
+      ${r.trust?.suggest ? `<button data-act="stop" title="Keep approving these by hand and don't offer again">Stop suggesting</button>` : ""}
+      ${r.live && !send ? `<button data-act="takeover">Take over chat</button>` : ""}
+    </div>
+  </div>`;
+}
+
+function taskCard(r) {
+  const who = r.customer ? esc(r.customer.name || r.customer.mobile || r.customer.email) : "Customer";
+  const details = Object.entries(r.action?.details ?? {}).map(([k, v]) => `<div><b>${esc(k)}:</b> ${esc(v)}</div>`).join("");
+  return `<div class="card" data-id="${r.id}">
+    <div class="meta">${who} · ${new Date(r.createdAt).toLocaleTimeString()} · handed over by the assistant</div>
+    <div class="q">${esc(r.question)}</div>
+    <div style="margin-top:6px">${details}</div>
+    ${convo(r.transcript)}
+    <div class="row"><button class="primary" data-act="done">Mark done</button>${r.live ? `<button data-act="takeover">Take over chat</button>` : ""}</div>
+  </div>`;
+}
+
+function takenCard(t) {
+  return `<div class="card" data-session="${t.sessionId}">
+    ${convo(t.transcript)}
+    <div class="reply row"><input placeholder="Message the customer" maxlength="1000"><button class="primary" data-act="send">Send</button></div>
+    <div class="row"><button data-act="handback">Hand back to the assistant</button></div>
+  </div>`;
+}
+
+async function refresh() {
+  if (editing) return;
+  const { requests, takenOver } = await api("/api/staff/requests");
+  const open = requests.filter((r) => r.status === "open" && r.kind === "question");
+  const approvals = requests.filter((r) => r.status === "open" && r.kind === "approval");
+  $("#approvals").innerHTML = approvals.map(approvalCard).join("") || '<div class="card empty">Nothing waiting. Actions you\'ve asked to approve on the owner page show up here.</div>';
+  const tasks = requests.filter((r) => r.status === "open" && r.kind === "task");
+  $("#tasks").innerHTML = tasks.map(taskCard).join("") || '<div class="card empty">Nothing handed over. Custom actions you set up on the owner page land here.</div>';
+  const done = requests.filter((r) => r.status !== "open").slice(0, 8);
+  $("#open").innerHTML = open.map(openCard).join("") || '<div class="card empty">Nothing waiting. Ask the assistant something it can\'t know, like "do you do a pensioner discount?"</div>';
+  $("#taken").innerHTML = takenOver.map(takenCard).join("") || '<div class="card empty">None.</div>';
+  $("#done").innerHTML = done.map((r) => `<div class="card"><span class="pill ${r.status}">${r.status.replace("_", " ")}</span> <b>${esc(r.question)}</b>${r.answer ? `<div class="note">${esc(r.answer)} (${esc(r.answeredBy)}, ${r.scope === "customer" ? "this customer" : "everyone"})</div>` : ""}</div>`).join("") || '<div class="card empty">None yet.</div>';
+  const { knowledge } = await api("/api/staff/knowledge");
+  $("#learnt").innerHTML = knowledge.map((k) => `<div class="k"><div><b>${esc(k.question)}</b></div><div class="a">${esc(k.answer)}</div><div class="note">${k.scope === "customer" ? "Just one customer" : "Everyone"} · from ${esc(k.source.by)} · used ${k.uses}× · review by ${k.reviewAt.slice(0, 10)} <button data-retire="${k.id}" style="padding:2px 8px;font-size:12px">Forget</button></div></div>`).join("") || '<div class="empty">Nothing yet. Answers you give are saved here.</div>';
+  document.querySelectorAll(".convo").forEach((c) => (c.scrollTop = c.scrollHeight));
+}
+
+document.addEventListener("focusin", (e) => { if (e.target.matches("textarea, .reply input, input.why")) editing = true; });
+document.addEventListener("focusout", (e) => { if (e.target.matches("textarea, .reply input, input.why") && !e.target.value) editing = false; });
+
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  try {
+    if (b.dataset.retire) { await api("/api/staff/knowledge/retire", { id: b.dataset.retire }); }
+    const card = b.closest(".card");
+    const act = b.dataset.act;
+    if (act && card?.dataset.id) {
+      const id = card.dataset.id;
+      const scope = card.querySelector("input[type=radio]:checked")?.value ?? "everyone";
+      b.disabled = true;
+      if (act === "approve") await api("/api/staff/approve", { requestId: id, scope, by: by() });
+      if (act === "answer") await api("/api/staff/answer", { requestId: id, answer: card.querySelector("textarea").value, scope, by: by() });
+      if (act === "takeover") await api("/api/staff/takeover", { requestId: id, by: by() });
+      if (act === "ok" || act === "no") await api("/api/staff/decide", { requestId: id, approved: act === "ok", note: card.querySelector(".why")?.value ?? "", by: by() });
+      if (act === "always") await api("/api/staff/decide", { requestId: id, approved: true, always: true, by: by() });
+      if (act === "stop") { await api("/api/staff/stop-suggesting", { requestId: id, by: by() }); b.disabled = false; b.remove(); }
+      if (act === "done") await api("/api/staff/task-done", { requestId: id, by: by() });
+    }
+    if (act && card?.dataset.session) {
+      const sessionId = card.dataset.session;
+      if (act === "send") { const i = card.querySelector(".reply input"); if (i.value.trim()) await api("/api/staff/message", { sessionId, text: i.value, by: by() }); i.value = ""; }
+      if (act === "handback") await api("/api/staff/handback", { sessionId, by: by() });
+    }
+  } catch (err) { alert(err.message); }
+  editing = false;
+  refresh();
+});
+
+refresh();
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>

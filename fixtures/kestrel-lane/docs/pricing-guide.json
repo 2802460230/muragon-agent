@@ -1,0 +1,173 @@
+{
+  "roundTo": 10,
+  "callOutItemId": "call-out",
+  "items": [
+    {
+      "id": "call-out",
+      "name": "Call-out fee",
+      "categoryId": "general",
+      "pricing": {
+        "kind": "fixed",
+        "amount": 129
+      },
+      "visitFee": "call_out",
+      "notes": [
+        "Includes the first 30 minutes on site."
+      ],
+      "source": {
+        "system": "business-docs",
+        "record": "pricing-guide.json#call-out",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "labour",
+      "name": "Labour after the first 30 minutes",
+      "categoryId": "general",
+      "pricing": {
+        "kind": "rate",
+        "amount": 118,
+        "per": "hour"
+      },
+      "visitFee": "call_out",
+      "notes": [
+        "Charged in 15-minute blocks."
+      ],
+      "source": {
+        "system": "business-docs",
+        "record": "pricing-guide.json#labour",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "power-point-double",
+      "name": "New double power point",
+      "categoryId": "power-points",
+      "pricing": {
+        "kind": "per_unit",
+        "low": 145,
+        "high": 195,
+        "quantityField": "point-count",
+        "maxQuantity": 10
+      },
+      "visitFee": "call_out",
+      "notes": [
+        "Price depends on wall type and cable access.",
+        "More than 10 points needs a quote visit."
+      ],
+      "source": {
+        "system": "business-docs",
+        "record": "pricing-guide.json#power-point-double",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "led-downlight",
+      "name": "Replace a downlight with LED",
+      "categoryId": "lighting",
+      "pricing": {
+        "kind": "per_unit",
+        "low": 75,
+        "high": 110,
+        "quantityField": "light-count",
+        "maxQuantity": 20
+      },
+      "visitFee": "call_out",
+      "notes": [
+        "Includes the LED fitting."
+      ],
+      "source": {
+        "system": "business-docs",
+        "record": "pricing-guide.json#led-downlight",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "smoke-alarm-hardwired",
+      "name": "Replace a hardwired smoke alarm",
+      "categoryId": "smoke-alarms",
+      "pricing": {
+        "kind": "per_unit",
+        "low": 160,
+        "high": 210,
+        "quantityField": "alarm-count",
+        "maxQuantity": 10
+      },
+      "visitFee": "call_out",
+      "notes": [
+        "Interconnected 240V alarms with 10-year battery backup."
+      ],
+      "source": {
+        "system": "business-docs",
+        "record": "pricing-guide.json#smoke-alarm-hardwired",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "ev-charger-7kw",
+      "name": "EV charger installation (7 kW, single phase)",
+      "categoryId": "ev-chargers",
+      "pricing": {
+        "kind": "range",
+        "low": 1450,
+        "high": 2150,
+        "extra": {
+          "field": "distance-to-board-m",
+          "included": 10,
+          "low": 38,
+          "high": 55,
+          "unit": "metre"
+        }
+      },
+      "visitFee": "free",
+      "notes": [
+        "Installation only; the charger unit is not included.",
+        "Includes up to 10 metres of cable from the switchboard.",
+        "An older switchboard may need upgrading first, quoted separately."
+      ],
+      "source": {
+        "system": "business-docs",
+        "record": "pricing-guide.json#ev-charger-7kw",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "switchboard-upgrade",
+      "name": "Switchboard upgrade",
+      "categoryId": "switchboards",
+      "pricing": {
+        "kind": "range",
+        "low": 1900,
+        "high": 3400
+      },
+      "visitFee": "free",
+      "notes": [
+        "Replaces fuses or old breakers with circuit breakers and safety switches.",
+        "Final price set after the quote visit."
+      ],
+      "source": {
+        "system": "business-docs",
+        "record": "pricing-guide.json#switchboard-upgrade",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "safety-inspection",
+      "name": "Home electrical safety inspection",
+      "categoryId": "inspections",
+      "pricing": {
+        "kind": "fixed",
+        "amount": 249
+      },
+      "visitFee": "priced",
+      "notes": [
+        "Written report included. Call-out fee is included in this price."
+      ],
+      "source": {
+        "system": "business-docs",
+        "record": "pricing-guide.json#safety-inspection",
+        "synthetic": true
+      }
+    }
+  ]
+}
