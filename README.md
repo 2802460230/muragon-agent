@@ -33,6 +33,13 @@ In chat, these commands simulate events: `/missed 0491570313`, `/lead Sam Rivera
 
 The clock is fixed at Monday 14 December 2026, 9am Sydney time, so the fake schedule always looks the same.
 
+## Distributed mode (3 replicas + load balancer + Redis)
+
+Needs Docker Desktop. `npm run cluster` starts nginx on http://localhost:8080 in front of 3 replicas that share
+conversations, the schedule and a distributed booking lock through Redis. `npm run cluster:mock` does the same with a
+free fake AI model. Demos (double-booking race, killing a replica, 1 vs 3 replica benchmark) and how it works are in
+[DISTRIBUTED.md](DISTRIBUTED.md).
+
 ## Layout
 
 - `src/contracts` standard data types, tools, trace format, test format

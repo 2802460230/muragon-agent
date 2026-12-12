@@ -77,7 +77,8 @@ export class SqliteMemory implements Memory {
     private opts: { now?: () => Date; reviewAfterDays?: number } = {},
   ) {
     this.db = new DatabaseSync(path);
-    this.db.exec("pragma foreign_keys = on; pragma journal_mode = wal;");
+    // busy_timeout: with several server replicas sharing this file, wait for another writer instead of failing.
+    this.db.exec("pragma foreign_keys = on; pragma journal_mode = wal; pragma busy_timeout = 5000;");
     this.db.exec(SCHEMA);
     // Databases from before approvals existed.
     const cols = (this.db.prepare("pragma table_info(staff_requests)").all() as Row[]).map((c) => String(c.name));

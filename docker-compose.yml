@@ -1,0 +1,75 @@
+# Distributed demo: nginx load balancer -> 3 app replicas -> Redis (shared conversations, schedule, locks).
+#   docker compose up --build        then open http://localhost:8080
+#   docker compose kill app2         a replica dies; nginx sends traffic to the other two
+#   docker compose start app2        it rejoins
+# Customers' memory (customers, staff inbox, owner settings) is SQLite on a volume all replicas share.
+
+x-app: &app
+  build: .
+  env_file:
+    - path: .env          # your GROQ_API_KEY or OpenRouter settings
+      required: false
+  depends_on:
+    redis:
+      condition: service_healthy
+  volumes:
+    - shared-data:/data
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD", "node", "-e", "fetch('http://localhost:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+    interval: 5s
+    timeout: 3s
+    retries: 3
+
+x-env: &env
+  PUBLIC: "0"
+  REDIS_URL: redis://redis:6379
+  MEMORY_DB: /data/kestrel-lane.db
+  TRACE_DIR: /data/traces
+  BOOKING_LOCK: "on"        # "off" only to demonstrate double-booking
+  MAX_SESSIONS: "5000"      # live conversations across all replicas (the benchmark opens many)
+
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]   # append-only file: Redis survives its own restart
+    ports:
+      - "127.0.0.1:6379:6379"   # only your own computer can reach it (for npm run test:race / test:distributed)
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 10
+
+  app1:
+    <<: *app
+    environment:
+      <<: *env
+      INSTANCE_ID: app1
+  app2:
+    <<: *app
+    environment:
+      <<: *env
+      INSTANCE_ID: app2
+  app3:
+    <<: *app
+    environment:
+      <<: *env
+      INSTANCE_ID: app3
+
+  nginx:
+    image: nginx:1.27.5-alpine   # 1.27.3+ needed for "resolve" in upstream
+    ports:
+      - "8080:80"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - app1
+      - app2
+      - app3
+
+volumes:
+  shared-data:
+  redis-data:

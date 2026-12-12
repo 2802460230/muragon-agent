@@ -45,6 +45,8 @@ const Sm8Job = z.array(
 );
 const Sm8JobContact = z.array(z.object({ job_uuid: z.string(), first: z.string(), mobile: z.string() }).passthrough());
 
+export type FixtureState = { acts: z.infer<typeof Sm8Activity>; jobs: z.infer<typeof Sm8Job>; contacts: z.infer<typeof Sm8JobContact>; optOuts: string[] };
+
 const sm8ToLocal = (s: string) => s.slice(0, 16).replace(" ", "T");
 const src = (system: string, record: string) => ({ system, record, synthetic: true });
 
@@ -164,6 +166,21 @@ export class FixtureServiceM8Connector implements Connector {
       .filter((f) => f.endsWith(".json"))
       .sort()
       .flatMap((f) => z.array(ConversationExample).parse(this.json(`examples/${f}`)));
+  }
+
+  /** The part that bookings change, as plain data: lets several servers share one schedule (see redis-schedule.ts). */
+  exportState(): FixtureState {
+    const { acts, jobs, contacts } = this.load();
+    return { acts, jobs, contacts, optOuts: [...this.optOuts] };
+  }
+  /** Replaces the changing part with shared data; new ids continue from counterBase so servers never reuse one. */
+  importState(st: FixtureState, counterBase: number) {
+    this.acts = st.acts;
+    this.jobs = st.jobs;
+    this.contacts = st.contacts;
+    this.optOuts.clear();
+    for (const m of st.optOuts) this.optOuts.add(m);
+    this.counter = counterBase;
   }
 
   /** Test hook: another booking lands in the schedule. */

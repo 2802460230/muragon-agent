@@ -19,6 +19,7 @@ import type { Provider } from "../engine/provider";
 import { Session, type Reply, type Trigger } from "../engine/session";
 import { modelCostUsd } from "../contracts/trace";
 import { clientIp, DailyBudget, isPrivatePath, passwordOk, RateLimiter } from "./guard";
+import { MemoryStore, type Live, type LiveMeta, type SessionFactory, type SessionStore } from "./store";
 
 /**
  * Demo server. Customer side: a website-chat view and a text-message view, plus buttons that simulate
@@ -67,30 +68,32 @@ export type ServerOptions = {
   trustProxy?: boolean;
   /** Public-deployment limits, per visitor address and across everyone. Unset means unlimited (local use). */
   limits?: { messagesPerMinute?: number; messagesPerDay?: number; conversationsPerHour?: number; dailyBudgetUsd?: number };
-};
-
-type Live = {
-  session: Session;
-  created: number;
-  lastActive: number;
-  messages: number;
-  /** Runs one thing at a time per conversation: a customer message and a staff answer never overlap. */
-  queue: Promise<unknown>;
+  /** Where conversations live between messages. Default: in this process. Several replicas share a RedisStore. */
+  store?: (build: SessionFactory) => SessionStore;
+  /** Name of this server replica, sent back in an X-Served-By header so you can see the load balancer at work. */
+  instanceId?: string;
 };
 
 export function createApp(o: ServerOptions) {
   const pack = DomainPack.parse(JSON.parse(readFileSync(o.packPath, "utf8")));
-  const sessions = new Map<string, Live>();
   const conn = o.connector ? o.connector() : new FixtureServiceM8Connector(o.businessDir);
   const nowIn = (tz: string) => toLocal(o.clock === "now" ? new Date() : o.clock, tz);
   /** For settings: the owner's choices plus the business's own defaults. */
   const octx = async (): Promise<Pick<BusinessContext, "memory" | "business">> => ({ memory: o.memory, business: await conn.getBusiness() });
-  const ownerChat: ChatMessage[] = [];
-  const proposals = new Map<string, OwnerProposal>();
+  const makeSession = async (id: string, channel: "web" | "sms") => {
+    const ctx = await loadContext(conn, pack, o.memory, o.guardrails);
+    const tz = ctx.business.timezone;
+    return new Session(ctx, { id, channel, now: () => nowIn(tz), model: modelStep(o.provider, { verifier: o.verifier, ...(o.reviewer ? { reviewer: o.reviewer } : {}), ...(o.reviewer && o.quickReviewer ? { quickReviewer: o.quickReviewer } : {}), ...(o.writer ? { writer: o.writer } : {}) }), writer: messageWriter(o.provider, { verifier: o.verifier, ...(o.reviewer ? { reviewer: o.reviewer } : {}) }), trustTypedContact: o.trustTypedContact ?? false });
+  };
+  const store: SessionStore = o.store ? o.store((m: LiveMeta) => makeSession(m.id, m.channel)) : new MemoryStore();
+  /** The owner's settings chat and changes waiting to be applied: shared, so any replica can answer the owner page. */
+  const ownerChatGet = async () => (await store.getJSON<ChatMessage[]>("owner-chat")) ?? [];
+  const ownerChatPush = async (...m: ChatMessage[]) => store.setJSON("owner-chat", [...(await ownerChatGet()), ...m].slice(-100));
+  const proposalGet = (id: string) => store.getJSON<OwnerProposal>(`owner-proposal:${id}`);
 
   /** Re-runs up to two recent conversations' customer messages with the proposed settings, on a scratch copy. */
   async function replay(p: OwnerProposal) {
-    const recent = [...sessions.values()].filter((l) => l.session.transcript.some((t) => t.from === "customer")).sort((a, b) => b.lastActive - a.lastActive).slice(0, 2);
+    const recent = (await store.list()).filter((l) => l.session.transcript.some((t) => t.from === "customer")).sort((a, b) => b.lastActive - a.lastActive).slice(0, 2);
     const out: { sessionId: string; before: { from: string; text: string }[]; after: { from: string; text: string }[] }[] = [];
     for (const l of recent) {
       const scratch = new SqliteMemory(":memory:");
@@ -129,25 +132,25 @@ export function createApp(o: ServerOptions) {
   const newPerHour = lim.conversationsPerHour ? new RateLimiter(lim.conversationsPerHour, 3_600_000) : undefined;
   const budget = lim.dailyBudgetUsd !== undefined ? new DailyBudget(lim.dailyBudgetUsd) : undefined;
   const costOf = (l: Live) => modelCostUsd(l.session.events);
-  /** Runs something in a conversation and adds what it cost to today's spend. */
-  const metered = async <T>(l: Live, fn: () => Promise<T>): Promise<T> => {
-    const before = costOf(l);
-    try {
-      return await serial(l, fn);
-    } finally {
-      budget?.add(costOf(l) - before);
-    }
-  };
+  /**
+   * Runs something in a conversation: takes the conversation's lock, loads its latest state, runs, saves it back
+   * (and its trace), then adds what it cost to today's spend. With a RedisStore this works the same on every replica.
+   */
+  const run = <T>(id: string, fn: (l: Live) => Promise<T> | T, touch = true): Promise<T> =>
+    store.lock(id, async () => {
+      const l = await get(id);
+      const before = costOf(l);
+      try {
+        return await fn(l);
+      } finally {
+        budget?.add(costOf(l) - before);
+        await store.save(l, touch);
+        save(l);
+      }
+    });
   const BUSY = "The demo has reached its limit for today. Please try again tomorrow.";
   const checkBudget = () => {
     if (budget?.exhausted) throw new HttpError(503, BUSY);
-  };
-
-  const serial = <T>(l: Live, fn: () => Promise<T>): Promise<T> => {
-    const run = l.queue.then(fn, fn);
-    l.queue = run.catch(() => undefined);
-    l.lastActive = Date.now();
-    return run;
   };
 
   const save = (l: Live) => {
@@ -177,42 +180,43 @@ export function createApp(o: ServerOptions) {
   });
 
   async function start(channel: "web" | "sms"): Promise<Live> {
-    for (const [id, l] of sessions) if (Date.now() - l.lastActive > 2 * 3600_000) sessions.delete(id);
-    if (sessions.size >= maxSessions) throw new HttpError(503, "The demo is busy. Please try again shortly.");
-    const ctx = await loadContext(conn, pack, o.memory, o.guardrails);
-    const tz = ctx.business.timezone;
-    const session = new Session(ctx, { id: `web-${randomUUID().slice(0, 8)}`, channel, now: () => nowIn(tz), model: modelStep(o.provider, { verifier: o.verifier, ...(o.reviewer ? { reviewer: o.reviewer } : {}), ...(o.reviewer && o.quickReviewer ? { quickReviewer: o.quickReviewer } : {}), ...(o.writer ? { writer: o.writer } : {}) }), writer: messageWriter(o.provider, { verifier: o.verifier, ...(o.reviewer ? { reviewer: o.reviewer } : {}) }), trustTypedContact: o.trustTypedContact ?? false });
-    const live: Live = { session, created: Date.now(), lastActive: Date.now(), messages: 0, queue: Promise.resolve() };
-    sessions.set(session.state.id, live);
+    if (store.kind === "memory") for (const l of await store.list()) if (Date.now() - l.lastActive > 2 * 3600_000) await store.delete(l.session.state.id);
+    if ((await store.size()) >= maxSessions) throw new HttpError(503, "The demo is busy. Please try again shortly.");
+    const session = await makeSession(`web-${randomUUID().slice(0, 8)}`, channel);
+    const live: Live = { session, created: Date.now(), lastActive: Date.now(), messages: 0 };
+    await store.create(live);
     return live;
   }
 
-  function get(id: unknown): Live {
-    const l = typeof id === "string" ? sessions.get(id) : undefined;
+  async function get(id: unknown): Promise<Live> {
+    const l = typeof id === "string" ? await store.get(id) : undefined;
     if (!l) throw new HttpError(404, "This conversation has expired. Start a new one.");
     return l;
   }
 
-  const byConversation = (conversationId: string) => sessions.get(conversationId);
+  const byConversation = (conversationId: string) => store.get(conversationId);
 
   // Every 15 seconds: expire unanswered questions, and summarise conversations that have gone quiet.
-  const timer = setInterval(() => {
-    for (const l of sessions.values()) {
-      if (Date.now() - l.lastActive >= summaryIdle && !l.session.state.takenOver) void metered(l, () => l.session.summarize(summarizer));
+  // With several replicas only one runs each tick (a short lease in Redis), so the work isn't done three times.
+  const tick = async () => {
+    for (const m of await store.metas()) {
+      if (Date.now() - m.lastActive >= summaryIdle && !m.takenOver) void run(m.id, (x) => x.session.summarize(summarizer), false).catch(() => undefined);
     }
     for (const r of o.memory.listStaffRequests("open").filter((x) => x.kind === "question")) {
-      const l = byConversation(r.conversationId);
+      const l = await byConversation(r.conversationId);
       if (!l) continue;
       const limit = (o.askTimeoutMinutes ?? l.session.ctx.business.askTimeoutMinutes) * 60_000;
       if (Date.now() - Date.parse(r.createdAt) < limit) continue;
-      void metered(l, () => l.session.askTimedOut(r.id)).then(() => save(l));
+      void run(r.conversationId, (x) => (o.memory.getStaffRequest(r.id)?.status === "open" ? x.session.askTimedOut(r.id) : null), false).catch(() => undefined);
     }
-  }, 15_000);
+  };
+  const timer = setInterval(() => void store.leader("timer", 14_000, tick).catch((e) => console.error("timer:", e)), 15_000);
   timer.unref();
 
   async function handle(req: IncomingMessage, res: ServerResponse) {
     const url = new URL(req.url ?? "/", "http://localhost");
-    if (url.pathname === "/health") return json(res, 200, { ok: true });
+    if (o.instanceId) res.setHeader("X-Served-By", o.instanceId);
+    if (url.pathname === "/health") return json(res, 200, { ok: true, instance: o.instanceId ?? null, store: store.kind });
     if (o.staffPassword && isPrivatePath(url.pathname) && !passwordOk(req, o.staffPassword)) {
       res.writeHead(401, { "WWW-Authenticate": 'Basic realm="Staff", charset="UTF-8"', "Content-Type": "text/plain" });
       return res.end("Password required");
@@ -265,7 +269,7 @@ export function createApp(o: ServerOptions) {
           staffReference: c.business.staffReference,
           history: configHistory(c).slice(-10).reverse().map(({ config: _c, ...v }) => v),
           featureRequests: o.memory.getSetting<{ at: string; text: string }[]>("feature-requests") ?? [],
-          ownerChat: ownerChat.filter((m) => m.role === "user" || m.role === "assistant"),
+          ownerChat: (await ownerChatGet()).filter((m) => m.role === "user" || m.role === "assistant"),
         });
       }
       if (url.pathname === "/staff") return send(res, 200, readFileSync(o.staffPagePath, "utf8"), "text/html; charset=utf-8");
@@ -273,7 +277,7 @@ export function createApp(o: ServerOptions) {
         const b = await conn.getBusiness();
         return json(res, 200, { name: b.name, fictional: b.fictional, disclosure: b.disclosure, clock: o.clock === "now" ? nowIn(b.timezone) : o.clock, model: o.provider.model, staffReference: b.staffReference });
       }
-      if (url.pathname === "/api/poll") return json(res, 200, view(get(url.searchParams.get("sessionId")), Number(url.searchParams.get("after") ?? 0)));
+      if (url.pathname === "/api/poll") return json(res, 200, view(await get(url.searchParams.get("sessionId")), Number(url.searchParams.get("after") ?? 0)));
       if (url.pathname === "/api/staff/requests") {
         const oc = await octx();
         const trustOf = (r: ReturnType<Memory["listStaffRequests"]>[number]) => {
@@ -284,13 +288,15 @@ export function createApp(o: ServerOptions) {
           const conds = (a.conditions ?? []) as Condition[];
           return { rule, conditions: conds, streak: trustStreak(oc, trustKey(rule, conds)), suggest: shouldSuggest(oc, rule, conds), label: AUTONOMY_ACTIONS[rule] };
         };
+        const all = await store.list();
+        const byId = new Map(all.map((l) => [l.session.state.id, l]));
         const reqs = o.memory.listStaffRequests().slice(0, 50).map((r) => {
-          const l = byConversation(r.conversationId);
+          const l = byId.get(r.conversationId);
           const trust = trustOf(r);
           return { ...r, live: Boolean(l), takenOver: l?.session.state.takenOver ?? false, transcript: l?.session.transcript ?? [], customer: r.customerId ? o.memory.getCustomer(r.customerId) : undefined, ...(trust ? { trust } : {}) };
         });
         // Conversations a person has taken over stay visible so they can keep chatting.
-        const takenOver = [...sessions.values()].filter((l) => l.session.state.takenOver).map((l) => ({ sessionId: l.session.state.id, transcript: l.session.transcript }));
+        const takenOver = all.filter((l) => l.session.state.takenOver).map((l) => ({ sessionId: l.session.state.id, transcript: l.session.transcript }));
         return json(res, 200, { requests: reqs, takenOver });
       }
       if (url.pathname === "/api/staff/knowledge") return json(res, 200, { knowledge: o.memory.listKnowledge() });
@@ -306,16 +312,19 @@ export function createApp(o: ServerOptions) {
     }
     if (url.pathname === "/api/start") return json(res, 200, view(await start(body.channel === "sms" ? "sms" : "web")));
     if (url.pathname === "/api/message") {
-      const l = get(body.sessionId);
       const text = String(body.text ?? "").trim().slice(0, maxLength);
       if (!text) throw new HttpError(400, "Empty message");
-      if (++l.messages > maxMessages) throw new HttpError(429, "This demo conversation has reached its limit. Start a new one.");
+      const id = String(body.sessionId ?? "");
+      await get(id);
       checkBudget();
       if ((perMinute && !perMinute.take(ip)) || (perDay && !perDay.take(ip))) throw new HttpError(429, "You're sending messages too quickly. Please wait a moment.");
-      const after = Number(body.after ?? l.session.transcript.length);
-      await metered(l, () => l.session.customer(text));
-      save(l);
-      return json(res, 200, view(l, after));
+      const out = await run(id, async (l) => {
+        if (++l.messages > maxMessages) throw new HttpError(429, "This demo conversation has reached its limit. Start a new one.");
+        const after = Number(body.after ?? l.session.transcript.length);
+        await l.session.customer(text);
+        return view(l, after);
+      });
+      return json(res, 200, out);
     }
     if (url.pathname === "/api/trigger") {
       const l = await start(body.channel === "web" ? "web" : "sms");
@@ -334,9 +343,7 @@ export function createApp(o: ServerOptions) {
           : t?.type === "follow_up_due"
             ? { type: "follow_up_due", jobId: String(t.jobId ?? pick ?? "job-q1") }
             : { type: "missed_call", from: String((t as { from?: string } | undefined)?.from ?? "0491 570 313") };
-      await metered(l, () => l.session.trigger(trigger));
-      save(l);
-      return json(res, 200, view(l));
+      return json(res, 200, await run(l.session.state.id, async (x) => (await x.session.trigger(trigger), view(x))));
     }
 
     // ---------- staff side ----------
@@ -348,11 +355,10 @@ export function createApp(o: ServerOptions) {
       if (!answer) throw new HttpError(400, "Write an answer first.");
       const scope: Scope = body.scope === "customer" ? "customer" : "everyone";
       o.memory.answerStaffRequest(r.id, { answer, scope, answeredBy: by });
-      const l = byConversation(r.conversationId);
+      const l = await byConversation(r.conversationId);
       let reply: Reply | null = null;
       if (l) {
-        reply = await metered(l, () => l.session.resumeWithStaffAnswer(r.id));
-        save(l);
+        reply = await run(r.conversationId, (x) => x.session.resumeWithStaffAnswer(r.id));
       } else {
         // Conversation has ended: still remember the answer for next time.
         o.memory.saveKnowledge({ topic: "learned", question: r.question, answer, scope: scope === "customer" && r.customerId ? "customer" : "everyone", ...(scope === "customer" && r.customerId ? { customerId: r.customerId } : {}), source: { kind: "staff", by, staffRequestId: r.id } });
@@ -374,9 +380,8 @@ export function createApp(o: ServerOptions) {
           if (body.always === true) alwaysDo(c, rule, (a.conditions ?? []) as Condition[], by, new Date().toISOString());
         }
       }
-      const l = byConversation(r.conversationId);
-      const reply = l ? await metered(l, () => l.session.decided(r.id)) : null;
-      if (l) save(l);
+      const l = await byConversation(r.conversationId);
+      const reply = l ? await run(r.conversationId, (x) => x.session.decided(r.id)) : null;
       return json(res, 200, { ok: true, sentToCustomer: reply?.text ?? null });
     }
     if (url.pathname === "/api/staff/stop-suggesting") {
@@ -417,54 +422,56 @@ export function createApp(o: ServerOptions) {
       const message = String(body.message ?? "").trim().slice(0, 1000);
       if (!message) throw new HttpError(400, "Empty message");
       const ctx = await loadContext(conn, pack, o.memory, o.guardrails);
-      const p = await proposeOwnerChanges(o.provider, ctx, message, ownerChat);
-      ownerChat.push({ role: "user", content: message }, { role: "assistant", content: p.reply });
+      const p = await proposeOwnerChanges(o.provider, ctx, message, await ownerChatGet());
+      await ownerChatPush({ role: "user", content: message }, { role: "assistant", content: p.reply });
       if (p.featureRequests.length) {
         const fr = o.memory.getSetting<{ at: string; text: string }[]>("feature-requests") ?? [];
         o.memory.setSetting("feature-requests", [...fr, ...p.featureRequests.map((text) => ({ at: new Date().toISOString(), text }))].slice(-200));
       }
-      if (p.preview.length) proposals.set(p.id, p);
+      if (p.preview.length) await store.setJSON(`owner-proposal:${p.id}`, p);
       const { next: _n, ...shown } = p;
       return json(res, 200, { ...shown, canApply: p.preview.length > 0 });
     }
     if (url.pathname === "/api/owner/chat/apply") {
-      const p = proposals.get(String(body.id));
+      const p = await proposalGet(String(body.id));
       if (!p) throw new HttpError(409, "That change has already been applied or dropped.");
-      proposals.delete(p.id);
+      await store.delJSON(`owner-proposal:${p.id}`);
       const v = saveConfig(await octx(), p.next, String(body.by ?? "Owner").slice(0, 40), p.preview.join("; ").slice(0, 200), new Date().toISOString());
-      ownerChat.push({ role: "assistant", content: `(Applied: ${p.preview.join("; ")})` });
+      await ownerChatPush({ role: "assistant", content: `(Applied: ${p.preview.join("; ")})` });
       return json(res, 200, { ok: true, version: v.version });
     }
     if (url.pathname === "/api/owner/chat/discard") {
-      proposals.delete(String(body.id));
-      ownerChat.push({ role: "assistant", content: "(The owner chose not to apply that.)" });
+      await store.delJSON(`owner-proposal:${String(body.id)}`);
+      await ownerChatPush({ role: "assistant", content: "(The owner chose not to apply that.)" });
       return json(res, 200, { ok: true });
     }
     if (url.pathname === "/api/owner/chat/test") {
-      const p = proposals.get(String(body.id));
+      const p = await proposalGet(String(body.id));
       if (!p) throw new HttpError(409, "That change has already been applied or dropped.");
       return json(res, 200, { replays: await replay(p) });
     }
     if (url.pathname === "/api/staff/takeover") {
       const r = body.requestId ? o.memory.getStaffRequest(String(body.requestId)) : undefined;
-      const l = get(r?.conversationId ?? body.sessionId);
-      l.session.takeOver(by);
-      save(l);
-      return json(res, 200, { ok: true, sessionId: l.session.state.id });
+      const id = String(r?.conversationId ?? body.sessionId ?? "");
+      await get(id);
+      await run(id, (l) => l.session.takeOver(by));
+      return json(res, 200, { ok: true, sessionId: id });
     }
     if (url.pathname === "/api/staff/message") {
-      const l = get(body.sessionId);
-      if (!l.session.state.takenOver) throw new HttpError(409, "Take over the conversation first.");
+      const id = String(body.sessionId ?? "");
       const text = String(body.text ?? "").trim().slice(0, maxLength);
       if (!text) throw new HttpError(400, "Empty message");
-      l.session.staffMessage(text);
-      save(l);
+      await get(id);
+      await run(id, (l) => {
+        if (!l.session.state.takenOver) throw new HttpError(409, "Take over the conversation first.");
+        l.session.staffMessage(text);
+      });
       return json(res, 200, { ok: true });
     }
     if (url.pathname === "/api/staff/handback") {
-      const l = get(body.sessionId);
-      l.session.handBack(by);
-      save(l);
+      const id = String(body.sessionId ?? "");
+      await get(id);
+      await run(id, (l) => l.session.handBack(by));
       return json(res, 200, { ok: true });
     }
     if (url.pathname === "/api/staff/knowledge/retire") {

@@ -71,6 +71,33 @@ export class Session {
   now = () => this.opts.now();
   newId = (prefix: string) => `${prefix}-${++this.ids}`;
 
+  /**
+   * Everything that changes during a conversation, as plain JSON. With several servers, the conversation lives in a
+   * shared store (Redis) between messages: any server loads it with restore(), handles one message and saves it back.
+   */
+  snapshot(): string {
+    const { state, events, transcript, notes, seq, ids, summarizedAt, startedAt, fixingProposal } = this;
+    const data = { state, events, transcript, notes, seq, ids, summarizedAt, startedAt, fixingProposal, from: this.opts.from };
+    return JSON.stringify(data, (_k, v) => (v instanceof Set ? { $set: [...v] } : v));
+  }
+
+  /** Puts a snapshot back into a freshly constructed Session (same id and channel). */
+  restore(snapshot: string): this {
+    const d = JSON.parse(snapshot, (_k, v) => (v && typeof v === "object" && Array.isArray(v.$set) ? new Set(v.$set) : v));
+    const replace = <T>(target: T[], items: T[]) => target.splice(0, target.length, ...items);
+    for (const k of Object.keys(this.state)) if (!(k in d.state)) delete (this.state as Record<string, unknown>)[k];
+    Object.assign(this.state, d.state);
+    replace(this.events, d.events);
+    replace(this.transcript, d.transcript);
+    replace(this.notes, d.notes);
+    this.seq = d.seq;
+    this.ids = d.ids;
+    this.summarizedAt = d.summarizedAt;
+    this.startedAt = d.startedAt;
+    this.fixingProposal = d.fixingProposal;
+    return this;
+  }
+
   emit: Emit = (e) => {
     this.events.push({ ...e, conversationId: this.state.id, seq: this.seq++, ts: new Date().toISOString() } as TraceEvent);
   };

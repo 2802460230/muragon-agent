@@ -14,6 +14,10 @@ import { createApp } from "../src/server/app";
 import { ServiceM8Connector } from "../src/connectors/servicem8";
 import { SqliteMemory } from "../src/memory/sqlite";
 import { loadEnv } from "./env";
+import { Redis } from "ioredis";
+import { RedisScheduleConnector } from "../src/connectors/redis-schedule";
+import { RedisStore } from "../src/server/store";
+import { lockedConnector } from "../src/connectors/locked";
 
 loadEnv();
 const env = process.env;
@@ -34,6 +38,13 @@ const port = num(env.PORT, 3000);
 const dbPath = env.MEMORY_DB ?? "data/kestrel-lane.db";
 mkdirSync(dirname(dbPath), { recursive: true });
 const memory = new SqliteMemory(dbPath);
+
+// REDIS_URL turns on the distributed mode: conversations and the schedule live in Redis, so any number of replicas
+// (behind a load balancer) can serve any message. Without it, everything stays inside this one process.
+const redis = env.REDIS_URL ? new Redis(env.REDIS_URL, { maxRetriesPerRequest: 3 }) : undefined;
+const instanceId = env.INSTANCE_ID ?? (redis ? `app-${process.pid}` : undefined);
+const schedule = redis && !live ? new RedisScheduleConnector(redis, "fixtures/kestrel-lane", { writeDelayMs: num(env.SCHEDULE_WRITE_DELAY_MS, 0), lock: env.BOOKING_LOCK !== "off" }) : undefined;
+if (schedule) await schedule.seed();
 const app = createApp({
   memory,
   provider: providerFromEnv(),
@@ -42,7 +53,18 @@ const app = createApp({
   ...(quickReviewersFromEnv().length ? { quickReviewer: quickReviewersFromEnv() } : {}),
   ...(writerFromEnv() ? { writer: writerFromEnv()! } : {}),
   businessDir: "fixtures/kestrel-lane",
-  ...(live ? { connector: () => new ServiceM8Connector({ apiKey: env.SERVICEM8_API_KEY!, businessDir: "fixtures/kestrel-lane", createdLog: env.SM8_CREATED_LOG ?? join(dirname(dbPath), "servicem8-created.jsonl") }) } : {}),
+  ...(schedule ? { connector: () => schedule } : {}),
+  ...(redis ? { store: (build) => new RedisStore(redis, build) } : {}),
+  ...(instanceId ? { instanceId } : {}),
+  ...(live
+    ? {
+        connector: () => {
+          const sm8 = new ServiceM8Connector({ apiKey: env.SERVICEM8_API_KEY!, businessDir: "fixtures/kestrel-lane", createdLog: env.SM8_CREATED_LOG ?? join(dirname(dbPath), "servicem8-created.jsonl") });
+          // Several replicas writing to one ServiceM8 account: lock each staff member's diary in Redis around every write.
+          return redis && env.BOOKING_LOCK !== "off" ? lockedConnector(sm8, redis) : sm8;
+        },
+      }
+    : {}),
   packPath: "packs/trades-electrical.json",
   clock: env.DEMO_CLOCK ?? (live ? "now" : "2026-12-14T09:00:00+11:00"),
   pagePath: "web/index.html",
@@ -54,9 +76,9 @@ const app = createApp({
   traceDir: env.TRACE_DIR ?? "runs/demo",
   ...(env.STAFF_PASSWORD ? { staffPassword: env.STAFF_PASSWORD } : {}),
   trustProxy: isPublic,
+  maxSessions: num(env.MAX_SESSIONS, isPublic ? 100 : 200),
   ...(isPublic
     ? {
-        maxSessions: num(env.MAX_SESSIONS, 100),
         limits: {
           messagesPerMinute: num(env.MESSAGES_PER_MINUTE, 10),
           messagesPerDay: num(env.MESSAGES_PER_DAY, 150),
@@ -70,6 +92,8 @@ app.listen(port, () =>
   console.log(
     isPublic
       ? `Public demo listening on port ${port} (staff and owner pages are password-protected; daily spend cap $${num(env.DAILY_BUDGET_USD, 3)})`
-      : `Demo running: http://localhost:${port}  Staff inbox: http://localhost:${port}/staff  Owner settings: http://localhost:${port}/owner  (Ctrl+C to stop)`,
+      : redis
+        ? `Replica ${instanceId} listening on port ${port} (shared state in Redis)`
+        : `Demo running: http://localhost:${port}  Staff inbox: http://localhost:${port}/staff  Owner settings: http://localhost:${port}/owner  (Ctrl+C to stop)`,
   ),
 );

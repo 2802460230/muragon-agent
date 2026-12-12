@@ -18,12 +18,21 @@
     "sm8:setup": "tsx scripts/servicem8-setup.ts",
     "sm8:check": "tsx scripts/servicem8-check.ts",
     "bakeoff": "tsx scripts/bakeoff.ts",
-    "live:confirm": "tsx scripts/check-confirm.ts"
+    "live:confirm": "tsx scripts/check-confirm.ts",
+    "cluster": "docker compose up --build",
+    "cluster:mock": "docker compose -f docker-compose.yml -f docker-compose.mock.yml up --build",
+    "cluster:down": "docker compose -f docker-compose.yml -f docker-compose.mock.yml down",
+    "mock-llm": "tsx scripts/mock-llm.ts",
+    "test:distributed": "vitest run tests/distributed.test.ts",
+    "test:race": "tsx scripts/race-test.ts",
+    "test:failover": "tsx scripts/failover-test.ts --kill \"docker compose kill app2\" --revive \"docker compose start app2\"",
+    "bench": "tsx scripts/benchmark.ts"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "ioredis": "^6.1.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {

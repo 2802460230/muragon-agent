@@ -1,0 +1,32 @@
+# Adds a fake AI model to the cluster, for the failover test and the benchmark (costs nothing, same speed every run).
+#   docker compose -f docker-compose.yml -f docker-compose.mock.yml up --build
+# Leave this file out to use your real Groq/OpenRouter key from .env.
+
+x-mock-env: &mock-env
+  LLM_BASE_URL: http://mock-llm:4000/v1
+  LLM_API_KEY: mock
+  LLM_PROVIDER: mock
+  VERIFIER_MODEL: "off"
+  WRITER_MODEL: "off"
+  REVIEWER_MODEL: ""
+  CONNECTOR: fixture       # never touch the real ServiceM8 account during load tests
+
+services:
+  mock-llm:
+    build: .
+    command: ["npx", "tsx", "scripts/mock-llm.ts", "4000", "300"]
+  app1:
+    environment: *mock-env
+    depends_on:
+      mock-llm:
+        condition: service_started
+  app2:
+    environment: *mock-env
+    depends_on:
+      mock-llm:
+        condition: service_started
+  app3:
+    environment: *mock-env
+    depends_on:
+      mock-llm:
+        condition: service_started

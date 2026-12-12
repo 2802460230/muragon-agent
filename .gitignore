@@ -10,3 +10,4 @@ data/
 *.db-shm
 lint.tmp.ts
 *.log
+bench-results.jsonl
