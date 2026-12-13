@@ -142,6 +142,19 @@ describe("messages about something already done", () => {
     await (s as any).say({ purpose: "Ask them to confirm the visit.", must: [], fallback: "Does Wednesday 7am work?" });
     expect(lastNote(writer)).toMatch(/ask naturally/);
   });
+  it("a 'done' message that asks them anything goes back before the reviewer sees it; other messages may ask", async () => {
+    const { s, writer } = await setup([
+      "All set, you're booked in. Does that still suit?",
+      "All set, you're booked in. We'll text you when we're on the way.",
+      "Does Wednesday 7am work for you?",
+    ]);
+    await (s as any).say({ purpose: "It's done: they're booked.", must: [], fallback: "You're booked.", done: true });
+    expect(writer.seen).toHaveLength(2);
+    expect(lastNote(writer)).toMatch(/Not sent: done_asks: This has already happened/);
+    await (s as any).say({ purpose: "Ask them to confirm the visit.", must: [], fallback: "Does Wednesday 7am work?" });
+    expect(writer.seen).toHaveLength(3);
+    expect(lastNote(writer)).not.toMatch(/done_asks/);
+  });
   it("the test check catches a 'booked' message that asks for a yes again", async () => {
     const { ASKS_AGAIN } = await import("../src/harness/run");
     expect(ASKS_AGAIN.test("We've got a slot for you on Wednesday 16 Dec, starting at 7 am. Let me know if that works and I'll lock it in.")).toBe(true);

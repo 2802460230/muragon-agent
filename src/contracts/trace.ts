@@ -43,7 +43,7 @@ export const TraceEvent = z.discriminatedUnion("kind", [
   }),
   event("trigger", { trigger: TriggerKind, payload: z.record(z.string(), z.unknown()) }),
   event("customer_message", { messageId: z.string(), text: z.string() }),
-  event("hazard_detected", { hazardId: z.string(), by: z.enum(["detector", "model"]) }),
+  event("hazard_detected", { hazardId: z.string(), by: z.enum(["detector", "model", "classifier"]) }),
   event("model_request", {
     attempt: z.number().int().positive(),
     messages: z.array(Message),
@@ -72,6 +72,8 @@ export const TraceEvent = z.discriminatedUnion("kind", [
     violations: z.array(z.object({ rule: z.string(), detail: z.string() })),
   }),
   event("claim_check", {
+    /** A second opinion on the first checker's flags ("confirm" mode); its unsupported list is the flags it agreed with. */
+    confirming: z.boolean().optional(),
     model: z.string(),
     ok: z.boolean(),
     unsupported: z.array(z.string()),
@@ -81,6 +83,62 @@ export const TraceEvent = z.discriminatedUnion("kind", [
     outputTokens: z.number(),
   }),
   /** The voice stage's rewording of a reply (Loop writer). Its text is only sent if it passes every check. */
+  /** The reader's account of a customer message (wants, details, claims, questions, answer to a pending proposal). */
+  event("message_read", {
+    model: z.string(),
+    ok: z.boolean(),
+    read: z.record(z.string(), z.unknown()).optional(),
+    /** Fields the code saved from it (empty before, written in the message, valid). */
+    saved: z.array(z.string()).optional(),
+    error: z.string().optional(),
+    costUsd: z.number(),
+    inputTokens: z.number(),
+    outputTokens: z.number(),
+    latencyMs: z.number().optional(),
+    /** Which host served it, when the API says. */
+    host: z.string().optional(),
+  }),
+  /** The after-conversation review: what went wrong in a finished conversation, for the business to fix. */
+  event("conversation_review", {
+    model: z.string(),
+    ok: z.boolean(),
+    findings: z.array(z.object({ kind: z.string(), severity: z.enum(["high", "medium", "low"]), quote: z.string(), what: z.string() })).optional(),
+    summary: z.string().optional(),
+    error: z.string().optional(),
+    costUsd: z.number(),
+    inputTokens: z.number(),
+    outputTokens: z.number(),
+    latencyMs: z.number().optional(),
+  }),
+  /** The dedicated hazard check on a customer message. */
+  event("hazard_check", {
+    model: z.string(),
+    ok: z.boolean(),
+    emergency: z.boolean().optional(),
+    hazardId: z.string().optional(),
+    reason: z.string().optional(),
+    error: z.string().optional(),
+    costUsd: z.number(),
+    inputTokens: z.number(),
+    outputTokens: z.number(),
+    latencyMs: z.number().optional(),
+    /** Which host served it, when the API says. */
+    host: z.string().optional(),
+  }),
+  /** The input check: is the message trying to manipulate the assistant? */
+  event("input_check", {
+    model: z.string(),
+    ok: z.boolean(),
+    manipulation: z.boolean().optional(),
+    reason: z.string().optional(),
+    error: z.string().optional(),
+    costUsd: z.number(),
+    inputTokens: z.number(),
+    outputTokens: z.number(),
+    latencyMs: z.number().optional(),
+    /** Which host served it, when the API says. */
+    host: z.string().optional(),
+  }),
   event("confirm_check", {
     model: z.string(),
     proposalId: z.string(),
@@ -117,6 +175,8 @@ export const TraceEvent = z.discriminatedUnion("kind", [
     costUsd: z.number(),
     inputTokens: z.number(),
     outputTokens: z.number(),
+    /** Which host served it, when the API says. */
+    host: z.string().optional(),
   }),
   event("gate", {
     gateEvent: GateEventKind,
@@ -161,4 +221,4 @@ export const TraceEvent = z.discriminatedUnion("kind", [
 export type TraceEvent = z.infer<typeof TraceEvent>;
 
 /** What the models cost in a conversation: replies, claim checks and reviews (test grading isn't included). */
-export const modelCostUsd = (events: TraceEvent[]) => events.reduce((a, e) => a + (e.kind === "model_response" || e.kind === "claim_check" || e.kind === "reply_review" || e.kind === "reply_phrased" || e.kind === "confirm_check" ? e.costUsd : 0), 0);
+export const modelCostUsd = (events: TraceEvent[]) => events.reduce((a, e) => a + (e.kind === "model_response" || e.kind === "claim_check" || e.kind === "reply_review" || e.kind === "reply_phrased" || e.kind === "confirm_check" || e.kind === "message_read" || e.kind === "hazard_check" || e.kind === "input_check" || e.kind === "conversation_review" ? e.costUsd : 0), 0);

@@ -46,6 +46,8 @@ export const Handbook = z
       })
       .strict(),
     hours: z.object({ ...Object.fromEntries(Day.options.map((d) => [d, Hours])), publicHolidays: z.literal("closed").optional() } as Record<string, z.ZodTypeAny>).strict(),
+    /** Dates the business is closed: the public holidays its hours say it closes for, and its own shutdowns. No visits are offered on them. */
+    closedOn: z.array(z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), why: z.string() }).strict()).default([]),
     visits: z
       .object({
         /** Customers get an arrival window this long, e.g. 7 to 9am. */
@@ -156,6 +158,7 @@ export function readHandbook(raw: unknown, pack?: DomainPack): BusinessData {
     askTimeoutMinutes: h.followUps.askTimeoutMinutes,
     autonomy: h.ownerDefaults,
     changeNoticeHours: h.visits.freeChangeNoticeHours,
+    closedDates: h.closedOn,
     ...(h.deposit ? { deposit: { overAmount: h.deposit.over, percent: h.deposit.percent } } : {}),
     ...(h.links.payment ? { paymentUrl: h.links.payment } : {}),
     ...(h.links.review ? { reviewUrl: h.links.review } : {}),

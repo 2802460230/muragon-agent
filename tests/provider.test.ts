@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { providerFor, requestBody } from "../src/engine/provider";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { judgeFromEnv, OpenAICompatibleProvider, providerFor, readersFromEnv, requestBody } from "../src/engine/provider";
 import { replyLatencies } from "../src/harness/run";
 import { judgeVoice } from "../src/harness/grader";
 import type { TraceEvent } from "../src/contracts/trace";
@@ -23,6 +23,27 @@ describe("requests to any model", () => {
     expect((claude.messages as { content: unknown }[])[0]!.content).toEqual([{ type: "text", text: "You are the front desk.", cache_control: { type: "ephemeral" } }]);
     const luna = requestBody("openai/gpt-6-luna", OR, msgs, [], { temperature: 0.3 });
     expect((luna.messages as { content: unknown }[])[0]!.content).toBe("You are the front desk.");
+  });
+});
+
+describe("faster host, same model (13 Dec: the reader held up every turn, median 1.41 s)", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it("READER_SORT asks OpenRouter for its fastest no-training host; the model and the other seats don't change", () => {
+    const r = readersFromEnv({ ENGINE: "v2", LLM_API_KEY: "k", LLM_BASE_URL: OR, READER_SORT: "throughput" });
+    expect(r.reader!.model).toBe("qwen/qwen4-35b-a3b");
+    expect(r.reader!.params.provider).toEqual({ sort: "throughput", data_collection: "deny" });
+    expect(r.hazardChecker!.params.provider).not.toHaveProperty("sort");
+  });
+  it("REVIEWER_SORT works the same for the reviewer; an unknown value is ignored, never sent", () => {
+    const a = judgeFromEnv("REVIEWER", { LLM_API_KEY: "k", LLM_BASE_URL: OR, REVIEWER_MODEL: "openai/gpt-oss-120b", REVIEWER_HOSTS: "", REVIEWER_SORT: "Latency" });
+    expect(a!.params.provider).toEqual({ sort: "latency", data_collection: "deny" });
+    const b = judgeFromEnv("REVIEWER", { LLM_API_KEY: "k", LLM_BASE_URL: OR, REVIEWER_MODEL: "openai/gpt-oss-120b", REVIEWER_HOSTS: "", REVIEWER_SORT: "fastest" });
+    expect(b!.params.provider).toEqual({ data_collection: "deny" });
+  });
+  it("records which host answered, when the API says", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ provider: "Cerebras", choices: [{ message: { content: "{}" }, finish_reason: "stop" }], usage: { prompt_tokens: 1, completion_tokens: 1 } }), { status: 200 })));
+    const p = new OpenAICompatibleProvider({ name: "openrouter", baseUrl: OR, apiKey: "k", model: "m", price: { input: 0, output: 0, cachedDiscount: 0 } });
+    expect((await p.complete(msgs, [])).host).toBe("Cerebras");
   });
 });
 

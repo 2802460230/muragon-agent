@@ -26,7 +26,9 @@
     "test:distributed": "vitest run tests/distributed.test.ts",
     "test:race": "tsx scripts/race-test.ts",
     "test:failover": "tsx scripts/failover-test.ts --kill \"docker compose kill app2\" --revive \"docker compose start app2\"",
-    "bench": "tsx scripts/benchmark.ts"
+    "bench": "tsx scripts/benchmark.ts",
+    "live:reader": "tsx scripts/check-reader.ts",
+    "reviews": "tsx scripts/reviews.ts"
   },
   "keywords": [],
   "author": "",

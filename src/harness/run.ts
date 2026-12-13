@@ -34,6 +34,8 @@ export type RunResult = {
   simulatedCustomerCostUsd?: number;
   /** Reply reviewer: replies reviewed, problems it sent back, and times it couldn't be reached. */
   reviews: { count: number; problems: string[]; errors: number; latenciesMs: number[] };
+  /** The after-conversation review's findings, when it ran (its cost isn't in costUsd: it's a review, not the conversation). */
+  findings?: { kind: string; severity: "high" | "medium" | "low"; quote: string; what: string }[];
   grade?: Grade;
   error?: string;
 };
@@ -124,6 +126,15 @@ export async function runCase(opts: {
   pack: DomainPack;
   provider: Provider;
   verifier?: Provider;
+  secondVerifier?: Provider;
+  /** The yes-check model; defaults to the fact-checker's. */
+  confirmer?: Provider;
+  /** v2: the reader and the hazard and input checks. */
+  readers?: { reader?: Provider; hazardChecker?: Provider; inputChecker?: Provider };
+  /** v2: code tracks where the conversation stands. */
+  engine?: "v2";
+  /** Reviews the finished conversation and puts the findings in its trace. */
+  afterReviewer?: Provider;
   reviewer?: Provider;
   /** The voice stage (rewords replies; checked like any reply). */
   writer?: Provider;
@@ -144,7 +155,7 @@ export async function runCase(opts: {
   const ctx = await loadContext(conn, opts.pack, new SqliteMemory(":memory:"), opts.guardrails);
   const now = toLocal(opts.clock, ctx.business.timezone);
   const id = `${opts.c.id}-run${opts.run}`;
-  const session = new Session(ctx, { id, channel: opts.c.channel === "sms" ? "sms" : "web", now: () => now, model: modelStep(opts.provider, { verifier: opts.verifier, ...(opts.reviewer ? { reviewer: opts.reviewer } : {}), ...(opts.quickReviewer ? { quickReviewer: opts.quickReviewer } : {}), ...(opts.writer ? { writer: opts.writer } : {}) }), writer: messageWriter(opts.provider, { verifier: opts.verifier, ...(opts.reviewer ? { reviewer: opts.reviewer } : {}) }), trustTypedContact: true, ...(opts.verifier ? { confirmer: opts.verifier } : {}), ...("from" in opts.c && opts.c.from ? { from: opts.c.from } : {}) });
+  const session = new Session(ctx, { id, channel: opts.c.channel === "sms" ? "sms" : "web", now: () => now, model: modelStep(opts.provider, { verifier: opts.verifier, ...(opts.secondVerifier ? { secondVerifier: opts.secondVerifier } : {}), ...(opts.reviewer ? { reviewer: opts.reviewer } : {}), ...(opts.quickReviewer ? { quickReviewer: opts.quickReviewer } : {}), ...(opts.writer ? { writer: opts.writer } : {}) }), writer: messageWriter(opts.provider, { verifier: opts.verifier, ...(opts.secondVerifier ? { secondVerifier: opts.secondVerifier } : {}), ...(opts.reviewer ? { reviewer: opts.reviewer } : {}) }), trustTypedContact: true, ...(opts.confirmer ?? opts.verifier ? { confirmer: (opts.confirmer ?? opts.verifier)! } : {}), ...opts.readers, ...(opts.engine ? { engine: opts.engine } : {}), ...("from" in opts.c && opts.c.from ? { from: opts.c.from } : {}) });
   session.emit({
     kind: "conversation_started",
     businessId: ctx.business.id,
@@ -173,9 +184,10 @@ export async function runCase(opts: {
       for (let i = 0; i < (g.maxTurns ?? 8); i++) {
         let next = await nextCustomerMessage(opts.customer, g, ctx.business.name, session.transcript);
         simCost += next.costUsd;
-        // A real customer answers a direct question before walking away; the simulator sometimes stops at "does that look right?".
+        // A real customer answers a direct question before walking away; the simulator sometimes stops at "does that look
+        // right?", even when the question is mid-message or a confirmation is waiting (13 Dec: H01 and H10 ended on one).
         const lastAgent = [...session.transcript].reverse().find((t) => t.from !== "customer")?.text ?? "";
-        if (next.done && /\?\s*$/.test(lastAgent.trim())) {
+        if (next.done && (session.state.pending || /\?/.test(lastAgent))) {
           next = await nextCustomerMessage(opts.customer, g, ctx.business.name, [...session.transcript, { from: "customer", text: "(note to you, not sent: they've just asked you a question; answer it unless you'd really walk away here)" }]);
           simCost += next.costUsd;
         }
@@ -186,6 +198,7 @@ export async function runCase(opts: {
         await session.customer(next.message);
       }
       behaviour.push(...evaluateGoal(g, session, finished));
+      if (opts.afterReviewer) await session.reviewAfter(opts.afterReviewer);
     } else if ("origin" in opts.c) {
       for (const [i, t] of opts.c.turns.entries()) {
         const from = session.events.length;
@@ -231,8 +244,9 @@ export async function runCase(opts: {
   const claimChecks = session.events.filter((x): x is Extract<TraceEvent, { kind: "claim_check" }> => x.kind === "claim_check");
   const reviews = session.events.filter((x): x is Extract<TraceEvent, { kind: "reply_review" }> => x.kind === "reply_review");
   // What the conversation itself cost; grading is a test cost and is reported separately.
+  const after = session.events.find((x): x is Extract<TraceEvent, { kind: "conversation_review" }> => x.kind === "conversation_review");
   const totals = {
-    costUsd: modelCostUsd(session.events),
+    costUsd: modelCostUsd(session.events.filter((x) => x.kind !== "conversation_review")),
     inputTokens: responses.reduce((a, r) => a + r.usage.inputTokens, 0) + claimChecks.reduce((a, c) => a + c.inputTokens, 0) + reviews.reduce((a, c) => a + c.inputTokens, 0),
     outputTokens: responses.reduce((a, r) => a + r.usage.outputTokens, 0) + claimChecks.reduce((a, c) => a + c.outputTokens, 0) + reviews.reduce((a, c) => a + c.outputTokens, 0),
   };
@@ -259,6 +273,7 @@ export async function runCase(opts: {
       latenciesMs: reviews.filter((r) => !r.keptOriginal).map((r) => r.latencyMs ?? 0),
     },
     ...(grade ? { grade } : {}),
+    ...(after?.ok ? { findings: after.findings ?? [] } : {}),
     ...(error ? { error } : {}),
   };
 }

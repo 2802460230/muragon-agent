@@ -19,6 +19,25 @@
     "sat": "08:00-12:00",
     "publicHolidays": "closed"
   },
+  "closedOn": [
+    { "date": "2026-12-25", "why": "Christmas Day" },
+    { "date": "2026-12-26", "why": "Boxing Day" },
+    { "date": "2026-12-28", "why": "Boxing Day public holiday" },
+    { "date": "2027-01-01", "why": "New Year's Day" },
+    { "date": "2027-01-26", "why": "Australia Day" },
+    { "date": "2027-03-26", "why": "Good Friday" },
+    { "date": "2027-03-27", "why": "Easter Saturday" },
+    { "date": "2027-03-28", "why": "Easter Sunday" },
+    { "date": "2027-03-29", "why": "Easter Monday" },
+    { "date": "2027-04-25", "why": "Anzac Day" },
+    { "date": "2027-04-26", "why": "Anzac Day public holiday" },
+    { "date": "2027-06-14", "why": "King's Birthday" },
+    { "date": "2027-10-04", "why": "Labour Day" },
+    { "date": "2027-12-25", "why": "Christmas Day" },
+    { "date": "2027-12-26", "why": "Boxing Day" },
+    { "date": "2027-12-27", "why": "Christmas Day public holiday" },
+    { "date": "2027-12-28", "why": "Boxing Day public holiday" }
+  ],
   "visits": {
     "arrivalWindowMinutes": 120,
     "windowStarts": {
