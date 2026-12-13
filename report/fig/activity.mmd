@@ -1,0 +1,19 @@
+flowchart TB
+  M["Customer message"] --> R3["Reader, hazard check and input check<br/>run in parallel"]
+  R3 --> H{"Danger?"}
+  H -- yes --> E["G6: fixed emergency wording,<br/>alert on-call staff, withdraw booking tools"]
+  H -- no --> G["G1: save only details written in the message"]
+  G --> P{"Proposal waiting?"}
+  P -- yes --> Gate["G2: confirmation gate<br/>(Algorithm 1)"]
+  Gate -- yes --> L["G7: per-staff lock, recheck, write to ServiceM8"]
+  L --> D["Done message"]
+  Gate -- "no / unclear" --> AG
+  P -- no --> AG["G3: stage and allowed tools"]
+  AG --> T["Agent replies or calls tools"]
+  T --> AC{"Booking tool?"}
+  AC -- yes --> CH["G2: real, free window, in area,<br/>allowed by the owner?"]
+  CH -- no --> T
+  CH -- yes --> PR["Proposal sent to the customer"]
+  AC -- "no, a reply" --> CC["G4: code rules, then two claim checkers"]
+  CC -- "fails" --> T
+  CC -- passes --> SEND["Reply sent"]

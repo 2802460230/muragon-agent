@@ -1,0 +1,13 @@
+flowchart LR
+  Cu(["Customer"]) --- U1["Ask about prices and services"]
+  Cu --- U2["Book a visit"]
+  Cu --- U3["Move or cancel a visit"]
+  Cu --- U4["Accept a quote"]
+  Cu --- U5["Report a danger"]
+  Cu --- U6["Ask for a call back"]
+  St(["Staff"]) --- U7["Answer a question the agent passed on"]
+  St --- U8["Approve a change"]
+  St --- U9["Take over a conversation"]
+  Ow(["Owner"]) --- U10["Set rules and standing instructions"]
+  Ow --- U11["Read after-conversation reviews"]
+  Ev(["Evaluator"]) --- U12["Run a test scenario"]

@@ -31,6 +31,13 @@ P.~Laban, H.~Hayashi, Y.~Zhou, and J.~Neville, ``{LLMs} get lost in multi-turn
   conversation,'' in \emph{Proc. 14th Int. Conf. Learning Representations
   (ICLR)}, 2026, arXiv:2505.06120.
 
+\bibitem{byrne2019taskmaster}
+B.~Byrne, K.~Krishnamoorthi, C.~Sankar, A.~Neelakantan, B.~Goodrich,
+  D.~Duckworth, S.~Yavuz, A.~Dubey, K.-Y. Kim, and A.~Cedilnik, ``Taskmaster-1:
+  Toward a realistic and diverse dialog dataset,'' in \emph{Proc. Conf.
+  Empirical Methods in Natural Language Processing (EMNLP-IJCNLP)}, 2019, pp.
+  4516--4525.
+
 \bibitem{rastogi2020sgd}
 A.~Rastogi, X.~Zang, S.~Sunkara, R.~Gupta, and P.~Khaitan, ``Towards scalable
   multi-domain conversational agents: The schema-guided dialogue dataset,'' in
