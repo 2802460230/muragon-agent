@@ -73,6 +73,11 @@ P.~Manakul, A.~Liusie, and M.~Gales, ``{SelfCheckGPT}: Zero-resource black-box
   \emph{Proc. 2023 Conf. Empirical Methods in Natural Language Processing
   (EMNLP)}, 2023, pp. 9004--9017.
 
+\bibitem{huang2024selfcorrect}
+J.~Huang, X.~Chen, S.~Mishra, H.~S. Zheng, A.~W. Yu, X.~Song, and D.~Zhou,
+  ``Large language models cannot self-correct reasoning yet,'' in \emph{Proc.
+  Int. Conf. Learning Representations (ICLR)}, 2024.
+
 \bibitem{zwerdling2025toolguard}
 N.~Zwerdling, D.~Boaz, E.~Rabinovich, G.~Uziel, D.~Amid, and A.~Anaby-Tavor,
   ``Towards enforcing company policy adherence in agentic workflows,''
@@ -111,12 +116,29 @@ E.~Debenedetti, J.~Zhang, M.~Balunovi{\'c}, L.~Beurer-Kellner, M.~Fischer, and
   Neural Information Processing Systems 37 (NeurIPS), Datasets and Benchmarks
   Track}, 2024.
 
-\bibitem{zheng2023judge}
-L.~Zheng, W.-L. Chiang, Y.~Sheng, S.~Zhuang, Z.~Wu, Y.~Zhuang, Z.~Lin, Z.~Li,
-  D.~Li, E.~P. Xing, H.~Zhang, J.~E. Gonzalez, and I.~Stoica, ``Judging
-  {LLM}-as-a-judge with {MT-Bench} and {Chatbot Arena},'' in \emph{Advances in
-  Neural Information Processing Systems 36 (NeurIPS), Datasets and Benchmarks
-  Track}, 2023.
+\bibitem{kleppmann2017ddia}
+M.~Kleppmann, \emph{Designing Data-Intensive Applications}.\hskip 1em plus
+  0.5em minus 0.4em\relax O'Reilly Media, 2017.
+
+\bibitem{wtd2026sydney}
+{What's The Damage}, ``Electrician cost in {Sydney}: full price breakdown,''
+  \url{https://whatsthedamage.com.au/electrician-cost-sydney/cost-breakdown/},
+  2026, updated July 2026; accessed 13 Dec. 2026.
+
+\bibitem{wtd2026au}
+------, ``Electrician cost {Australia} 2026,''
+  \url{https://whatsthedamage.com.au/electrician-cost/}, 2026, updated July
+  2026; accessed 13 Dec. 2026.
+
+\bibitem{quoteyard2026nsw}
+{The Quote Yard}, ``Electrician pricing guide {NSW},''
+  \url{https://www.thequoteyard.com.au/services/electrician-pricing-guide-nsw},
+  2026, accessed 13 Dec. 2026.
+
+\bibitem{quoteyard2026ev}
+------, ``{EV} charger installation costs {NSW} 2026,''
+  \url{https://www.thequoteyard.com.au/services/ev-charger-installation-nsw},
+  2026, accessed 13 Dec. 2026.
 
 \bibitem{cohen1968kappa}
 J.~Cohen, ``Weighted kappa: Nominal scale agreement with provision for scaled

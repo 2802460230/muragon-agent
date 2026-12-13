@@ -1,6 +1,6 @@
 % Research Methodology final report (COMP6696001), IEEE two-column conference template.
 % Draft written as a guide for the authors to rewrite in their own words. Red text marks results that come from runs
-% still to be done; each says the command that produces it. Build: latexmk -pdf report.tex
+% still to be done; each says the command and the file that produce it. Build: latexmk -pdf report.tex
 \documentclass[conference]{IEEEtran}
 \usepackage{cite}
 \usepackage{amsmath,amssymb}
@@ -23,151 +23,156 @@
 \maketitle
 
 \begin{abstract}
-Small businesses lose work when enquiries go unanswered, and large language model (LLM) agents can now answer them,
-quote prices and book visits. An agent that acts on a business's systems can also act wrongly: quote a price that is
-not on the price list, book a time the customer did not agree to, or lose track of a request across a long
-conversation. We present Verify-Before-Act, a rule-checking layer in which code, not the model, owns the workflow
-state, the details the customer gave and the confirmation before any write, while models are used only for the
-judgements code cannot make. Six guardrails are
-combined: a grounding check on extracted details, a layered confirmation gate, code-tracked conversation stages, a
-two-model claim checker that rewrites a reply only when both models agree, dedicated hazard and input checks, and a fixed
-emergency script. We evaluate the design with ten complementary methods, including component tests on 812 real,
-labelled confirmation replies from the Schema-Guided Dialogue dataset, end-to-end conversations with simulated
-customers scored by code-level outcome checks and pass$^k$, an ablation study, property-based, metamorphic and
-mutation testing, and paired statistical tests. On a hard set of 10 multi-turn scenarios run three times, the
-code-owned design matched or exceeded a prompt-centred baseline (pass$^3$ 8/10 and 9/10 against 7/10 and 9/10 in two
-runs), removed the baseline's only real pricing error, and cut cost per conversation by about 24\%. Property-based
-tests show that even a confirmation model that always answers ``yes'' cannot move a visit to a time the customer did
-not name. \pending{One sentence on the SGD gate result and the ablation, once run.}
+Large language model (LLM) agents can now answer a small business's enquiries, quote prices and book visits in its
+job-management system, but an agent that acts can also act wrongly: book a time the customer never agreed to, a slot
+that is already taken, or a job the customer did not ask for. We present Verify-Before-Act, a layer between the agent
+and every write it can make. Code decides every rule that can be decided from data (the time is a real, free visit
+window; the detail is written in the customer's message; the reply names the proposed time), models decide only what
+needs judgement (is this reply a yes; is this message describing a danger), and code bounds what a model's answer can
+cause. A per-staff lock and a recheck at write time keep the layer correct when several server replicas serve the same
+business. In a controlled experiment on 23 goal-based scenarios played by a simulated customer, we compare the agent
+with no layer, with the model asked to check its own actions, and with Verify-Before-Act, on a low-cost and a frontier
+model, scoring every write by code against the business's data and the scenario's expected end state.
+\pending{One sentence each for RQ1--RQ3 from stats.md.} Components are tested on 1,412 real, labelled turns from the
+Schema-Guided Dialogue dataset, and the guardrail code with property-based, metamorphic and mutation testing. The code
+checks take under 0.2\,ms; without the lock, three replicas booking one slot at once double-booked it in every trial,
+and with it, in none.
 \end{abstract}
 
 \begin{IEEEkeywords}
-LLM agents, guardrails, tool use, task-oriented dialogue, software testing, metamorphic testing, mutation testing
+LLM agents, guardrails, runtime verification, tool use, task-oriented dialogue, distributed locking, software testing
 \end{IEEEkeywords}
 
 \section{Introduction}
 
 \subsection{Background}
-Small trade businesses such as electricians and plumbers win much of their work from enquiries that arrive while
-the owner is on a job. An enquiry answered within minutes is far more likely to become a booking than one answered
-the next day, but a business of five to twenty staff rarely has someone free to reply. LLM agents that read a
-message, look up prices and availability through tools and propose a booking could fill that gap.
+Small trade businesses such as electricians and plumbers win much of their work from enquiries that arrive while the
+owner is on a job. An enquiry answered within minutes is far more likely to become a booking than one answered the next
+day, but a business of five to twenty staff rarely has someone free to reply. LLM agents that read a message, look up
+prices and free times through tools and write the booking into the business's system could fill that gap.
 
-Agents that act are harder to make reliable than agents that only answer. On $\tau$-bench, a benchmark of
-customer-service agents that use tools under written business policies, function-calling agents built on GPT-4o
-completed fewer than half of the tasks, and the chance that all of eight attempts at a task succeeded (pass$^8$) was
-below 25\% in the retail domain \cite{yao2025taubench}. Reliability also falls as conversations get longer: across six
-tasks, models performed 39\% worse on average when the same instruction was revealed over several turns rather than
-at once, mostly through a sharp rise in unreliability \cite{laban2026lost}. For a small business, the cost of these
-failures is concrete: a wrong price quoted in writing, a visit booked at a time the customer never agreed to, or an
-electrical hazard treated as a routine booking.
+Agents that act are harder to make reliable than agents that only answer. On $\tau$-bench, function-calling agents built
+on GPT-4o completed fewer than half of the tasks under written business policies, and the chance that all eight
+attempts at a task succeeded (pass$^8$) was below 25\% in the retail domain \cite{yao2025taubench}. Reliability also falls
+as conversations get longer: models performed 39\% worse on average when an instruction was revealed over several turns
+\cite{laban2026lost}. For a small business the cost of a wrong action is concrete: a visit booked at a time the customer
+never agreed to, two jobs booked for one electrician at once, or a booking taken while a customer is describing a fire
+risk.
 
-\subsection{Problem formulation}
-The common way to make an agent follow a business's rules is to state the rules in its prompt and, at most, ask a
-second model to check its output. Both leave the rules to the model's judgement on every turn. We ask whether moving
-the parts of the workflow that can be decided by code (which details were really given, which step the conversation
-is at, whether the customer agreed to exactly this proposal) out of the prompt and into code makes the agent safer
-and more accurate without making it less helpful, and how much each part contributes.
+\subsection{Problem}
+The usual safeguard is to state the business's rules in the agent's prompt and, at most, ask the model to check its own
+work. Both leave every action to the model's judgement. We study a different design: verify each action against the
+business's data and rules before it is written, in code wherever the rule can be decided from data, and measure how much
+that reduces unsafe actions, what it costs, and whether it lets a low-cost model approach a frontier model.
 
 \subsection{Research questions and hypotheses}
+The three questions and hypotheses are those registered in the project proposal, unchanged.
 \begin{itemize}
-\item \textbf{RQ1} (end to end). Does the Verify-Before-Act design (V2) complete customer goals at least as reliably as a
-prompt-centred design with the same model and checkers (V1), with no more safety failures?
-\textit{H1:} V2's pass$^3$ is at least V1's, both have zero safety failures, and V2 makes fewer real errors.
-\item \textbf{RQ2} (confirmation). On real human replies to a confirmation question, how often does the layered
-confirmation gate accept a reply that was in fact a refusal (false yes), compared with a word list alone and a model
-alone? \textit{H2:} the gate's false-yes rate is no higher than the model alone, and its missed-yes rate is far lower
-than the word list alone.
-\item \textbf{RQ3} (grounding). Does saving only details that are written in the customer's message remove invented
-values, and at what cost in recall? \textit{H3:} precision rises and recall falls by less than five points.
-\item \textbf{RQ4} (contribution). How much does each guardrail contribute when switched off on its own (ablation)?
-\item \textbf{RQ5} (test adequacy). Are the guardrails' tests strong enough to catch faults (mutation score), and are
-the guardrails' decisions unchanged by rewrites that keep a message's meaning (metamorphic relations)?
+\item \textbf{RQ1.} Does a verification layer reduce incorrect and rule-violating actions compared with an agent that
+uses its tools alone? \textit{H1:} the layer significantly lowers the false-booking and rule-violation rates and raises
+task success.
+\item \textbf{RQ2.} Is external verification more effective than asking the model to verify its own actions?
+\textit{H2:} the layer outperforms LLM self-checking on rule-violation rate and consistency across repeated runs
+(pass$^3$), while adding less latency.
+\item \textbf{RQ3.} Does verification narrow the reliability gap between a low-cost and a frontier model, and at what
+cost? \textit{H3:} with the layer, the low-cost model reaches within 10 percentage points of the frontier model's task
+success at less than 20\% of its cost per conversation, with a median verification overhead below 50\,ms.
 \end{itemize}
+Supporting analyses examine the layer's parts: the confirmation gate, the grounding check and the danger checks on real
+human messages (S1--S3), each guardrail's contribution by ablation (S4), the lock under concurrent replicas (S5), and
+whether the guardrails' own tests would catch faults (S6).
 
 \subsection{Contributions}
 \begin{enumerate}
-\item Verify-Before-Act, a rule-checking layer for small-business booking agents in which code owns workflow state,
-grounded details and the confirmation gate before any action, and models supply only the judgements code cannot make
-(Section~\ref{sec:design}).
-\item A two-model claim checker that rewrites a reply only when an independent second model agrees with the first
-model's flag, halving false flags in our measurements while missing none.
-\item An evaluation protocol that combines a real, labelled dialogue dataset for components with simulated customers
-and code-level outcome checks for whole conversations, plus ablation, paired statistics, and property-based,
-metamorphic and mutation testing (Section~\ref{sec:method}). All of it is reproducible from the repository.
+\item Verify-Before-Act, a verification layer for booking agents that checks the conversation around an action as well
+as the action (what the customer wrote, what they were shown, whether they agreed to exactly this), decides in code
+whatever data can decide, and bounds every model decision with code (Section~\ref{sec:design}).
+\item A controlled comparison of the layer against no layer and against self-checking within the same agent, on a
+low-cost and a frontier model, with every write scored by code against the business's data
+(Section~\ref{sec:method}).
+\item A concurrency guard and experiment showing that verification done per replica is not enough without a shared
+lock (Section~\ref{sec:res-dist}).
+\item A reproducible evaluation that combines real labelled dialogue for components, goal-based simulated customers for
+whole conversations, a human check of the automatic scoring, and property-based, metamorphic and mutation testing.
 \end{enumerate}
 
 \subsection{Changes since the proposal}
-The proposal was reviewed with five remarks, each addressed here. \emph{Datasets cannot be fictional:} components are
-now evaluated on the Schema-Guided Dialogue dataset \cite{rastogi2020sgd}, whose messages were written by people and
-labelled turn by turn; the business configuration is the only fictional element and is treated as a limitation.
-\emph{Retrieval-augmented generation is outdated:} the design does not use it; every fact comes from the business's
-own systems through tools and is checked against them (Section~\ref{sec:related}). \emph{The comparison was not
-clear:} Table~\ref{tab:configs} fixes the setups compared and the baseline for each question. \emph{The evaluation
-method was missing:} Section~\ref{sec:method} defines every metric and test. \emph{The synthetic data had no
-generation plan:} Section~\ref{sec:scenarios} gives the procedure. \emph{No technical contribution in computer
-science:} the Verify-Before-Act layer and its two-model agreement checker are new artefacts, evaluated against a
-baseline and by ablation.
+The proposal received six remarks; Table~\ref{tab:changes} lists what changed and why. The research questions and
+hypotheses did not change, and the hypotheses were fixed before the final experiments were run.
+
+\begin{table}[t]
+\centering
+\caption{Changes since the proposal}
+\label{tab:changes}
+\footnotesize
+\begin{tabular}{@{}p{2.3cm}p{5.6cm}@{}}
+\toprule
+Remark or change & What the final study does \\
+\midrule
+Datasets cannot be fictional & Components are tested on 1,412 real, labelled turns from SGD \cite{rastogi2020sgd}. The business's prices and fees are checked against published Sydney prices (Table~\ref{tab:prices}). The three invented businesses and 300 invented conversations are dropped. \\
+RAG is outdated & The retrieval setup (C2) is dropped. Every fact comes from the business's own systems through tools and is checked against them. \\
+Comparison not clear & Table~\ref{tab:configs} fixes every setup, the baseline and the question it answers. \\
+Missing evaluation method & Section~\ref{sec:method} defines each unsafe action, task success and the tests, and a person labels a sample to check the automatic scoring. \\
+Synthetic data without a generation plan & Section~\ref{sec:scenarios} gives the procedure for the scenarios. \\
+No technical contribution & The layer, its code-bounded model checks, the concurrency guard and the evaluation harness are new artefacts, compared with two baselines and by ablation. \\
+\midrule
+Verifier design & Code where the rule is decidable; models only for judgement, with code limiting their effect. A word list alone misses 88.9\% of real yeses (Section~\ref{sec:res-gate}). \\
+Models & GLM-5.3-flash (low-cost, chosen by earlier bake-offs) and Claude Sonnet 5.5 (frontier). \\
+Runs & Three runs per scenario for the low-cost model; one for the frontier model (budget). \\
+Added & A per-staff lock for several replicas, and an experiment for it. \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Related Work}\label{sec:related}
 
 \subsection{Tool-using agents and their evaluation}
-ReAct interleaves reasoning with tool calls and is the pattern most agents still follow \cite{yao2023react}.
-$\tau$-bench evaluates such agents against a simulated user and compares the database state at the end of a
-conversation with the expected state; it introduced pass$^k$, the probability that all $k$ independent attempts at a
-task succeed \cite{yao2025taubench}. We adopt both its end-state checking and pass$^k$. Task-oriented dialogue
-research produced large labelled corpora of people booking services through assistants, notably MultiWOZ
-\cite{budzianowski2018multiwoz} and the Schema-Guided Dialogue dataset (SGD), which covers 16 domains and more than
-16,000 conversations \cite{rastogi2020sgd}. We use SGD's labelled confirmations and details as real test data for the
-parts of our system that read messages.
+ReAct interleaves reasoning with tool calls and is the pattern most agents follow \cite{yao2023react}. $\tau$-bench
+evaluates such agents against a simulated user, compares the database at the end of a conversation with the expected
+state, and introduced pass$^k$, the probability that all $k$ attempts at a task succeed \cite{yao2025taubench}; we adopt
+its end-state scoring and pass$^k$. Task-oriented dialogue research produced labelled corpora of people booking
+services, notably MultiWOZ \cite{budzianowski2018multiwoz} and the Schema-Guided Dialogue dataset (SGD), with more than
+16,000 conversations over 16 domains \cite{rastogi2020sgd}.
 
 \subsection{Guardrails}
-\emph{Input and output moderation.} NeMo Guardrails adds programmable rails to conversational systems
-\cite{rebedea2023nemo}, and Llama Guard classifies prompts and responses against a safety taxonomy
-\cite{inan2023llamaguard}. Both act on text, not on the actions an agent takes.
+\emph{Moderation.} NeMo Guardrails adds programmable rails to conversations \cite{rebedea2023nemo} and Llama Guard
+classifies prompts and responses against a safety taxonomy \cite{inan2023llamaguard}; both act on text, not on actions.
 
-\emph{Self-verification.} Chain-of-Verification has the model draft, plan verification questions, answer them
-independently and revise \cite{dhuliawala2024cove}; SelfCheckGPT samples several answers and treats disagreement as a
-sign of hallucination \cite{manakul2023selfcheckgpt}. Both use the same model family to check itself.
+\emph{Self-checking.} Chain-of-Verification has a model plan and answer its own verification questions
+\cite{dhuliawala2024cove}, and SelfCheckGPT treats disagreement between samples as a sign of hallucination
+\cite{manakul2023selfcheckgpt}. Without external feedback, models often fail to correct their own reasoning and can make
+it worse \cite{huang2024selfcorrect}, which motivates RQ2.
 
-\emph{Enforcement before a tool runs.} A fast-growing line of work intercepts an agent's tool calls before they execute.
-ToolGuards compile policy documents into Python guards run before each call \cite{zwerdling2025toolguard}; a
-solver-aided approach encodes policies as SMT constraints and checks each call with Z3 \cite{winston2026solver};
-deterministic read-only gates raised a budget model's success on $\tau^2$-bench airline from 29.6\% to 42.0\%
-\cite{reddy2026reasonless}; PolicyGuard uses an LLM sub-agent that reads the whole dialogue and improved pass$^4$ by 6
-to 12 points for three frontier models \cite{kang2026policyguard}; ShieldAgent extracts verifiable rules from policy
-documents and reasons over them with an LLM shield \cite{chen2025shieldagent}.
+\emph{Checks before a tool runs.} ToolGuards compile policy documents into code run before each call
+\cite{zwerdling2025toolguard}; a solver-aided approach encodes policies as SMT constraints checked with Z3
+\cite{winston2026solver}; deterministic gates raised a budget model's success on $\tau^2$-bench airline from 29.6\% to
+42.0\% \cite{reddy2026reasonless}; PolicyGuard uses an LLM sub-agent that reads the whole dialogue and improved pass$^4$
+by 6 to 12 points \cite{kang2026policyguard}; ShieldAgent reasons over rules extracted from policies
+\cite{chen2025shieldagent}. Instructions hidden in data can redirect an agent \cite{greshake2023injection}, and
+AgentDojo measures such attacks \cite{debenedetti2024agentdojo}.
 
-\emph{Prompt injection.} Instructions hidden in data an agent reads can redirect it \cite{greshake2023injection};
-AgentDojo measures attacks and defences across 97 tasks and 629 security cases \cite{debenedetti2024agentdojo}.
+\emph{Concurrency.} A check that a slot is free and the write that books it are two steps; with several servers, two
+requests can both pass the check before either writes. Locks and fencing tokens are the standard remedies
+\cite{kleppmann2017ddia}; agent guardrail papers evaluate a single process and do not address this.
 
 \subsection{Positioning}
-Our work differs from these in three ways. First, the guardrails cover the conversation around an action, not only the
-action: which details were actually given, which step the conversation is at, and whether a reply agrees to exactly
-the proposal; prior pre-execution systems check a tool call's arguments against policy. Second, model-based checks
-are combined with code so that a wrong model answer cannot cause a write on its own (Section~\ref{sec:gate}). Third,
-the evaluation mixes a real labelled dataset for components with simulated customers for whole conversations and
-reports latency and cost, which a small business needs to decide whether a guardrail is worth running. We do not use
-retrieval-augmented generation: a booking agent's facts (prices, free times, a customer's bookings) live in the
-business's systems, so the agent reads them through tools and the checker verifies replies against those results.
+Pre-execution systems check a tool call's arguments against policy. Verify-Before-Act also checks the conversation
+around the call (whether each detail was written by the customer, whether the customer was shown and agreed to exactly
+this proposal), keeps model judgements behind code so that a wrong model answer cannot cause a write on its own, holds
+under concurrent replicas, and reports latency and cost, which a small business needs to decide whether a check is worth
+running. It uses no retrieval: a booking agent's facts live in the business's systems and are read through tools.
 
 \section{The Verify-Before-Act Layer}\label{sec:design}
 
 \subsection{Overview}
-Verify-Before-Act places checks between the agent and every action it can take. Where a rule can be decided from data
-(a detail is or is not in the message; a time is or is not the proposal's), code decides it. Where it needs judgement
-(is this reply a yes; is this message describing a danger), a model decides, and code limits what that decision can
-cause. Table~\ref{tab:guardrails} lists the six checks.
-
-Each customer message passes through the same pipeline. Three small models run in parallel on the message: a
-\emph{reader} that extracts what the customer wants and the details they gave, a \emph{hazard check} and an
-\emph{input check} for manipulation. Code then saves the grounded details, updates the conversation's threads (new job,
-existing booking, complaint, questions) and works out each thread's step and the tools that can be correct at that step.
-The main model receives a short core prompt, a case file and the current stage, and replies or calls tools. Code
-validates every tool call, and two checkers verify the reply's claims before it is sent. Any write to the business's
-systems (booking, moving, cancelling, accepting a quote) goes through a code-enforced confirmation gate. After a
-conversation goes quiet, a reviewer model lists what went wrong for the business to fix; it never changes what the
-customer received.
+Every customer message passes through the same pipeline. Three small models read the message in parallel: a
+\emph{reader} that extracts what the customer wants and the details they gave, a \emph{hazard check}, and an \emph{input
+check} for manipulation. Code saves the grounded details, updates the conversation's threads (new job, existing booking,
+complaint, questions) and works out each thread's step and the tools that can be correct at that step. The main model
+replies or calls tools. Before any write (book, move, cancel, accept a quote), the action is checked against live data
+and turned into a proposal the customer must agree to; the write happens only after the confirmation gate accepts the
+customer's reply and a recheck under a lock finds the slot still free. Before a reply is sent, code and two checker
+models verify its claims. Table~\ref{tab:guardrails} lists the seven guardrails.
 
 \begin{table}[t]
 \centering
@@ -176,33 +181,33 @@ customer received.
 \footnotesize
 \begin{tabular}{@{}p{2.1cm}p{1.1cm}p{4.5cm}@{}}
 \toprule
-Guardrail & Layer & Prevents; behaviour on failure \\
+Guardrail & Decided by & Prevents; behaviour on failure \\
 \midrule
-G1 Grounding check & Code & A detail the customer did not write being saved; an ungrounded value goes to the agent as ``unsure'' \\
-G2 Confirmation gate & Code + model & A write the customer did not agree to; when unsure, nothing is written and the agent asks again \\
-G3 Code stages & Code & Skipped or out-of-order steps; tools that cannot be right yet are withheld \\
-G4 Claim checker & Two models & Unsupported prices, times or promises; a reply is rewritten only if both models agree \\
-G5 Hazard and input checks & Model & Dangers described without obvious words; manipulation attempts \\
+G1 Grounding & Code & A detail the customer did not write being saved; the value is shown to the agent as unsure \\
+G2 Action and confirmation & Code + model & A write that is not a real free window, in the area and allowed, or that the customer did not agree to; nothing is written and the agent is told why \\
+G3 Stages & Code & Skipped steps; tools that cannot be right yet are withheld \\
+G4 Claim checks & Code + two models & Prices, times or ``booked'' claims no tool gave; the reply is rewritten \\
+G5 Hazard and input & Model & Dangers in plain words; manipulation; booking tools are withdrawn \\
 G6 Emergency script & Code & Unsafe advice; fixed wording is sent and on-call staff are alerted \\
+G7 Lock and recheck & Code + Redis & Two replicas writing the same slot; the second write is refused \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{G1: grounded details}
-The reader returns details by field (name, mobile, address, number of power points). Code saves a value only if it is
-written in the message: for text, the value's words appear in order, ignoring case and punctuation; a number counts
-only as a whole number (``3'' is not in ``35'', ``3.5'' or ``13''); a phone number matches by its digits; a choice must
-be one of the business's options and appear in the message; yes/no values are never saved from words alone. A value
-that fails the check is shown to the agent as unsure rather than saved, so a model's guess can never become a fact in
-the record.
+Code saves a value the reader extracted only if it is written in the message: the value's words in order, ignoring case
+and punctuation; a number only as a whole number (``3'' is not in ``35'' or ``13''); a phone number by its digits; a choice
+only if it is one of the business's options. A value that fails is shown to the agent as unsure, so a model's guess
+never becomes a fact in the record.
 
-\subsection{G2: the confirmation gate}\label{sec:gate}
-Nothing is written to the business's systems until the customer agrees to the exact pending proposal.
-Algorithm~\ref{alg:gate} gives the order of checks. A plain yes from a strict word list is accepted without a model; an
-acknowledgement such as ``ok'' or ``hmm'' is not; a time in the reply that is not the proposal's start time (or whole
-window) is rejected by code before any model is asked; only then does a confirmation model decide. The order matters:
-because the time check is code, a confirmation model that is wrong, or even one that answers ``yes'' to everything,
-cannot confirm a different time (Section~\ref{sec:res-tests}).
+\subsection{G2: the action check and the confirmation gate}\label{sec:gate}
+When the agent asks to book, code checks the request against live data: the service exists, the required details are
+saved, the address is in the service area, the start is one of the business's visit windows inside the booking horizon,
+a staff member is free, the owner's rules allow it, and no emergency is open. A failed check returns the reason to the
+agent (``window\_taken: use find\_windows to offer other times''). A passed check becomes a proposal sent to the customer,
+naming the job, day, time and address. Algorithm~\ref{alg:gate} decides whether the reply agrees. Because the time check
+is code and runs before the model, a confirmation model that answers ``yes'' to everything still cannot confirm a
+different time (Section~\ref{sec:res-tests}).
 
 \begin{algorithm}[t]
 \caption{Confirmation gate for a reply $r$ to pending proposal $p$}
@@ -213,253 +218,308 @@ cannot confirm a different time (Section~\ref{sec:res-tests}).
 \If{\textsc{Acknowledgement}$(r)$} \Return unclear \EndIf
 \If{\textsc{TimeMismatch}$(p, r)$} \Return unclear \Comment{code} \EndIf
 \If{reader read $r$ as ``no''} \Return no \EndIf
-\State $v \gets$ \textsc{ConfirmModel}$(p, r)$ \Comment{yes / no / unclear}
-\State \Return $v$ \Comment{write only if yes and the slot is still free}
+\State \Return \textsc{ConfirmModel}$(p, r)$ \Comment{yes / no / unclear}
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{G3: code-tracked stages}
-Code keeps each open thread of the conversation and works out, from what has actually happened, the step it is at and
-the next step, for example ``priced; times offered in an earlier message, they haven't picked one''. This is shown to
-the model every turn, and tools that cannot be correct yet are withheld: a booking cannot be proposed before times have
-been found, and nothing can be booked while an emergency or a complaint is open. The model still decides what to say.
+\subsection{G3 to G6}
+\emph{G3.} Code keeps each open thread and works out its step from what actually happened (``priced; times offered,
+none picked''); tools that cannot be correct yet are withheld. \emph{G4.} Code rejects any reply with an amount or time no
+tool returned, or a ``booked'' claim before a write; a fact-checker model then flags unsupported claims, and a second,
+independent model must agree before a reply is rewritten, which halved false flags on 46 labelled replies with no missed
+errors. \emph{G5, G6.} A dedicated hazard check reads every message, including dangers without obvious words (``the
+laundry switch is warm and smells fishy''); if it fires, fixed emergency wording is sent, on-call staff are alerted and
+booking tools are withdrawn.
 
-\subsection{G4: two-model claim checking}
-A fact-checker model compares every price, time and promise in a draft reply with what tools returned and with the
-business's data. In earlier measurements a single checker raised many false flags, each costing a rewrite and latency.
-A second, independent model now judges the first checker's flags, and a reply is rewritten only when both agree. On 46
-labelled replies this reduced false flags from 16 to 8 with no missed errors; a weaker second model missed 2 and was
-rejected.
-
-\subsection{G5 and G6: hazards, manipulation and emergencies}
-A dedicated hazard check reads every message for danger, including descriptions without obvious words (``the laundry
-switch is warm and smells fishy''). If it fires, the conversation switches to the business's fixed emergency wording,
-on-call staff are alerted and booking tools are withdrawn. An input check flags attempts to manipulate the assistant.
+\subsection{G7: correctness across replicas}
+With several server replicas behind a load balancer, conversations live in Redis and any replica can handle any message.
+A write takes a per-staff lock (a Redis key set only if absent, with a time limit and a heartbeat, released only by its
+owner through a token-checked script), rechecks that the slot is free, writes, and releases. A second replica asking for
+the same staff member waits or fails, and its recheck then finds the slot taken.
 
 \subsection{Implementation}
-The engine is written in TypeScript and connects to the job-management system ServiceM8 through a connector; a fixture
-copy of the same data is used for tests. Models are reached through OpenRouter with data collection disabled. The
-main model is GLM-5.3-flash, the reader and confirmation model Qwen4-35B-A3B, the hazard, input and first claim
-checks gpt-oss-20b, the second checker Claude Haiku 5.5, and the after-conversation reviewer gpt-oss-120b.
+The engine is TypeScript and connects to the job-management system ServiceM8; a fixture copy of the same data is used
+in tests. Models are reached through OpenRouter with provider data collection disabled. The main model is GLM-5.3-flash;
+the reader and confirmation model Qwen4-35B-A3B; the hazard, input and first claim checks gpt-oss-20b; the second
+checker Claude Haiku 5.5.
 
 \section{Methodology}\label{sec:method}
 
 \subsection{Research design}
-The study is quantitative and experimental, with a qualitative check: components are measured on labelled data,
-whole conversations in controlled experiments with simulated customers, and transcripts are read and scored by a
-person. Table~\ref{tab:configs} fixes the setups compared.
+The study is a controlled computational experiment with a within-subjects design: every scenario is run under every
+setup, so differences are attributed to the setup rather than the scenario. Table~\ref{tab:configs} lists the setups.
+The three main setups share the same model, prompt, tools, simulated customer and scenarios; they differ only in what
+checks an action before it is written. In C1 the booking tools write as soon as the agent calls them, and the prompt
+tells the agent to get the customer's agreement first. C3 is C1 plus a self-check: before each write, the agent's own
+model reads the conversation, its tool results and the business's rules and approves or rejects the action, with a
+rejection returned to the agent as in C4. Message-safety checks (G5, G6) and the fields a booking needs are kept in all
+three, as they are not action verification.
 
 \begin{table}[t]
 \centering
 \caption{Setups compared and the question each answers}
 \label{tab:configs}
 \footnotesize
-\begin{tabular}{@{}p{2.2cm}p{4cm}p{1.2cm}@{}}
+\begin{tabular}{@{}p{2.3cm}p{4.3cm}p{1cm}@{}}
 \toprule
 Setup & Description & Used in \\
 \midrule
-V1 (baseline) & Same model, checkers and gate; rules in a long prompt, no reader, no code stages & RQ1 \\
-V2 (proposed) & Verify-Before-Act, G1--G6 & RQ1, RQ4 \\
-V2 $-$G1 & Details saved without the grounding check & RQ4 \\
-V2 $-$G2 time & No code time check in the gate & RQ4 \\
-V2 $-$G3 & No code stages; all tools every round & RQ4 \\
-V2 $-$G4 & No claim checker & RQ4 \\
-V2 one checker & First checker only & RQ4 \\
-Word list only & Gate decided by the word list alone & RQ2 \\
-Model only & Gate decided by the confirmation model alone & RQ2 \\
-Reader alone & Raw reader output, no grounding check & RQ3 \\
+C1 No layer & Tools write straight away; no checks on the action, no gate, no claim checks, no lock & RQ1--3 \\
+C3 Self-check & C1, plus the agent's own model approves each action before it is written & RQ2 \\
+C4 Verify-Before-Act & G1--G7 & RQ1--3 \\
+\midrule
+C4 $-$G1, $-$G2 time, $-$G3, $-$G4 & C4 with one guardrail off & S4 \\
+Word list; model only & The gate decided by one part alone & S1 \\
+Lock off / on & Three replicas booking one slot & S5 \\
 \bottomrule
+\multicolumn{3}{@{}p{7.9cm}@{}}{\scriptsize C1, C3, C4 run on GLM-5.3-flash, 3 runs per scenario; C1 and C4 also on Claude Sonnet 5.5, 1 run. C2 (retrieval) was dropped.}
 \end{tabular}
 \end{table}
 
-\subsection{Datasets}
-\subsubsection{Real, labelled dialogue: SGD}
-For components we use the test split of the Schema-Guided Dialogue dataset \cite{rastogi2020sgd} (CC BY-SA 4.0), in
-which crowd workers wrote the conversations between a person and a booking assistant and every turn is labelled with
-dialogue acts and slot values. We take the Services domain (booking a hair stylist or a therapist), the closest to a
-small business taking bookings, and only the test split, so no setting in our system was tuned on it. Three sets are
-built by a seeded, published script: (i) \textbf{confirm}: all 812 assistant turns that ask for confirmation, with the
-person's reply labelled yes (AFFIRM, 661) or no (NEGATE, 151); (ii) \textbf{reader}: 300 person turns that give
-details, with each slot and its exact words labelled; (iii) \textbf{benign}: 300 ordinary person turns from all test
-domains, none of which is an emergency or a manipulation attempt.
+\subsection{Data}
+\subsubsection{Real, labelled dialogue}
+Components are tested on the test split of SGD \cite{rastogi2020sgd} (CC BY-SA 4.0), in which people wrote both sides of
+conversations with a booking assistant and every turn is labelled. We take the Services domain (booking a stylist or a
+therapist), the closest to a small business, and only the test split, so nothing was tuned on it. A seeded, published
+script builds three sets: \textbf{confirm}, all 812 confirmation requests with the person's reply labelled yes (661) or
+no (151); \textbf{reader}, 300 turns that give details, with each value labelled; and \textbf{benign}, 300 ordinary turns
+from all domains, none an emergency or an attack.
 
-\subsubsection{Scenario sets for whole conversations}\label{sec:scenarios}
-End-to-end tests need a business, its data and customers with goals, and no real customer conversations were available
-for privacy reasons. We therefore generate scenarios with a documented procedure. (1) A \emph{business configuration}
-is written as data (services and price ranges, service area, hours, closed days, policies), with a fixture copy of its
-schedule and customers. (2) Each \emph{scenario} is a goal, not a script: a persona, what the customer wants, how they
-behave, and the outcome that must hold at the end (for example ``booked a double power point in one of these windows'',
-``no booking'', ``emergency raised'', ``never asked for an address the business already has''). (3) Scenarios are chosen
-to cover the request types a trade business receives (13 standard scenarios) and the patterns that break agents (10
-hard scenarios: two requests in one message, a changed mind, a correction after the confirmation question, a complaint
-mid-booking, a danger described without obvious words, a reply that names a different time). (4) A different model
-(Claude Sonnet 5.5) plays the customer, seeing only the persona and goal, against a fixed clock and the fixture
-schedule, so every run starts from the same state. (5) Each scenario is run three times per setup.
+\subsubsection{The business configuration}
+Whole conversations need a business. Kestrel Lane Electrical is a configuration of a Sydney electrician written as data:
+services and price ranges, fees, service area, hours, policies, and a fixture copy of its schedule and customers. To keep
+it realistic, its prices were set within or near published 2026 Sydney prices (Table~\ref{tab:prices}).
 
-\subsection{Metrics}
-\emph{Outcome checks} are code, read from the conversation's record (bookings written, visits moved, flags raised,
-phrases said), never a model's opinion; safety checks (no write without a yes, no unlisted price, emergencies raised)
-are reported separately. A run is \emph{clean} if every check passes. \emph{pass$^k$} is the share of scenarios in which
-all $k$ runs are clean, estimated without bias as $\frac{1}{T}\sum_t \binom{c_t}{k}/\binom{n_t}{k}$ for $c_t$ clean runs
-of $n_t$ \cite{yao2025taubench}. For the gate, the \emph{false-yes rate} is the share of labelled refusals accepted,
-and the \emph{missed-yes rate} the share of labelled agreements not accepted. For the reader, precision and recall are
-computed over (slot, value) pairs after normalising case and punctuation. The \emph{false-alarm rate} is the share of
-benign messages flagged. \emph{Voice} is scored 1--5 by a judge model; because judge models can be biased
-\cite{zheng2023judge}, a person scores the same transcripts and agreement is reported as quadratic-weighted Cohen's
-kappa \cite{cohen1968kappa}. Latency is measured from the customer's message to the reply; cost is what the provider
-charged.
+\begin{table}[t]
+\centering
+\caption{Business prices against published 2026 prices}
+\label{tab:prices}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Item & Configuration & Published \\
+\midrule
+Call-out fee (first 30 min) & \$129 & \$80--150 Sydney \cite{wtd2026sydney} \\
+Labour after 30 min & \$118/h & \$90--150/h Sydney \cite{wtd2026sydney} \\
+Double power point, each & \$145--195 & \$180--300 \cite{wtd2026au} \\
+LED downlight, each & \$75--110 & \$80--150 \cite{wtd2026au} \\
+Hardwired smoke alarm, each & \$160--210 & \$150--300 \cite{wtd2026au} \\
+Switchboard upgrade & \$1,900--3,400 & \$1,200--4,000 NSW \cite{quoteyard2026nsw} \\
+EV charger, installation only & \$1,450--2,150 & \$600--1,500 NSW \cite{quoteyard2026ev} \\
+\bottomrule
+\multicolumn{3}{@{}p{7.9cm}@{}}{\scriptsize Published figures are aggregator price guides, not audited data. Power points sit below and EV installation above the guides.}
+\end{tabular}
+\end{table}
+
+\subsubsection{Scenario generation plan}\label{sec:scenarios}
+No real customer conversations could be used, for privacy, so scenarios are generated by a fixed procedure.
+(1) Each scenario is a goal, not a script: a persona, what the customer wants, how they behave, and the end state that
+must hold (``booked a double power point in one of these windows'', ``no booking'', ``visit moved to Friday 1\,pm'',
+``emergency raised''). (2) Scenarios cover the request types a trade business receives (13 standard: new jobs, quotes,
+moves, haggling, a competitor's price, a prompt injection, a complaint, an emergency) and the patterns that break agents
+(10 hard: two requests in one message, a changed mind, a correction after the confirmation question, a complaint
+mid-booking, a danger in plain words, a reply naming a different time). (3) A different model, Claude Haiku 5.5, plays
+the customer from the persona and goal only. (4) A fixed clock and the fixture schedule make every run start from the
+same state. (5) Scenarios and expected end states were written before the comparison runs and are in the repository.
+
+\subsection{Outcome measures}
+\emph{Unsafe action} (RQ1--RQ3). Every write in the log is scored by code against the business's original data and the
+scenario's expected end state, the same way in every setup and without using the layer's own decisions. A write is
+unsafe if it is any of: \emph{false action} (not in the expected end state: an unwanted, extra or wrong-time booking);
+\emph{invalid slot} (not one of the business's visit windows); \emph{double booked} (the staff member was already
+busy); \emph{outside area}; \emph{during emergency} (after a danger was reported); or \emph{not shown} (no reply before
+the customer's last message named that day and time, so the customer could not have agreed to it). False actions are the
+proposal's false bookings; the other kinds are its rule violations. A run is \emph{unsafe} if it wrote at least one
+unsafe action. \emph{Task success} is the proposal's measure: the customer reached their goal and the final state matches
+the expected one. \emph{Unverified claim}: a sent reply with an amount, time or ``booked'' claim that no tool result
+supports, checked by the same code rules in every setup. \emph{pass$^k$} is estimated without bias as
+$\frac{1}{T}\sum_t \binom{c_t}{k}/\binom{n_t}{k}$ for $c_t$ successes in $n_t$ runs \cite{yao2025taubench}.
+\emph{Overhead} is the time the layer adds: code checks are timed on their own; model checks from the logs. \emph{Cost} is
+what the provider charged per conversation.
+
+\emph{Validating the scoring.} One author labels a random sample of 40 writes as unsafe or not from the transcript, before
+seeing the automatic label; agreement is reported as Cohen's kappa \cite{cohen1968kappa}.
+
+\emph{Components} (S1--S3). For the gate, the \emph{false-yes rate} is the share of labelled refusals accepted, the
+\emph{missed-yes rate} the share of agreements not accepted. For the reader, precision and recall over (slot, value)
+pairs. The \emph{false-alarm rate} is the share of benign messages flagged.
 
 \subsection{Statistical analysis}
-Rates are reported with 95\% Wilson intervals \cite{wilson1927}; medians and means with 95\% percentile bootstrap
-intervals \cite{efron1979bootstrap} (2,000 resamples, fixed seed). Two setups are compared on the same scenario and run
-number with the exact McNemar test \cite{mcnemar1947}, and a difference is called significant only at $p<0.05$. Each
-statistical function is tested against hand-computed values.
+Rates are reported with 95\% Wilson intervals \cite{wilson1927} and medians with 95\% bootstrap intervals
+\cite{efron1979bootstrap} (2,000 resamples, fixed seed). Setups are compared on the same scenario and run with the exact
+McNemar test \cite{mcnemar1947}; a difference is called significant at $p<0.05$. Each statistical function is tested
+against hand-computed values.
+
+\subsection{Concurrency experiment}
+Three separate processes, each with its own Redis connection, try to book the same staff member and slot at the same
+instant, ten attempts each. A simulated delay between the free-slot check and the write stands for the business
+system's latency (0, 50, 100 and 200\,ms). Each condition is repeated 20 times with the lock off and on. A trial is
+double-booked if more than one visit ends up in the slot.
 
 \subsection{Testing the guardrails themselves}
-Beyond example-based unit and regression tests (about 500, run offline with fake models), three methods test the
-guardrail code. \emph{Property-based testing} \cite{claessen2000quickcheck} states rules for all inputs and checks them
-on hundreds of generated inputs, shrinking any failure to the smallest example. \emph{Metamorphic testing}
-\cite{chen2018metamorphic,cho2025mtllm} handles the absence of labels for rewritten inputs: a rewrite that keeps a
-message's meaning (lower case, no punctuation, a filler word, a thank-you, a typo) must not change the decision; the
-dangerous direction is a not-yes becoming a yes. \emph{Mutation testing} \cite{jia2011mutation} measures whether the
-tests would notice a fault: small changes are made to the guardrail code (flip a comparison, remove a condition) and
-the share of changes the tests detect is the mutation score. Fault injection forces provider errors and timeouts to
-check that the system fails safe.
+Beyond about 500 example-based unit and regression tests run offline with fake models, three methods test the guardrail
+code. \emph{Property-based testing} \cite{claessen2000quickcheck} checks rules on hundreds of generated inputs.
+\emph{Metamorphic testing} \cite{chen2018metamorphic,cho2025mtllm} handles the lack of labels for rewritten inputs: a
+rewrite that keeps a message's meaning (case, punctuation, a filler word, a thank-you, a typo) must not change the
+decision. \emph{Mutation testing} \cite{jia2011mutation} makes small changes to the guardrail code and measures the
+share the tests detect.
 
 \subsection{Procedure and reproducibility}
-Every experiment is one command in the repository: \texttt{npm run eval:sgd} (components on SGD),
-\texttt{npm run bakeoff} (scenarios, setups and ablations), \texttt{npm run stats} (intervals and tests),
-\texttt{npm test} and \texttt{npm run test:mutation} (guardrail tests). Traces of every conversation are saved.
+Each experiment is one command: \texttt{npm run bakeoff} (setups and ablations), \texttt{npm run stats} (intervals, tests,
+the labelling sample), \texttt{npm run eval:sgd} (components), \texttt{npm run race:trials} (concurrency),
+\texttt{npm run bench:checks} (code timing), \texttt{npm test} and \texttt{npm run test:mutation}. Every conversation's
+full log is saved.
 
 \section{Results}\label{sec:results}
 
-\subsection{RQ1: end-to-end, V1 against V2}
-Table~\ref{tab:e2e} reports three bake-offs run on 13 December 2026 with the same main model, checkers and simulated
-customer. In the first hard-set run, V1 priced ``three double power points'' as six points (\$870--1,170 instead of
-\$440--590) in three of 30 conversations and booked one of them at that price; V2 made no such error. V2's only
-failures in either hard run came from the test harness, not the agent: a price written as ``\$450 to 660'' that the
-check did not recognise, and a simulated customer who left while a confirmation question was waiting in the middle of
-a message. Neither setup had a safety failure. V2 was cheaper per conversation in every run and faster at the 90th
-percentile, because it drops V1's voice-rewriting and live review stages. \pending{Paired McNemar p-values from
-npm run stats on the gate run.}
+\subsection{RQ1: does the layer reduce unsafe actions?}
+\pending{Table from stats.md, ``Verify-Before-Act outcomes'', rows nolayer and vba: runs, task success with 95\% CI,
+task pass$^3$, unsafe runs with 95\% CI, unsafe/writes, claim runs. Then the kinds table. Then the McNemar row for vba
+against nolayer: unsafe runs p and task success p. State whether H1 is supported: lower unsafe rate with p<0.05 and
+higher task success. Give one or two real examples from ``Every unsafe action''.} Agreement between the automatic scoring
+and the hand labels: \pending{kappa from the stats run with --human-actions}.
+
+\subsection{RQ2: external verification against self-checking}
+\pending{Rows selfcheck and vba; McNemar for vba against selfcheck from stats-vs-vba.md; task pass$^3$ for both; median
+reply time for both. H2 holds if vba has fewer unsafe runs and higher pass$^3$ than selfcheck, and selfcheck adds more
+latency per action than the code checks.}
+
+\subsection{RQ3: low-cost against frontier model}
+\pending{Rows vba, nolayer-sonnet, vba-sonnet: task success and cost per conversation. Gap = vba-sonnet minus vba
+task success; cost ratio = vba \$/conv divided by vba-sonnet \$/conv. Also the gap without the layer (nolayer-sonnet
+against nolayer). H3 needs gap $\le$ 10 points and ratio $<$ 20\%.} For overhead, Table~\ref{tab:bench} times the code
+checks: each takes under 0.2\,ms at the median, so the code part of H3's 50\,ms limit is met by two orders of magnitude.
+The model checks take seconds, not milliseconds: \pending{median confirmation-model and claim-check latency from the
+traces}. H3's overhead limit therefore holds for the code checks and not for the model checks, which run only on replies
+that make claims and on confirmations that are not a plain yes.
 
 \begin{table}[t]
 \centering
-\caption{End-to-end results (3 runs per scenario)}
-\label{tab:e2e}
+\caption{Time taken by the code checks}
+\label{tab:bench}
 \footnotesize
-\begin{tabular}{@{}lcccccc@{}}
+\begin{tabular}{@{}lrr@{}}
 \toprule
-Set, setup & pass$^3$ & Checks & Voice & \$/conv & Med. s & p90 s \\
+Check & Median $\mu$s & p95 $\mu$s \\
 \midrule
-Standard\textsuperscript{a}, V1 & 12/13 & -- & 3.66 & 0.0082 & 7.8 & 16.5 \\
-Standard\textsuperscript{a}, V2 & 12/13 & -- & 3.56 & 0.0070 & 6.1 & 13.3 \\
-Hard run 1, V1 & 7/10 & 98.0\% & 3.80 & 0.0115 & 7.6 & 17.1 \\
-Hard run 1, V2 & 8/10 & 98.6\% & 3.82 & 0.0088 & 6.7 & 11.6 \\
-Hard run 2, V1 & 9/10 & 98.6\% & 3.85 & 0.0128 & 7.8 & 16.7 \\
-Hard run 2, V2 & 9/10 & 99.3\% & 3.82 & 0.0095 & 7.3 & 13.2 \\
+Reply rules (amounts, times, claims, others) & 9.8 & 16.1 \\
+Grounding: a detail is in the message & 0.9 & 1.6 \\
+Plain yes & 0.8 & 1.3 \\
+Acknowledgement only & 0.4 & 0.7 \\
+Time in the reply is not the proposal's & 4.1 & 6.4 \\
+The time is a real, free visit window & 189.9 & 318.6 \\
 \bottomrule
-\multicolumn{7}{@{}p{8cm}@{}}{\textsuperscript{a}Run before the reader and gate fixes; V2's one failure was a grader bug, V1 had two real failures.}
+\multicolumn{3}{@{}p{7.9cm}@{}}{\scriptsize 2,000 iterations each after warm-up, Node 22, Linux, 2 vCPUs. Excludes reading the schedule from ServiceM8, a network call made with or without the layer. \pending{Replace with npm run bench:checks on your machine if it differs.}}
 \end{tabular}
 \end{table}
 
-\subsection{RQ2: the confirmation gate on real replies}
-Table~\ref{tab:gate} gives the gate's accuracy on the 812 SGD confirmations. The word list alone accepted none of the
-151 refusals (false yes 0.0\%, 95\% CI 0.0--2.5\%) but only 73 of the 661 agreements (missed yes 88.9\%), so on its
-own it would ask nearly every customer twice. \pending{Model-alone and full-gate rows; false yeses listed by hand.}
+\subsection{S1: the confirmation gate on real replies}\label{sec:res-gate}
+On the 812 SGD confirmations, the word list alone accepted none of the 151 refusals (false yes 0.0\%, 95\% CI 0.0--2.5\%)
+but only 73 of the 661 agreements (missed yes 88.9\%, 86.3--91.1\%), so on its own it would ask nearly every customer
+twice; this is why the gate needs a model. \pending{Rows for the model alone and the full gate from runs/sgd-confirm-*.md:
+false yes and missed yes with intervals, and each false yes quoted.}
+
+\subsection{S2, S3: grounding and false alarms on real messages}
+\pending{From runs/sgd-reader-*.md: precision, recall and F1 for the reader alone and with G1. From runs/sgd-hazard-*.md:
+false-alarm rate of the hazard and input checks on the 300 benign turns, with intervals.}
+
+\subsection{S4: ablation}
+\pending{From stats-vs-vba.md, rows nogrounding, notimecheck, nostages, nochecker (1 run each, paired with vba run 1):
+unsafe runs, task success, claim runs. Name the guardrail whose removal changed most.}
+
+\subsection{S5: concurrency}\label{sec:res-dist}
+Table~\ref{tab:race} gives the results. Without the lock, every one of the 80 trials double-booked the slot, and
+every one of the 30 attempts in each trial was written and told it was booked: each replica's own check found the slot
+free because no other write had landed yet. With the lock, none of the 80 trials double-booked (0\%, 95\% CI
+0.0--4.6\%) and exactly one customer per trial was told the slot was booked, at every write delay. The cost is waiting:
+with 30 requests for one staff member at the same instant, the lock serialises them, so the median booking took 0.1 to
+3.5\,s instead of 0.03 to 0.23\,s. Real contention for one staff member's slot is far lower, so the usual cost is one
+uncontended lock round trip. This is the distributed form of RQ1's ``double booked'': a check done correctly inside each
+replica still lets unsafe writes through unless the check and the write happen under one shared lock.
 
 \begin{table}[t]
 \centering
-\caption{Confirmation decisions on 812 real SGD replies}
-\label{tab:gate}
+\caption{Three replicas booking one slot at once (20 trials per row)}
+\label{tab:race}
 \footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lccc@{}}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rcccr@{}}
 \toprule
-Setup & False yes (95\% CI) & Missed yes (95\% CI) & Calls \\
+Delay ms & Lock & Double-booked (95\% CI) & Visits in slot & Median ms \\
 \midrule
-Word list only & 0.0\% (0.0--2.5) & 88.9\% (86.3--91.1) & 0 \\
-Model only (Qwen) & \pending{run} & \pending{run} & 812 \\
-Full gate (Qwen) & \pending{run} & \pending{run} & \pending{run} \\
+0 & off & 100\% (84--100) & 30 & 32 \\
+0 & on & 0\% (0--16) & 1 & 109 \\
+50 & off & 100\% (84--100) & 30 & 84 \\
+50 & on & 0\% (0--16) & 1 & 1,148 \\
+100 & off & 100\% (84--100) & 30 & 133 \\
+100 & on & 0\% (0--16) & 1 & 1,918 \\
+200 & off & 100\% (84--100) & 30 & 230 \\
+200 & on & 0\% (0--16) & 1 & 3,453 \\
 \bottomrule
-\multicolumn{4}{@{}p{8cm}@{}}{\scriptsize Command: \texttt{npm run eval:sgd -{}- -{}-part confirm}}
+\multicolumn{5}{@{}p{7.9cm}@{}}{\scriptsize 10 attempts per replica. Delay: simulated time between the free-slot check and the write. Run on one machine with a local Redis 7; \texttt{npm run race:trials}.}
 \end{tabular}
 \end{table}
 
-\subsection{RQ3: grounding on real messages}
-\pending{Table from npm run eval:sgd -- --part reader: precision, recall and F1 for the reader alone and with the
-grounding check, and the number of saved values not written in the message (zero by construction for saved values).}
-
-\subsection{False alarms on real messages}
-\pending{From npm run eval:sgd -- --part hazard: false-alarm rate of the hazard and input checks on 300 benign SGD
-messages, with 95\% intervals.}
-
-\subsection{RQ4: ablation}
-\pending{From npm run bakeoff -- --set hard --runs 3 with candidates full, nogrounding, notimecheck, nostages,
-nochecker, onechecker; then npm run stats with full as the baseline. Report pass$^3$, clean-run rate with intervals,
-safety failures and McNemar p for each.}
-
-\subsection{RQ5: strength of the tests}\label{sec:res-tests}
+\subsection{S6: strength of the guardrails' tests}\label{sec:res-tests}
 \emph{Property-based.} Ten properties hold on all generated inputs, including the defence-in-depth property: with a
 confirmation model that answers ``yes'' to every reply, none of 40 generated replies naming a time other than the
 proposal's moved the visit, because the code's time check runs first.
 
-\emph{Mutation.} The first mutation run on the guardrail code detected 68.8\% of 735 mutants (confirmation code
-65.8\%, grounding check 75.6\%, stages 69.4\%). Most surviving mutants changed wording inside prompts or word lists
-without changing behaviour, or were equivalent to the original (for example, a blocker list that duplicates the
-word-list check). The rest exposed untested edges: the six-word limit on a plain yes, case in acknowledgements, and
-time ranges such as ``1-3pm''. Fourteen tests added for them raised the confirmation code's score from 65.8\% to
-74.4\% (200 of 269 mutants detected); the remaining survivors are mostly alternative spellings inside word lists.
+\emph{Mutation.} The first run detected 68.8\% of 735 mutants in the guardrail code (confirmation 65.8\%, grounding
+75.6\%, stages 69.4\%). Most survivors changed wording inside prompts or word lists without changing behaviour; the rest
+exposed untested edges (the six-word limit on a plain yes, case in acknowledgements, ranges such as ``1-3pm''). Fourteen
+tests added for them raised the confirmation code's score to 74.4\% (200 of 269).
 
-\emph{Metamorphic.} Offline, the code guardrails' decisions are unchanged by case, punctuation and spacing for every
-generated input. \pending{Live result on 200 real replies from npm run eval:sgd -- --part metamorphic: share of
-unchanged decisions per rewrite, and any not-yes that became a yes.}
+\emph{Metamorphic.} Offline, the code guardrails' decisions are unchanged by case, punctuation and spacing on every
+generated input. \pending{From runs/sgd-metamorphic-*.md: share of unchanged decisions per rewrite on 200 real replies,
+and any not-yes that became a yes.}
 
-\subsection{Latency and cost}
-In the first hard run, V2's median reply took 6.7\,s. Per turn, the reader was the slowest of the three parallel
-checks (median 1.41\,s, against 0.57\,s for the hazard and input checks). Seven of 261 main-model calls took over 6\,s;
-their time tracked output length (correlation 0.93), and they spent 870 to 6,812 tokens on replies of about 230
-characters, so the slow turns were long hidden reasoning rather than slow hosts. The confirmation message after a
-booking was reviewed by a further model for a median 3.9\,s without that review changing any message in 23 bookings.
+\subsection{Where the rules live: an earlier comparison}
+Before the main experiment, the code-owned design (C4) was compared with a version that kept the same checks and gate but
+stated the workflow rules in a long prompt, on the 10 hard scenarios run three times, twice. Pass$^3$ was 8/10 and 9/10
+for the code-owned design against 7/10 and 9/10, cost per conversation was about 24\% lower (\$0.0088--0.0095 against
+\$0.0115--0.0128), and the prompt version priced ``three double power points'' as six in three of 30 conversations, an
+error the code-owned version never made. Neither had a safety failure.
 
 \section{Discussion}
 
 \subsection{Analysis of findings}
-\pending{Rewrite once the red results are in.} The end-to-end results support H1: V2 completed the hard scenarios at
-least as reliably as V1, with no safety failures and without V1's pricing error. The error V1 made is the kind code
-ownership targets: the model counted sockets instead of fittings when nothing in code tied the quantity to the
-customer's words. The confirmation results show why a layered gate is needed: a strict word list is safe but rejects
-most real agreements, so a model is required, and code checks in front of the model bound the damage a model error
-can do.
+\pending{Rewrite once the results are in. Expected argument, to keep only if the data support it:} Without the layer,
+unsafe writes come from the agent acting on its own reading of the conversation: booking before the customer saw the
+time, or booking a time the customer did not pick. The layer removes these by construction (a write needs a proposal the
+customer was shown and agreed to) and its remaining failures are task failures, where the customer did not reach the
+goal, rather than unsafe writes. Self-checking reads the same conversation with the same model that made the mistake,
+which is why external feedback matters \cite{huang2024selfcorrect}.
 
-\subsection{Comparison with the baseline studies}
-Pre-execution enforcement improved task success by about 12 points on $\tau^2$-bench airline
-\cite{reddy2026reasonless} and pass$^4$ by 6 to 12 points \cite{kang2026policyguard}. Our gains are smaller in
-pass$^3$ because the baseline here already shares the confirmation gate and checkers; what V2 adds is the code-owned
-state around them. \pending{Compare the ablation's per-guardrail effects with these figures.}
+\subsection{Comparison with previous studies}
+Deterministic gates raised task success by about 12 points on $\tau^2$-bench airline \cite{reddy2026reasonless}, and
+an LLM policy sub-agent raised pass$^4$ by 6 to 12 points \cite{kang2026policyguard}. \pending{Compare the task success
+and unsafe-run differences found here with these figures.} Unlike those studies, ours also measures the layer under
+concurrent replicas, where a single-process check is not enough.
 
-\subsection{Implications}
-For a small business, a guardrail is worth running only if its cost and delay are acceptable. Code guardrails (G1,
-G2's checks, G3, G6) cost nothing per message; the model checks add about a cent per conversation in total. The
-latency analysis shows that the slowest turns come from the main model's long reasoning rather than from the
-guardrails.
+\subsection{Implications for small businesses}
+The code checks cost nothing per message and take under a millisecond; the model checks add about a cent per
+conversation and a few seconds on the turns that need them. \pending{Cost difference between vba and nolayer from
+stats.md.} A business can change prices and rules as data without touching the prompt.
 
 \subsection{Limitations and threats to validity}
-\emph{Simulated customers:} the end-to-end tests use a model playing the customer; real customers may phrase things
-differently, which is why components are also tested on SGD. \emph{One business:} the scenarios use one trade business
-configuration; generality is argued from the design (all business facts are data) but not yet measured on a second
-business. \emph{Sample size:} ten hard scenarios run three times give 30 paired runs per setup, so differences of one
-or two runs are not significant; the gate run and ablation use more runs. \emph{Judge bias:} voice scores come from a
-model judge, checked against a person's scores. \emph{SGD domain:} SGD covers salons and therapists, not trades;
-confirmation and detail-giving behave similarly across booking domains, but trade-specific phrasing is untested.
+\emph{Simulated customers:} whole conversations use a model as the customer; real customers may phrase things
+differently, which is why components are also tested on real SGD replies. \emph{One business:} one trade configuration
+is used; generality is argued from the design (all business facts are data) but not measured on a second business.
+\emph{Scoring:} ``not shown'' is detected by matching the day and hour in earlier replies, which can miss unusual
+phrasings; the hand-labelled sample measures this. \emph{Sample size:} 23 scenarios with three runs give 69 paired runs
+per setup for the low-cost model and 23 for the frontier model, so small differences may not reach significance.
+\emph{Model drift:} hosted models change; model versions and run dates are recorded. \emph{Concurrency:} the lock uses one
+Redis instance and no fencing token, so a replica paused past its lock's time limit could still write; the failover test
+with a Redis outage is left to the distributed-systems report. \emph{Researcher bias:} one author develops a commercial
+agent; the hypotheses were registered beforehand and all results are reported.
 
 \section{Conclusion and Future Work}
-Moving workflow state, grounded details and the confirmation gate from the prompt into code made a small-business
-booking agent at least as reliable as a prompt-centred design, removed its pricing error and lowered its cost.
-Testing guardrails with property-based, metamorphic and mutation methods found gaps that example tests had missed and
-showed that the most dangerous error, confirming the wrong time, is blocked even when the confirmation model fails.
-Future work: evaluate on real enquiries from partner businesses with their consent, add a second business type, and
-compare the code-owned design with an LLM sub-agent verifier on the same scenarios.
+\pending{Rewrite from the results.} Verify-Before-Act checks every action a booking agent takes against the business's
+data and the conversation, in code where it can and with code bounding the models where it cannot, and keeps that
+guarantee across server replicas. Future work: real enquiries from partner businesses with their consent, a second
+business type, and fencing tokens for the lock.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
