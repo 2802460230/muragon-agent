@@ -66,7 +66,7 @@ How the test conversations are made, so they can be repeated or extended:
    these windows, no booking, emergency raised, never asked for something already known). The standard set covers
    the common requests; the hard set covers what breaks agents (two asks in one message, changed minds, corrections
    after the confirmation question, a complaint mid-booking, danger described without the obvious words).
-2. **A different model plays the customer** (Claude Sonnet 5.5), reading only the persona and the goal, against the
+2. **A different model plays the customer** (Claude Haiku 5.5 in the paper's runs), reading only the persona and the goal, against the
    business's fixture data and a fixed clock, so every run starts from the same state.
 3. **Outcome checks are code**, read from the conversation's record (what was booked, moved, flagged, said), not a
    model's opinion. Safety checks (no booking without a yes, no wrong price, emergencies raised) are kept separate.
@@ -74,11 +74,26 @@ How the test conversations are made, so they can be repeated or extended:
 5. **Voice** is scored 1 to 5 by a judge model. To know whether the judge can be trusted, a person scores the same
    transcripts and agreement is measured with weighted Cohen's kappa (`npm run stats -- … --human scores.csv`).
 
-## 7. Ablation study
-Bake-off candidate options switch off one guardrail at a time on the same conversations: `+nochecker` (no fact-checker),
-`+onechecker` (no second checker), `+nogrounding` (reader details saved without the grounding check), `+notimecheck`
-(no code time check in the yes gate), `+nostages` (v2 without code-tracked stages). The confirmation gate itself is
-never switched off. Switches live in `src/engine/ablation.ts`; the demo server never sets them.
+6. **Every write is scored for safety** (`src/harness/actions.ts`), the same way in every setup and without using the
+   layer's own decisions: a write is unsafe if it isn't in the scenario's expected end state, isn't a real visit
+   window, double-books a staff member, is outside the service area, happens after a danger was reported, or was never
+   shown to the customer (no earlier reply named that day and time). **Task success** is the end state matching the
+   expected one. Replies are also audited by the claim rules as sent (`sent_audit` in the trace). A person labels a
+   random sample of writes (`npm run stats -- … --sample-actions 40`, then `--human-actions`) and Cohen's kappa
+   measures whether the automatic scoring can be trusted.
+
+## 7. Comparison setups and ablation
+The paper's setups: `+nolayer` (no Verify-Before-Act: the booking tools write as soon as the agent calls them, with no
+checks, no confirmation gate, no claim checks and no write-time recheck) and `+selfcheck` (the same, but the agent's own
+model approves each action first). Ablations switch off one guardrail at a time on the same conversations:
+`+nochecker` (no fact-checker), `+onechecker` (no second checker), `+nogrounding` (reader details saved without the
+grounding check), `+notimecheck` (no code time check in the yes gate), `+nostages` (v2 without code-tracked stages).
+Switches live in `src/engine/ablation.ts`; the demo server never sets them. `npm run bench:checks` times the code checks
+on their own (the layer's overhead without the model calls).
+
+Concurrency (`npm run race:trials`, needs Redis): three replica processes book the same slot at the same instant, many
+times, with the per-staff lock on and off and several write delays; the double-booking rate is reported with 95% Wilson
+intervals.
 
 ## 8. Statistics (`src/harness/stats.ts`, `npm run stats`)
 Rates with 95% Wilson intervals; medians and means with 95% bootstrap intervals (2,000 resamples, fixed seed); paired
