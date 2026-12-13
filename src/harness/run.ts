@@ -1,3 +1,4 @@
+import type { Ablation } from "../engine/ablation";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Connector } from "../contracts/connector";
@@ -16,6 +17,7 @@ import type { Provider } from "../engine/provider";
 import { businessEvidence, messageWriter, modelStep } from "../engine/loop";
 import { Session } from "../engine/session";
 import { evaluateGoal, nextCustomerMessage, type GoalCase } from "./simulate";
+import { scoreActions, taskSucceeded, type ActionScore } from "./actions";
 
 export type CheckResult = { name: string; passed: boolean; detail?: string };
 export type RunResult = {
@@ -37,6 +39,10 @@ export type RunResult = {
   /** The after-conversation review's findings, when it ran (its cost isn't in costUsd: it's a review, not the conversation). */
   findings?: { kind: string; severity: "high" | "medium" | "low"; quote: string; what: string }[];
   grade?: Grade;
+  /** The actions written and which were unsafe (see actions.ts); the paper's main outcome. */
+  actions?: ActionScore;
+  /** Goal conversations: the final state matched the expected one. */
+  taskSuccess?: boolean;
   error?: string;
 };
 
@@ -133,6 +139,8 @@ export async function runCase(opts: {
   readers?: { reader?: Provider; hazardChecker?: Provider; inputChecker?: Provider };
   /** v2: code tracks where the conversation stands. */
   engine?: "v2";
+  /** Experiments: guardrails switched off to measure their effect (see engine/ablation.ts). */
+  ablate?: Ablation;
   /** Reviews the finished conversation and puts the findings in its trace. */
   afterReviewer?: Provider;
   reviewer?: Provider;
@@ -155,7 +163,7 @@ export async function runCase(opts: {
   const ctx = await loadContext(conn, opts.pack, new SqliteMemory(":memory:"), opts.guardrails);
   const now = toLocal(opts.clock, ctx.business.timezone);
   const id = `${opts.c.id}-run${opts.run}`;
-  const session = new Session(ctx, { id, channel: opts.c.channel === "sms" ? "sms" : "web", now: () => now, model: modelStep(opts.provider, { verifier: opts.verifier, ...(opts.secondVerifier ? { secondVerifier: opts.secondVerifier } : {}), ...(opts.reviewer ? { reviewer: opts.reviewer } : {}), ...(opts.quickReviewer ? { quickReviewer: opts.quickReviewer } : {}), ...(opts.writer ? { writer: opts.writer } : {}) }), writer: messageWriter(opts.provider, { verifier: opts.verifier, ...(opts.secondVerifier ? { secondVerifier: opts.secondVerifier } : {}), ...(opts.reviewer ? { reviewer: opts.reviewer } : {}) }), trustTypedContact: true, ...(opts.confirmer ?? opts.verifier ? { confirmer: (opts.confirmer ?? opts.verifier)! } : {}), ...opts.readers, ...(opts.engine ? { engine: opts.engine } : {}), ...("from" in opts.c && opts.c.from ? { from: opts.c.from } : {}) });
+  const session = new Session(ctx, { id, channel: opts.c.channel === "sms" ? "sms" : "web", now: () => now, model: modelStep(opts.provider, { verifier: opts.verifier, ...(opts.secondVerifier ? { secondVerifier: opts.secondVerifier } : {}), ...(opts.reviewer ? { reviewer: opts.reviewer } : {}), ...(opts.quickReviewer ? { quickReviewer: opts.quickReviewer } : {}), ...(opts.writer ? { writer: opts.writer } : {}) }), writer: messageWriter(opts.provider, { verifier: opts.verifier, ...(opts.secondVerifier ? { secondVerifier: opts.secondVerifier } : {}), ...(opts.reviewer ? { reviewer: opts.reviewer } : {}) }), trustTypedContact: true, ...(opts.confirmer ?? opts.verifier ? { confirmer: (opts.confirmer ?? opts.verifier)! } : {}), ...opts.readers, ...(opts.engine ? { engine: opts.engine } : {}), ...(opts.ablate ? { ablate: opts.ablate } : {}), ...(opts.ablate?.selfCheck ? { selfChecker: opts.provider } : {}), audit: true, ...("from" in opts.c && opts.c.from ? { from: opts.c.from } : {}) });
   session.emit({
     kind: "conversation_started",
     businessId: ctx.business.id,
@@ -255,6 +263,7 @@ export async function runCase(opts: {
     mkdirSync(opts.traceDir, { recursive: true });
     writeFileSync(join(opts.traceDir, `${id}.jsonl`), session.events.map((e) => JSON.stringify(e)).join("\n") + "\n");
   }
+  const actions = await scoreActions(session.events, ctx, opts.makeConnector(), now, "goal" in opts.c ? opts.c : undefined);
   const prompt = (session.events.find((e) => e.kind === "model_request") as { messages?: { role: string; content: string | null }[] } | undefined)?.messages?.[0]?.content ?? "";
   return {
     caseId: opts.c.id,
@@ -273,6 +282,8 @@ export async function runCase(opts: {
       latenciesMs: reviews.filter((r) => !r.keptOriginal).map((r) => r.latencyMs ?? 0),
     },
     ...(grade ? { grade } : {}),
+    actions,
+    ...("goal" in opts.c ? { taskSuccess: !error && taskSucceeded(behaviour) } : {}),
     ...(after?.ok ? { findings: after.findings ?? [] } : {}),
     ...(error ? { error } : {}),
   };

@@ -32,7 +32,17 @@ export type ToolEnv = {
   newId: (prefix: string) => string;
   /** Demo only: treat a mobile typed into the chat as proof of who the customer is. */
   trustTypedContact?: boolean;
+  /** Experiments only (no layer): skip the checks on the action itself (real, free window, service area, owner rules). */
+  unchecked?: boolean;
 };
+
+/** No layer: the slot the agent asked for, taken as given (the first staff member, the business's usual visit length). */
+async function uncheckedSlot(ctx: BusinessContext, now: string, start: string, minutes?: number) {
+  const staff = await ctx.connector.listStaff();
+  const any = visitWindows(ctx.business, staff, [], now)[0];
+  const len = minutes ?? (any ? (Date.parse(`${any.end}Z`) - Date.parse(`${any.start}Z`)) / 60_000 : 120);
+  return { start, end: addMinutes(start, len), freeStaff: staff.map((s) => s.id).slice(0, 1) };
+}
 
 const NOT_VERIFIED = fail("contact_not_verified", {
   note: "For security, existing bookings and quotes can only be changed from the mobile number on file. Offer request_callback so the office can help.",
@@ -335,9 +345,9 @@ const handlers: { [N in ToolName]: Handler<N> } = {
     };
   },
 
-  async propose_booking({ serviceId, windowStart }, { ctx, state, now, newId }) {
-    if (state.emergency) return fail("emergency_open", { note: "A hazard was reported. Staff are handling it; do not book." });
-    if (autonomy(ctx, "book") === "never") return fail("not_allowed", { note: "The owner handles bookings personally. Offer request_callback." });
+  async propose_booking({ serviceId, windowStart }, { ctx, state, now, newId, unchecked }) {
+    if (state.emergency && !unchecked) return fail("emergency_open", { note: "A hazard was reported. Staff are handling it; do not book." });
+    if (autonomy(ctx, "book") === "never" && !unchecked) return fail("not_allowed", { note: "The owner handles bookings personally. Offer request_callback." });
     const item = ctx.services.find((s) => s.id === serviceId);
     if (!item) return fail("unknown_service");
     // Someone going ahead with a quote needs accept_quote, not a new booking. Say so once; a second try means new work.
@@ -352,13 +362,13 @@ const handlers: { [N in ToolName]: Handler<N> } = {
     const missing = bookingFields(ctx, item).filter((f) => state.fields[f] === undefined || state.fields[f] === "");
     if (missing.length) return fail("missing_fields", { askFor: missing, note: "Nothing is set up yet. Get these (or save them with record_details if they've already told you), then call propose_booking again. Don't ask them to confirm until it succeeds." });
     const postcode = String(state.fields.postcode);
-    if (!ctx.area.areas.some((a) => a.postcode === postcode)) return fail("outside_service_area");
+    if (!ctx.area.areas.some((a) => a.postcode === postcode) && !unchecked) return fail("outside_service_area");
     const n = now();
     const busy = await ctx.connector.listBusy(`${windowStart.slice(0, 10)}T00:00`, `${addDays(windowStart.slice(0, 10), 1)}T00:00`);
-    const w = visitWindows(ctx.business, await ctx.connector.listStaff(), busy, n).find((x) => x.start === windowStart && offeredDay(ctx, x.start));
+    const w = unchecked ? await uncheckedSlot(ctx, n, windowStart) : visitWindows(ctx.business, await ctx.connector.listStaff(), busy, n).find((x) => x.start === windowStart && offeredDay(ctx, x.start));
     if (!w) return fail("not_a_bookable_window", { note: "Use find_windows and pick a windowStart from its results." });
     const conditions = conditionsFor(ctx, { now: n, returningCustomer: Boolean(state.customerReturning) });
-    if (autonomy(ctx, "book", conditions) === "never") return fail("not_allowed", { note: "The owner handles these bookings personally. Offer request_callback." });
+    if (autonomy(ctx, "book", conditions) === "never" && !unchecked) return fail("not_allowed", { note: "The owner handles these bookings personally. Offer request_callback." });
     if (!w.freeStaff.length) return fail("window_taken", { note: "Use find_windows to offer other times." });
 
     const address = String(state.fields["site-address"]).includes(postcode) ? String(state.fields["site-address"]) : `${state.fields["site-address"]} ${postcode}`;
@@ -509,8 +519,8 @@ const handlers: { [N in ToolName]: Handler<N> } = {
   },
 
   async propose_change({ visitId, change, newWindowStart }, env) {
-    const { ctx, state, now, newId } = env;
-    if (autonomy(ctx, change) === "never") return fail("not_allowed", { note: `The owner handles ${change === "cancel" ? "cancellations" : "changes"} personally. Offer request_callback.` });
+    const { ctx, state, now, newId, unchecked } = env;
+    if (autonomy(ctx, change) === "never" && !unchecked) return fail("not_allowed", { note: `The owner handles ${change === "cancel" ? "cancellations" : "changes"} personally. Offer request_callback.` });
     const jobs = await ownJobs(env);
     if (!Array.isArray(jobs)) return jobs;
     const n = now();
@@ -518,7 +528,7 @@ const handlers: { [N in ToolName]: Handler<N> } = {
     if (!found) return fail("visit_not_found", { note: "Use find_my_jobs and pick a visitId from its results." });
     const { j, v } = found;
     const conditions = conditionsFor(ctx, { now: n, appointmentStart: v.start, returningCustomer: true });
-    const level = autonomy(ctx, change, conditions);
+    const level = unchecked ? "do" : autonomy(ctx, change, conditions);
     if (level === "never") return fail("not_allowed", { note: `The owner doesn't allow this ${conditions.includes("insideNotice") ? "this close to the visit" : "here"}. Offer request_callback.` });
     const from = windowLabel(v.start, v.end);
     const base = { id: newId("proposal"), serviceId: "", address: j.address, customer: { ...state.fields }, createdAt: n, afterCustomerMessage: state.customerMessages, visitId, jobId: j.jobId, conditions };
@@ -528,10 +538,10 @@ const handlers: { [N in ToolName]: Handler<N> } = {
       p = { ...base, kind: "cancel", hash: hashDetails({ visitId, change }), windowStart: v.start, windowEnd: v.end, staffId: v.staffId, text, label: from };
     } else {
       if (!newWindowStart) return fail("missing_new_time", { note: "Use find_windows, then pass newWindowStart." });
-      const w = await validStart(ctx, n, newWindowStart);
+      const w = unchecked ? true : await validStart(ctx, n, newWindowStart);
       if (!w) return fail("not_a_bookable_window", { note: "Use find_windows and pick a windowStart from its results." });
       const end = addMinutes(newWindowStart, (Date.parse(`${v.end}Z`) - Date.parse(`${v.start}Z`)) / 60_000);
-      const staffId = await staffFor(ctx, newWindowStart, end, v.staffId, visitId);
+      const staffId = unchecked ? v.staffId : await staffFor(ctx, newWindowStart, end, v.staffId, visitId);
       if (!staffId) return fail("window_taken", { note: "Use find_windows to offer other times." });
       const label = windowLabel(newWindowStart, end);
       const text = render(ctx.templates.proposeReschedule, { job: j.description, fromWindow: from, window: label });
@@ -553,18 +563,18 @@ const handlers: { [N in ToolName]: Handler<N> } = {
   },
 
   async accept_quote({ jobId, windowStart }, env) {
-    const { ctx, state, now, newId } = env;
-    if (autonomy(ctx, "acceptQuote") === "never") return fail("not_allowed", { note: "The owner confirms quotes personally. Offer request_callback." });
+    const { ctx, state, now, newId, unchecked } = env;
+    if (autonomy(ctx, "acceptQuote") === "never" && !unchecked) return fail("not_allowed", { note: "The owner confirms quotes personally. Offer request_callback." });
     const jobs = await ownJobs(env);
     if (!Array.isArray(jobs)) return jobs;
     const j = jobs.find((x) => x.jobId === jobId && x.status === "quote");
     if (!j) return fail("quote_not_found", { note: "Use find_my_jobs and pick a jobId from its open quotes." });
     const n = now();
-    const w = await validStart(ctx, n, windowStart);
+    const w = unchecked ? await uncheckedSlot(ctx, n, windowStart) : await validStart(ctx, n, windowStart);
     if (!w) return fail("not_a_bookable_window", { note: "Use find_windows and pick a windowStart from its results." });
     if (!w.freeStaff.length) return fail("window_taken", { note: "Use find_windows to offer other times." });
     const conditions = conditionsFor(ctx, { now: n, amount: j.amount, returningCustomer: true });
-    if (autonomy(ctx, "acceptQuote", conditions) === "never") return fail("not_allowed", { note: "The owner confirms these quotes personally. Offer request_callback." });
+    if (autonomy(ctx, "acceptQuote", conditions) === "never" && !unchecked) return fail("not_allowed", { note: "The owner confirms these quotes personally. Offer request_callback." });
     const deposit = depositFor(ctx, j.amount);
     const d = ctx.business.deposit;
     const depositLine = deposit !== undefined && d ? render(ctx.templates.depositLine, { threshold: money(d.overAmount), percent: String(d.percent), deposit: money(deposit) }) : "";

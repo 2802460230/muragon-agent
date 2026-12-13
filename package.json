@@ -28,7 +28,13 @@
     "test:failover": "tsx scripts/failover-test.ts --kill \"docker compose kill app2\" --revive \"docker compose start app2\"",
     "bench": "tsx scripts/benchmark.ts",
     "live:reader": "tsx scripts/check-reader.ts",
-    "reviews": "tsx scripts/reviews.ts"
+    "reviews": "tsx scripts/reviews.ts",
+    "data:sgd": "tsx scripts/sgd-build.ts",
+    "eval:sgd": "tsx scripts/eval-sgd.ts",
+    "stats": "tsx scripts/stats.ts",
+    "test:mutation": "stryker run",
+    "bench:checks": "tsx scripts/bench-checks.ts",
+    "race:trials": "tsx scripts/race-trials.ts"
   },
   "keywords": [],
   "author": "",
@@ -38,7 +44,10 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
     "@types/node": "^22.20.5",
+    "fast-check": "^3.23.2",
     "gpt-tokenizer": "^4.1.2",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",

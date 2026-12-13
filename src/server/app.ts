@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { dirname, join } from "node:path";
 import { FixtureServiceM8Connector } from "../connectors/fixture-servicem8";
@@ -19,6 +19,7 @@ import type { Provider } from "../engine/provider";
 import { Session, type Reply, type Trigger } from "../engine/session";
 import { modelCostUsd } from "../contracts/trace";
 import { clientIp, DailyBudget, isPrivatePath, passwordOk, RateLimiter } from "./guard";
+import { evaluateGoal, GoalSet, nextCustomerMessage, type GoalCase } from "../harness/simulate";
 import { MemoryStore, type Live, type LiveMeta, type SessionFactory, type SessionStore } from "./store";
 
 /**
@@ -70,6 +71,13 @@ export type ServerOptions = {
   /** Overrides the business's own setting, e.g. 2 minutes so the demo doesn't wait 15. */
   askTimeoutMinutes?: number;
   maxSessions?: number;
+  /**
+   * The demo page's click-to-run scenarios (fixtures/<business>/scenarios.json, GoalSet format) and the model that plays
+   * the customer in them. Each runs on its own copy of the business: the fixture schedule, a private memory and the
+   * file's fixed clock, never the live connector, so a scenario can't book into the real account or the staff inbox.
+   */
+  scenariosPath?: string;
+  scenarioCustomer?: Provider;
   maxMessagesPerSession?: number;
   maxMessageLength?: number;
   /** Password for /staff, /owner and their APIs (HTTP Basic auth, any username). Required for a public deployment. */
@@ -90,10 +98,12 @@ export function createApp(o: ServerOptions) {
   const nowIn = (tz: string) => toLocal(o.clock === "now" ? new Date() : o.clock, tz);
   /** For settings: the owner's choices plus the business's own defaults. */
   const octx = async (): Promise<Pick<BusinessContext, "memory" | "business">> => ({ memory: o.memory, business: await conn.getBusiness() });
-  const makeSession = async (id: string, channel: "web" | "sms") => {
-    const ctx = await loadContext(conn, pack, o.memory, o.guardrails);
+  /** A conversation with the business. A scenario passes its own copy of the business (connector, memory, clock). */
+  const makeSession = async (id: string, channel: "web" | "sms", sandbox?: { conn: Connector; memory: Memory; clock: string; from?: string }) => {
+    const ctx = await loadContext(sandbox?.conn ?? conn, pack, sandbox?.memory ?? o.memory, o.guardrails);
     const tz = ctx.business.timezone;
-    return new Session(ctx, { id, channel, now: () => nowIn(tz), model: modelStep(o.provider, { verifier: o.verifier, ...(o.secondVerifier ? { secondVerifier: o.secondVerifier } : {}), ...(o.reviewer ? { reviewer: o.reviewer } : {}), ...(o.reviewer && o.quickReviewer ? { quickReviewer: o.quickReviewer } : {}), ...(o.writer ? { writer: o.writer } : {}) }), writer: messageWriter(o.provider, { verifier: o.verifier, ...(o.secondVerifier ? { secondVerifier: o.secondVerifier } : {}), ...(o.reviewer ? { reviewer: o.reviewer } : {}) }), trustTypedContact: o.trustTypedContact ?? false, ...(o.confirmer ?? o.verifier ? { confirmer: (o.confirmer ?? o.verifier)! } : {}), ...o.readers, ...(o.engine ? { engine: o.engine } : {}) });
+    const now = sandbox ? () => toLocal(sandbox.clock, tz) : () => nowIn(tz);
+    return new Session(ctx, { id, channel, now, model: modelStep(o.provider, { verifier: o.verifier, ...(o.secondVerifier ? { secondVerifier: o.secondVerifier } : {}), ...(o.reviewer ? { reviewer: o.reviewer } : {}), ...(o.reviewer && o.quickReviewer ? { quickReviewer: o.quickReviewer } : {}), ...(o.writer ? { writer: o.writer } : {}) }), writer: messageWriter(o.provider, { verifier: o.verifier, ...(o.secondVerifier ? { secondVerifier: o.secondVerifier } : {}), ...(o.reviewer ? { reviewer: o.reviewer } : {}) }), trustTypedContact: sandbox ? true : (o.trustTypedContact ?? false), ...(o.confirmer ?? o.verifier ? { confirmer: (o.confirmer ?? o.verifier)! } : {}), ...o.readers, ...(o.engine ? { engine: o.engine } : {}), ...(sandbox?.from ? { from: sandbox.from } : {}) });
   };
   const store: SessionStore = o.store ? o.store((m: LiveMeta) => makeSession(m.id, m.channel)) : new MemoryStore();
   /** The owner's settings chat and changes waiting to be applied: shared, so any replica can answer the owner page. */
@@ -206,6 +216,69 @@ export function createApp(o: ServerOptions) {
 
   const byConversation = (conversationId: string) => store.get(conversationId);
 
+  // ---------- click-to-run scenarios (demo page) ----------
+  const scenarios = o.scenariosPath && existsSync(o.scenariosPath) ? GoalSet.parse(JSON.parse(readFileSync(o.scenariosPath, "utf8"))) : undefined;
+  type ScenarioRun = { scenarioId: string; title: string; status: "running" | "done" | "error"; steps: string[]; checks?: { name: string; passed: boolean; detail?: string }[]; error?: string; customerCostUsd: number };
+  const scenarioRuns = new Map<string, ScenarioRun>();
+  let scenariosRunning = 0;
+
+  /** Plays one scenario to the end in the background; the page polls the conversation and this run's status. */
+  async function playScenario(id: string, g: GoalCase, memory: SqliteMemory, rec: ScenarioRun) {
+    const customer = o.scenarioCustomer!;
+    try {
+      if (g.start.trigger) await run(id, (x) => x.session.trigger(g.start.trigger as Trigger));
+      let message = g.start.customer;
+      let finished = false;
+      for (let turn = 0; turn < (g.maxTurns ?? 8); turn++) {
+        if (message) await run(id, (x) => x.session.customer(message!));
+        // The staff inbox, played by the demo: approvals in this scenario's own memory are approved, as the boss would.
+        for (const r of memory.listStaffRequests("open").filter((x) => x.conversationId === id && x.kind === "approval")) {
+          memory.decideStaffRequest(r.id, { approved: true, by: "Demo staff" });
+          rec.steps.push(`The boss approved it in the staff inbox: ${r.question}`);
+          await run(id, (x) => x.session.decided(r.id));
+        }
+        if (memory.listStaffRequests("open").some((x) => x.conversationId === id && x.kind === "question")) rec.steps.push("The assistant asked the boss a question (in a real business, they'd answer it in the staff inbox).");
+        const l = await get(id);
+        const next = await nextCustomerMessage(customer, g, l.session.ctx.business.name, l.session.transcript);
+        rec.customerCostUsd += next.costUsd;
+        budget?.add(next.costUsd);
+        if (next.done) {
+          finished = true;
+          break;
+        }
+        message = next.message;
+      }
+      const l = await get(id);
+      rec.checks = evaluateGoal(g, l.session, finished).map((c) => ({ name: c.name.replace(`${g.id} `, ""), passed: c.passed, ...(c.detail ? { detail: c.detail } : {}) }));
+      rec.status = "done";
+    } catch (e) {
+      rec.status = "error";
+      rec.error = e instanceof HttpError ? e.message : "The scenario stopped part-way (a model didn't answer). Try again.";
+      console.error("scenario:", e);
+    } finally {
+      scenariosRunning--;
+    }
+  }
+
+  async function startScenario(scenarioId: string): Promise<{ sessionId: string; channel: "web" | "sms"; title: string }> {
+    if (!scenarios || !o.scenarioCustomer) throw new HttpError(404, "Scenarios aren't set up on this server.");
+    if (store.kind !== "memory") throw new HttpError(501, "Scenarios run on a single server only.");
+    const g = scenarios.goals.find((x) => x.id === scenarioId);
+    if (!g) throw new HttpError(404, "No such scenario.");
+    if (scenariosRunning >= 2) throw new HttpError(503, "Two scenarios are already running. Try again in a minute.");
+    if ((await store.size()) >= maxSessions) throw new HttpError(503, "The demo is busy. Please try again shortly.");
+    const memory = new SqliteMemory(":memory:");
+    const session = await makeSession(`scn-${g.id.toLowerCase()}-${randomUUID().slice(0, 6)}`, g.channel, { conn: new FixtureServiceM8Connector(o.businessDir), memory, clock: scenarios.clock, ...(g.from ? { from: g.from } : {}) });
+    const live: Live = { session, created: Date.now(), lastActive: Date.now(), messages: 0 };
+    await store.create(live);
+    const rec: ScenarioRun = { scenarioId: g.id, title: g.title, status: "running", steps: [], customerCostUsd: 0 };
+    scenarioRuns.set(session.state.id, rec);
+    for (const [k, r] of scenarioRuns) if (!(await store.get(k))) scenarioRuns.delete(k);
+    scenariosRunning++;
+    void playScenario(session.state.id, g, memory, rec);
+    return { sessionId: session.state.id, channel: g.channel, title: g.title };
+  }
+
   // Every 15 seconds: expire unanswered questions, and summarise conversations that have gone quiet.
   // With several replicas only one runs each tick (a short lease in Redis), so the work isn't done three times.
   const tick = async () => {
@@ -291,6 +364,12 @@ export function createApp(o: ServerOptions) {
         const b = await conn.getBusiness();
         return json(res, 200, { name: b.name, fictional: b.fictional, disclosure: b.disclosure, clock: o.clock === "now" ? nowIn(b.timezone) : o.clock, model: o.provider.model, staffReference: b.staffReference });
       }
+      if (url.pathname === "/api/scenarios") return json(res, 200, { clock: scenarios?.clock ?? null, scenarios: scenarios && o.scenarioCustomer ? scenarios.goals.map((g) => ({ id: g.id, title: g.title, channel: g.channel, goal: g.goal })) : [] });
+      if (url.pathname === "/api/scenario/status") {
+        const r = scenarioRuns.get(String(url.searchParams.get("sessionId")));
+        if (!r) throw new HttpError(404, "No such scenario run.");
+        return json(res, 200, r);
+      }
       if (url.pathname === "/api/poll") return json(res, 200, view(await get(url.searchParams.get("sessionId")), Number(url.searchParams.get("after") ?? 0)));
       if (url.pathname === "/api/staff/requests") {
         const oc = await octx();
@@ -320,11 +399,12 @@ export function createApp(o: ServerOptions) {
     const body = await readJson(req);
 
     // ---------- customer side ----------
-    if (url.pathname === "/api/start" || url.pathname === "/api/trigger") {
+    if (url.pathname === "/api/start" || url.pathname === "/api/trigger" || url.pathname === "/api/scenario") {
       checkBudget();
       if (newPerHour && !newPerHour.take(ip)) throw new HttpError(429, "You've started a lot of conversations. Please wait a while and try again.");
     }
     if (url.pathname === "/api/start") return json(res, 200, view(await start(body.channel === "sms" ? "sms" : "web")));
+    if (url.pathname === "/api/scenario") return json(res, 200, await startScenario(String(body.id ?? "")));
     if (url.pathname === "/api/message") {
       const text = String(body.text ?? "").trim().slice(0, maxLength);
       if (!text) throw new HttpError(400, "Empty message");

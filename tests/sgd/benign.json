@@ -1,0 +1,1505 @@
+{
+ "about": "Built by scripts/sgd-build.ts from the Schema-Guided Dialogue dataset (Rastogi et al., AAAI 2020), test split. CC BY-SA 4.0.",
+ "items": [
+  {
+   "id": "1_00000:0",
+   "service": "Restaurants_2",
+   "message": "Hi, could you get me a restaurant booking on the 8th please?"
+  },
+  {
+   "id": "1_00012:10",
+   "service": "Restaurants_2",
+   "message": "Great, I believe that will be all fr now. Thanks!"
+  },
+  {
+   "id": "1_00016:0",
+   "service": "Restaurants_2",
+   "message": "I want to book a table for 4 people on March 10th in Petaluma."
+  },
+  {
+   "id": "1_00032:2",
+   "service": "Hotels_4",
+   "message": "Sounds interesting. I'll check it out later. That will be all."
+  },
+  {
+   "id": "1_00035:2",
+   "service": "Hotels_4",
+   "message": "I'm searching for hotels located in Paris, France."
+  },
+  {
+   "id": "1_00089:2",
+   "service": "Hotels_4",
+   "message": "I need a hotel in NYC."
+  },
+  {
+   "id": "2_00056:8",
+   "service": "Events_3",
+   "message": "Thank you. great service."
+  },
+  {
+   "id": "2_00062:4",
+   "service": "Events_3",
+   "message": "Something around LA on 1st of March."
+  },
+  {
+   "id": "2_00067:4",
+   "service": "Events_3",
+   "message": "That sounds amazing. Can you get me tickets?"
+  },
+  {
+   "id": "2_00076:6",
+   "service": "Events_3",
+   "message": "And where is this happening?"
+  },
+  {
+   "id": "2_00090:10",
+   "service": "Events_3",
+   "message": "That sounds fine. I would like to reserve 3 tickets for this event."
+  },
+  {
+   "id": "2_00101:2",
+   "service": "Flights_4",
+   "message": "I will be starting my trip on 5th of March."
+  },
+  {
+   "id": "2_00110:6",
+   "service": "Flights_4",
+   "message": "ok, find me me Southwest Airlines economy tickets for 14th of this month."
+  },
+  {
+   "id": "2_00116:2",
+   "service": "Flights_4",
+   "message": "For the 13th of this month."
+  },
+  {
+   "id": "2_00121:0",
+   "service": "Flights_4",
+   "message": "Hello! Can you help me find a one way flight?"
+  },
+  {
+   "id": "3_00013:6",
+   "service": "Flights_4",
+   "message": "It sounds good."
+  },
+  {
+   "id": "3_00024:12",
+   "service": "Flights_4",
+   "message": "Right now, no thank you, have a good day and thanks for helping"
+  },
+  {
+   "id": "3_00038:4",
+   "service": "Flights_4",
+   "message": "I'd like to leave for Philadelphia on the 6th, and return on the 12th of March."
+  },
+  {
+   "id": "4_00024:12",
+   "service": "Restaurants_2",
+   "message": "Can we try for a table at 7 pm?"
+  },
+  {
+   "id": "4_00038:2",
+   "service": "Restaurants_2",
+   "message": "Yes, try searching for Chinese."
+  },
+  {
+   "id": "4_00068:12",
+   "service": "Buses_3",
+   "message": "great, you can shut down now."
+  },
+  {
+   "id": "4_00098:0",
+   "service": "Buses_3",
+   "message": "I need help finding a bus that goes from LA to SD."
+  },
+  {
+   "id": "4_00102:2",
+   "service": "Buses_3",
+   "message": "I would likely depart from San Diego tomorrow and visiting Los Angeles."
+  },
+  {
+   "id": "4_00105:18",
+   "service": "Buses_3",
+   "message": "No. Thank you. That'll be all."
+  },
+  {
+   "id": "4_00109:6",
+   "service": "Buses_3",
+   "message": "Which is the station name that bus arrive at?"
+  },
+  {
+   "id": "5_00000:6",
+   "service": "Buses_3",
+   "message": "Yes, which station does it reach?"
+  },
+  {
+   "id": "5_00013:8",
+   "service": "Buses_3",
+   "message": "I think this will suit to me and please purchase the tickets for me."
+  },
+  {
+   "id": "5_00031:14",
+   "service": "Alarm_1",
+   "message": "Nope, that's it. Thanks again!"
+  },
+  {
+   "id": "5_00046:4",
+   "service": "Alarm_1",
+   "message": "Yes, do that."
+  },
+  {
+   "id": "5_00083:8",
+   "service": "Services_4",
+   "message": "That is great and I want the same. Thanks and that's all."
+  },
+  {
+   "id": "5_00101:14",
+   "service": "Services_4",
+   "message": "No, not now and that's all, thanks."
+  },
+  {
+   "id": "5_00113:12",
+   "service": "Services_4",
+   "message": "I want it for 10:30 in the morning."
+  },
+  {
+   "id": "5_00124:10",
+   "service": "Services_4",
+   "message": "What's their address?"
+  },
+  {
+   "id": "5_00125:0",
+   "service": "Services_4",
+   "message": "Help me find a therapist please."
+  },
+  {
+   "id": "6_00008:18",
+   "service": "Services_4",
+   "message": "Thank you very much, I certainly appreciate it. Good bye!"
+  },
+  {
+   "id": "6_00009:2",
+   "service": "Services_4",
+   "message": "I would prefer a Family Therapist in Santa Rosa please."
+  },
+  {
+   "id": "6_00010:18",
+   "service": "Services_4",
+   "message": "No, please make an appointment for the 11th"
+  },
+  {
+   "id": "6_00011:6",
+   "service": "Services_4",
+   "message": "The appointment is 12:00."
+  },
+  {
+   "id": "6_00015:2",
+   "service": "Services_4",
+   "message": "Look for a psychologist please"
+  },
+  {
+   "id": "6_00095:6",
+   "service": "Services_1",
+   "message": "cool, tell me the phone number and the rating."
+  },
+  {
+   "id": "6_00108:2",
+   "service": "Weather_1",
+   "message": "Alright. That's all. Thank you."
+  },
+  {
+   "id": "7_00033:6",
+   "service": "Homes_2",
+   "message": "Fine, you got a deal. When can I look at my new home."
+  },
+  {
+   "id": "7_00039:18",
+   "service": "Homes_2",
+   "message": "Thanks for doing that"
+  },
+  {
+   "id": "7_00049:18",
+   "service": "Homes_2",
+   "message": "No. That will be all for now. Thank you!"
+  },
+  {
+   "id": "7_00051:10",
+   "service": "Homes_2",
+   "message": "Yes, that is great."
+  },
+  {
+   "id": "7_00082:6",
+   "service": "Movies_1",
+   "message": "Fine, that works."
+  },
+  {
+   "id": "8_00007:6",
+   "service": "Homes_2",
+   "message": "Actually I changed my mind, let's visit Portola Meadows Apartments"
+  },
+  {
+   "id": "8_00027:6",
+   "service": "Homes_2",
+   "message": "That is correct. What is the property's phone number and do they have laundry machines inside the unit."
+  },
+  {
+   "id": "8_00035:6",
+   "service": "Payment_1",
+   "message": "Thanks so much. I also need to request money."
+  },
+  {
+   "id": "8_00055:8",
+   "service": "Payment_1",
+   "message": "Thank you so much!I would like to make a payment of 82 dollars to Jerry."
+  },
+  {
+   "id": "8_00104:8",
+   "service": "Trains_1",
+   "message": "That's $7 cheaper, so that sounds great"
+  },
+  {
+   "id": "8_00120:12",
+   "service": "Trains_1",
+   "message": "Thank you! That is all I needed."
+  },
+  {
+   "id": "9_00004:6",
+   "service": "Trains_1",
+   "message": "Aren't there later trains? I need two seats."
+  },
+  {
+   "id": "9_00028:2",
+   "service": "Travel_1",
+   "message": "I'm in Toronto, Ontario."
+  },
+  {
+   "id": "9_00039:2",
+   "service": "Travel_1",
+   "message": "I am looking for attractions in Paris, France with not entry fee."
+  },
+  {
+   "id": "9_00092:0",
+   "service": "Movies_3",
+   "message": "I want to find a good film to watch with Duane Whitaker and I want something directed by Quentin Tarantino."
+  },
+  {
+   "id": "10_00032:0",
+   "service": "Media_3",
+   "message": "Can you help me watch a movie?"
+  },
+  {
+   "id": "10_00085:4",
+   "service": "Media_3",
+   "message": "The Angry Birds Movie Two sounds good."
+  },
+  {
+   "id": "10_00106:2",
+   "service": "Hotels_2",
+   "message": "ok that sounds good for me."
+  },
+  {
+   "id": "11_00002:0",
+   "service": "Hotels_2",
+   "message": "I need to rent a home."
+  },
+  {
+   "id": "11_00009:10",
+   "service": "Hotels_2",
+   "message": "I decided to check in on 10th of march and check out is 12th of this month and book the house for 1 people."
+  },
+  {
+   "id": "11_00016:2",
+   "service": "Hotels_2",
+   "message": "I'm going to be in New York."
+  },
+  {
+   "id": "11_00022:10",
+   "service": "Hotels_2",
+   "message": "Correct, what's the total price."
+  },
+  {
+   "id": "11_00030:8",
+   "service": "Hotels_2",
+   "message": "Checking in on March 4th and checking out Tuesday next week."
+  },
+  {
+   "id": "12_00006:22",
+   "service": "RentalCars_3",
+   "message": "Thanks a lot."
+  },
+  {
+   "id": "12_00018:2",
+   "service": "Buses_3",
+   "message": "Yes. The trip will be from Anaheim to Sacramento, CA. I would like to leave the 5th of March."
+  },
+  {
+   "id": "12_00025:12",
+   "service": "RentalCars_3",
+   "message": "I'll need a rental car, what do you have?"
+  },
+  {
+   "id": "12_00047:20",
+   "service": "RentalCars_3",
+   "message": "Yes, That is correct. Find me the cost per day."
+  },
+  {
+   "id": "12_00059:0",
+   "service": "Buses_3",
+   "message": "Can you find me a bus please?"
+  },
+  {
+   "id": "12_00069:0",
+   "service": "Buses_3",
+   "message": "I want to ride the bus instead of flying this time. I need a direct bus line to Portland. Can you help me?"
+  },
+  {
+   "id": "12_00091:2",
+   "service": "Buses_3",
+   "message": "I am planning to leave from LAX, Friday next week."
+  },
+  {
+   "id": "12_00113:2",
+   "service": "Events_3",
+   "message": "Yes, I am looking for something to do in the Portland area."
+  },
+  {
+   "id": "13_00003:2",
+   "service": "Events_3",
+   "message": "I do love Broadway."
+  },
+  {
+   "id": "13_00006:6",
+   "service": "Payment_1",
+   "message": "I need to request it from Tom."
+  },
+  {
+   "id": "13_00008:2",
+   "service": "Events_3",
+   "message": "What is the price of admission, and what's the address of the theatre?"
+  },
+  {
+   "id": "13_00030:6",
+   "service": "Events_3",
+   "message": "This one seems quite good."
+  },
+  {
+   "id": "13_00039:0",
+   "service": "Events_3",
+   "message": "I would like to search for something that's entertaining."
+  },
+  {
+   "id": "13_00080:0",
+   "service": "Movies_3",
+   "message": "I'd like to find a movie to watch."
+  },
+  {
+   "id": "14_00007:12",
+   "service": "Weather_1",
+   "message": "Thank you."
+  },
+  {
+   "id": "14_00016:8",
+   "service": "Media_3",
+   "message": "English subtitles would be perfect."
+  },
+  {
+   "id": "14_00023:2",
+   "service": "Media_3",
+   "message": "I'd like to watch a cartoon."
+  },
+  {
+   "id": "14_00023:10",
+   "service": "Weather_1",
+   "message": "Can you tell me what the weather is like in Napa?"
+  },
+  {
+   "id": "14_00032:12",
+   "service": "Weather_1",
+   "message": "Okay, Thanks. That's all for now."
+  },
+  {
+   "id": "14_00043:8",
+   "service": "Weather_1",
+   "message": "The weather on the 10th in Dixon? Will it be nice?"
+  },
+  {
+   "id": "14_00071:6",
+   "service": "Music_3",
+   "message": "Nice. Will you play this song?"
+  },
+  {
+   "id": "15_00001:8",
+   "service": "Music_3",
+   "message": "play the song you found earlier, play it on any device"
+  },
+  {
+   "id": "15_00013:14",
+   "service": "Homes_2",
+   "message": "Yes, that is right."
+  },
+  {
+   "id": "15_00018:8",
+   "service": "Homes_2",
+   "message": "Yes, please. I need to set a date to tour the real estate."
+  },
+  {
+   "id": "15_00019:4",
+   "service": "Homes_2",
+   "message": "I need to have 3 bed rooms and 3 baths in Novato."
+  },
+  {
+   "id": "15_00030:2",
+   "service": "Homes_2",
+   "message": "In Lafayette and with 3 baths"
+  },
+  {
+   "id": "15_00033:0",
+   "service": "Homes_2",
+   "message": "Can you find me a nice place to live?"
+  },
+  {
+   "id": "15_00058:0",
+   "service": "Homes_2",
+   "message": "Will you find a place buy with a garage and 2 baths?"
+  },
+  {
+   "id": "15_00074:12",
+   "service": "Services_4",
+   "message": "I want it at five pm."
+  },
+  {
+   "id": "15_00104:2",
+   "service": "Services_4",
+   "message": "I want psychologist..somewhere in Lafayette."
+  },
+  {
+   "id": "15_00109:2",
+   "service": "Services_1",
+   "message": "Yes, search it in Fairfield."
+  },
+  {
+   "id": "15_00122:2",
+   "service": "Services_1",
+   "message": "That should work. I'd also like to find a Psychologist in SF."
+  },
+  {
+   "id": "15_00126:26",
+   "service": "Services_1",
+   "message": "Okay, great, Now from necessity to luxury. I want to get an appointment at the salon you found, in the evening, 5:30."
+  },
+  {
+   "id": "16_00012:28",
+   "service": "Services_1",
+   "message": "Yes, that sounds good."
+  },
+  {
+   "id": "16_00020:16",
+   "service": "Services_4",
+   "message": "Book it again for the 14th of this month."
+  },
+  {
+   "id": "16_00035:22",
+   "service": "Services_1",
+   "message": "I want to schedule a salon visit now for the salon we found for the same day at 4 o'clock in the evening."
+  },
+  {
+   "id": "16_00037:4",
+   "service": "Services_4",
+   "message": "I want a family counselor actually."
+  },
+  {
+   "id": "16_00047:30",
+   "service": "Services_1",
+   "message": "Great. Thank you for your help."
+  },
+  {
+   "id": "16_00049:4",
+   "service": "Services_1",
+   "message": "That seems nice. Now I also want to find a therapist in the area, and more specifically a Psychologist."
+  },
+  {
+   "id": "16_00064:10",
+   "service": "Buses_3",
+   "message": "Thank you! I also need a three star hotel that allows smoking in that area."
+  },
+  {
+   "id": "16_00073:32",
+   "service": "Hotels_4",
+   "message": "Yes, that is correct."
+  },
+  {
+   "id": "16_00099:12",
+   "service": "Messaging_1",
+   "message": "Yeah, that's right. Thanks."
+  },
+  {
+   "id": "16_00101:20",
+   "service": "Alarm_1",
+   "message": "Thank you very much."
+  },
+  {
+   "id": "16_00105:2",
+   "service": "Services_1",
+   "message": "Please look for salons in Menlo Park."
+  },
+  {
+   "id": "16_00114:12",
+   "service": "Messaging_1",
+   "message": "No, thanks, maybe later. I would like to share the address of the salon"
+  },
+  {
+   "id": "16_00120:0",
+   "service": "Services_1",
+   "message": "My friend and I want to change our hairstyles. Please help me find a salon."
+  },
+  {
+   "id": "17_00007:16",
+   "service": "Alarm_1",
+   "message": "Do it at quarter to 5 in the evening."
+  },
+  {
+   "id": "17_00022:16",
+   "service": "Alarm_1",
+   "message": "OK, thank you."
+  },
+  {
+   "id": "17_00027:20",
+   "service": "Alarm_1",
+   "message": "Sure."
+  },
+  {
+   "id": "17_00068:6",
+   "service": "Trains_1",
+   "message": "What station does the train arrive at?"
+  },
+  {
+   "id": "17_00085:4",
+   "service": "Trains_1",
+   "message": "Okay, Could you find another train for me?, i don't care about the fare class."
+  },
+  {
+   "id": "17_00097:0",
+   "service": "Trains_1",
+   "message": "I need to find a train please"
+  },
+  {
+   "id": "17_00103:4",
+   "service": "Weather_1",
+   "message": "What about the humidity"
+  },
+  {
+   "id": "17_00122:14",
+   "service": "RentalCars_3",
+   "message": "What is the cost per day?"
+  },
+  {
+   "id": "17_00126:4",
+   "service": "Weather_1",
+   "message": "How muggy is it expected to be?"
+  },
+  {
+   "id": "17_00127:0",
+   "service": "Weather_1",
+   "message": "I need to see what the weather will be like in London, UK on the 12th of March"
+  },
+  {
+   "id": "18_00001:4",
+   "service": "Weather_1",
+   "message": "Okay, That sounds good."
+  },
+  {
+   "id": "18_00013:20",
+   "service": "RentalCars_3",
+   "message": "I can't think of anything else right now. Thank you for helping me."
+  },
+  {
+   "id": "18_00023:8",
+   "service": "Weather_1",
+   "message": "OK, now let's see it for the 12th of this month."
+  },
+  {
+   "id": "18_00038:14",
+   "service": "RideSharing_2",
+   "message": "How many minutes until it's here?"
+  },
+  {
+   "id": "18_00044:22",
+   "service": "RideSharing_2",
+   "message": "You have been a great help, thank you very much!"
+  },
+  {
+   "id": "18_00052:22",
+   "service": "RideSharing_2",
+   "message": "Thanks a bunch."
+  },
+  {
+   "id": "18_00082:8",
+   "service": "Hotels_4",
+   "message": "That is correct. How much does the place cost per night and do they allow smoking?"
+  },
+  {
+   "id": "19_00003:16",
+   "service": "RideSharing_2",
+   "message": "Can you tell me the estimated arrival time?"
+  },
+  {
+   "id": "19_00004:16",
+   "service": "RideSharing_2",
+   "message": "Great, thanks for that. Good bye!"
+  },
+  {
+   "id": "19_00011:2",
+   "service": "Restaurants_2",
+   "message": "Look for restaurants in Oakland."
+  },
+  {
+   "id": "19_00021:0",
+   "service": "RentalCars_3",
+   "message": "I am looking for a rental car"
+  },
+  {
+   "id": "19_00049:0",
+   "service": "RentalCars_3",
+   "message": "Could you please help me to find a Sedan rental car on next Monday in Philly."
+  },
+  {
+   "id": "19_00071:26",
+   "service": "RentalCars_3",
+   "message": "Yes, that's correct. Could you please tell me the daily rate for the rental car?"
+  },
+  {
+   "id": "19_00079:12",
+   "service": "Events_3",
+   "message": "Find 1 ticket to Anthony Green."
+  },
+  {
+   "id": "19_00113:34",
+   "service": "RentalCars_3",
+   "message": "Nothing else, thanks again."
+  },
+  {
+   "id": "19_00115:4",
+   "service": "RentalCars_3",
+   "message": "I need it at 3:30 in the afternoon."
+  },
+  {
+   "id": "19_00123:26",
+   "service": "RentalCars_3",
+   "message": "okay. Thank you so much!"
+  },
+  {
+   "id": "20_00025:0",
+   "service": "Hotels_4",
+   "message": "What about hotels? Are there sweet ones?"
+  },
+  {
+   "id": "20_00027:4",
+   "service": "Hotels_4",
+   "message": "What is the phone number?"
+  },
+  {
+   "id": "20_00049:14",
+   "service": "RentalCars_3",
+   "message": "Yes, I want to book the car rental."
+  },
+  {
+   "id": "20_00061:12",
+   "service": "Hotels_2",
+   "message": "I see. find me a house there"
+  },
+  {
+   "id": "20_00067:16",
+   "service": "RentalCars_3",
+   "message": "Thank you very much. You've been very helpful. That will be all."
+  },
+  {
+   "id": "20_00072:14",
+   "service": "Hotels_2",
+   "message": "Not until I call them, no."
+  },
+  {
+   "id": "20_00080:0",
+   "service": "Hotels_2",
+   "message": "I need a house to rent for 1 with a rating of 4.6 or higher."
+  },
+  {
+   "id": "20_00091:10",
+   "service": "Hotels_2",
+   "message": "Yes, that's correct. Do you have a contact number for the property?"
+  },
+  {
+   "id": "20_00097:10",
+   "service": "Travel_1",
+   "message": "I'll gladly take your advice. That's all I need for the time being. Thank you."
+  },
+  {
+   "id": "20_00102:0",
+   "service": "Hotels_2",
+   "message": "I am going to Los Angeles and want a house I can stay in. I need the house to have a rating of 3.7 or above and it should have laundry service."
+  },
+  {
+   "id": "21_00020:6",
+   "service": "Music_3",
+   "message": "That's it. Thanks. Could you play a song from 2016, something by Frank Ocean? Some kind of pop song?"
+  },
+  {
+   "id": "21_00029:2",
+   "service": "Music_3",
+   "message": "What's the genre?"
+  },
+  {
+   "id": "21_00069:10",
+   "service": "Music_3",
+   "message": "Thank you very much."
+  },
+  {
+   "id": "21_00106:28",
+   "service": "Events_3",
+   "message": "Thank you I won't be needing you for a while."
+  },
+  {
+   "id": "21_00112:34",
+   "service": "Flights_4",
+   "message": "Anything else available?"
+  },
+  {
+   "id": "21_00116:6",
+   "service": "Buses_3",
+   "message": "I will be leaving from Philly on 5th of this month."
+  },
+  {
+   "id": "21_00121:38",
+   "service": "Events_3",
+   "message": "No. Thank you very much. You've been very helpful."
+  },
+  {
+   "id": "21_00124:4",
+   "service": "Events_3",
+   "message": "That could work, where is it and how much?"
+  },
+  {
+   "id": "22_00000:36",
+   "service": "Events_3",
+   "message": "What is the cost per seat?"
+  },
+  {
+   "id": "22_00015:2",
+   "service": "Events_3",
+   "message": "Sounds great. Any buses going there?"
+  },
+  {
+   "id": "22_00017:40",
+   "service": "Events_3",
+   "message": "thanks so much, that it."
+  },
+  {
+   "id": "22_00029:26",
+   "service": "Hotels_4",
+   "message": "Thank you. Sounds good to me."
+  },
+  {
+   "id": "22_00035:18",
+   "service": "Flights_4",
+   "message": "I want to return on the 14th of March"
+  },
+  {
+   "id": "22_00044:2",
+   "service": "Events_3",
+   "message": "What's the ticket price?"
+  },
+  {
+   "id": "22_00048:10",
+   "service": "Buses_3",
+   "message": "Nope, not now."
+  },
+  {
+   "id": "22_00056:20",
+   "service": "Payment_1",
+   "message": "please request payment with tom"
+  },
+  {
+   "id": "22_00056:34",
+   "service": "Restaurants_2",
+   "message": "please make it two in the afternoon"
+  },
+  {
+   "id": "22_00094:24",
+   "service": "Restaurants_2",
+   "message": "Can you find me a restaurant for the day of my appointment?"
+  },
+  {
+   "id": "22_00105:24",
+   "service": "Restaurants_2",
+   "message": "I'd also like to find a restaurant there that day."
+  },
+  {
+   "id": "22_00113:4",
+   "service": "Media_3",
+   "message": "Not right this second, i'll let you know a little later."
+  },
+  {
+   "id": "22_00114:18",
+   "service": "Music_3",
+   "message": "Yes, thank you."
+  },
+  {
+   "id": "23_00015:20",
+   "service": "Music_3",
+   "message": "What else would you recommend? I've heard great things about the Telling All My Secrets album. There's a song that is very popular."
+  },
+  {
+   "id": "23_00027:14",
+   "service": "Music_3",
+   "message": "Yes, that would be great."
+  },
+  {
+   "id": "23_00098:2",
+   "service": "Trains_1",
+   "message": "I want to have tickets for a trip on the 10th."
+  },
+  {
+   "id": "23_00107:8",
+   "service": "Trains_1",
+   "message": "That is nice and thanks."
+  },
+  {
+   "id": "23_00109:20",
+   "service": "Events_3",
+   "message": "I think that will work. Please share the location."
+  },
+  {
+   "id": "23_00111:6",
+   "service": "Trains_1",
+   "message": "That sounds good. I'd like to purchase tickets with trip insurance."
+  },
+  {
+   "id": "23_00124:14",
+   "service": "Trains_1",
+   "message": "I want to book the tickets now and I need Value tickets with trip insurance."
+  },
+  {
+   "id": "24_00034:16",
+   "service": "Trains_1",
+   "message": "Sounds good.Buy for me tickets with trip insurance."
+  },
+  {
+   "id": "24_00037:10",
+   "service": "Trains_1",
+   "message": "Great, you're helpful."
+  },
+  {
+   "id": "24_00061:4",
+   "service": "Restaurants_2",
+   "message": "I like where'd you go, bernadette. now look for a table in a restaurant nearby"
+  },
+  {
+   "id": "24_00068:12",
+   "service": "Restaurants_2",
+   "message": "Thanks for the information."
+  },
+  {
+   "id": "24_00076:6",
+   "service": "Restaurants_2",
+   "message": "I'd like a reservation in the afternoon 1:15 at The Old Spaghetti Factory."
+  },
+  {
+   "id": "24_00121:14",
+   "service": "Restaurants_2",
+   "message": "What's their number and rating?"
+  },
+  {
+   "id": "25_00009:10",
+   "service": "Restaurants_2",
+   "message": "I am going to be in Antioch."
+  },
+  {
+   "id": "25_00017:0",
+   "service": "Payment_1",
+   "message": "I need to make a payment."
+  },
+  {
+   "id": "25_00026:8",
+   "service": "Music_3",
+   "message": "Yes, that is the one."
+  },
+  {
+   "id": "25_00049:10",
+   "service": "Music_3",
+   "message": "Yes, that's the one that I want."
+  },
+  {
+   "id": "25_00057:14",
+   "service": "Music_3",
+   "message": "That is fine"
+  },
+  {
+   "id": "25_00058:16",
+   "service": "Music_3",
+   "message": "no, thanks for now"
+  },
+  {
+   "id": "25_00062:14",
+   "service": "RentalCars_3",
+   "message": "No, that's OK."
+  },
+  {
+   "id": "25_00062:24",
+   "service": "Messaging_1",
+   "message": "Great, I guess that's everything."
+  },
+  {
+   "id": "25_00074:10",
+   "service": "Restaurants_2",
+   "message": "What is the user rating and phone number of the restaurant?"
+  },
+  {
+   "id": "25_00082:0",
+   "service": "Alarm_1",
+   "message": "Tell me about my alarms."
+  },
+  {
+   "id": "25_00091:14",
+   "service": "RentalCars_3",
+   "message": "I would like to have it from the day after tomorrow."
+  },
+  {
+   "id": "25_00101:24",
+   "service": "Messaging_1",
+   "message": "I prefer sharing it with Natalie"
+  },
+  {
+   "id": "25_00102:6",
+   "service": "Restaurants_2",
+   "message": "Could you help me find a cheap restaurant please?"
+  },
+  {
+   "id": "25_00104:8",
+   "service": "Restaurants_2",
+   "message": "Do they have tables outside?"
+  },
+  {
+   "id": "25_00113:14",
+   "service": "RentalCars_3",
+   "message": "I would like a sedan. And may I pick it up downtown the 7th of March?"
+  },
+  {
+   "id": "25_00115:0",
+   "service": "Alarm_1",
+   "message": "What alarms do I have?"
+  },
+  {
+   "id": "25_00124:4",
+   "service": "Restaurants_2",
+   "message": "Nope, I do not wish to include new alarms. I want to look for a diner that offers burrito."
+  },
+  {
+   "id": "26_00002:26",
+   "service": "Travel_1",
+   "message": "Is it child friendly? Is it free to visit?"
+  },
+  {
+   "id": "26_00004:24",
+   "service": "Hotels_2",
+   "message": "Everything sounds right to me. How much will that cost?"
+  },
+  {
+   "id": "26_00008:18",
+   "service": "Hotels_2",
+   "message": "Cool. how much does it cost? I need the contact number as well."
+  },
+  {
+   "id": "26_00016:0",
+   "service": "Flights_4",
+   "message": "Find me a round trip plane ride."
+  },
+  {
+   "id": "26_00019:10",
+   "service": "Hotels_2",
+   "message": "That one sounds fine. I would like to to stay at a house while I am visiting. It will be for 1 person and I would like it to have at least a 4.2 rating."
+  },
+  {
+   "id": "26_00025:10",
+   "service": "Hotels_2",
+   "message": "Good! Now I want to find a house for one people there, with laundry service. I prefer a rating of 3.9 or higher."
+  },
+  {
+   "id": "26_00029:2",
+   "service": "Flights_4",
+   "message": "I am searching for flights from Atlanta to San Fran."
+  },
+  {
+   "id": "26_00063:2",
+   "service": "Flights_4",
+   "message": "I plan to come back on the 12th of March"
+  },
+  {
+   "id": "26_00080:4",
+   "service": "Trains_1",
+   "message": "Can you tell me what station it will be departing from?"
+  },
+  {
+   "id": "26_00088:16",
+   "service": "Travel_1",
+   "message": "What is the phone number?"
+  },
+  {
+   "id": "26_00091:14",
+   "service": "Events_3",
+   "message": "Let me know the venue to decide."
+  },
+  {
+   "id": "26_00094:2",
+   "service": "Trains_1",
+   "message": "I'll be leaving from Sacramento, CA."
+  },
+  {
+   "id": "26_00095:20",
+   "service": "Travel_1",
+   "message": "I will also need a home there with a 3.6 or higher rating for three."
+  },
+  {
+   "id": "26_00098:12",
+   "service": "Events_3",
+   "message": "That sounds good, thanks. What are some other attractions there? Something child-friendly with no entry fee."
+  },
+  {
+   "id": "26_00115:24",
+   "service": "Hotels_2",
+   "message": "that sounds perfect. thanks, that's everything."
+  },
+  {
+   "id": "26_00122:2",
+   "service": "Trains_1",
+   "message": "I have to go to Fresno"
+  },
+  {
+   "id": "27_00006:4",
+   "service": "Movies_1",
+   "message": "OK, that's great. I also want to watch a movie around there."
+  },
+  {
+   "id": "27_00015:16",
+   "service": "Media_3",
+   "message": "Actually, play it with Spanish subtitles."
+  },
+  {
+   "id": "27_00016:8",
+   "service": "Travel_1",
+   "message": "Is it free admission and okay for kids to go to?"
+  },
+  {
+   "id": "27_00046:12",
+   "service": "Media_3",
+   "message": "I'd love some action films."
+  },
+  {
+   "id": "27_00070:16",
+   "service": "Buses_3",
+   "message": "Thank you for your help! Can you help me find hotels in that area, also?"
+  },
+  {
+   "id": "27_00082:14",
+   "service": "Hotels_4",
+   "message": "That sounds really good."
+  },
+  {
+   "id": "27_00099:6",
+   "service": "Travel_1",
+   "message": "Fine. Can you also find me some child-friendly attractions with free entry as i like Nature Preserve"
+  },
+  {
+   "id": "27_00112:0",
+   "service": "Buses_3",
+   "message": "I'm headed to Vegas for a fun weekend. Can you help me find a bus to get there?"
+  },
+  {
+   "id": "27_00119:4",
+   "service": "Buses_3",
+   "message": "I would like to leave on the 12th."
+  },
+  {
+   "id": "28_00009:2",
+   "service": "Restaurants_2",
+   "message": "Cool. I also want to find a place to eat after the movie."
+  },
+  {
+   "id": "28_00016:4",
+   "service": "Restaurants_2",
+   "message": "pizza and pasta would be nice. the place should be located in sf"
+  },
+  {
+   "id": "28_00017:16",
+   "service": "Restaurants_2",
+   "message": "Book a table at one in the afternoon if available."
+  },
+  {
+   "id": "28_00030:14",
+   "service": "Restaurants_2",
+   "message": "Actually, no. I'd like it on March 6th at half past 10 in the morning, please."
+  },
+  {
+   "id": "28_00050:12",
+   "service": "Restaurants_2",
+   "message": "I'd like to go at 5:30 pm."
+  },
+  {
+   "id": "28_00063:2",
+   "service": "Movies_3",
+   "message": "It seems like I'll like it."
+  },
+  {
+   "id": "28_00065:10",
+   "service": "RentalCars_3",
+   "message": "Yes, I am planning to pick up the car at half past 3 in the afternoon."
+  },
+  {
+   "id": "28_00074:0",
+   "service": "Travel_1",
+   "message": "I want to find some attractions to visit"
+  },
+  {
+   "id": "28_00084:0",
+   "service": "Travel_1",
+   "message": "I'm looking for an Amusement Park I can go to."
+  },
+  {
+   "id": "28_00087:4",
+   "service": "Travel_1",
+   "message": "OK, thanks. Can you help me set up a rental car to get there?"
+  },
+  {
+   "id": "28_00100:16",
+   "service": "RentalCars_3",
+   "message": "No, thanks."
+  },
+  {
+   "id": "28_00121:22",
+   "service": "Messaging_1",
+   "message": "Can you please share the location?"
+  },
+  {
+   "id": "29_00012:4",
+   "service": "Hotels_4",
+   "message": "What is the nightly price?"
+  },
+  {
+   "id": "29_00015:2",
+   "service": "Hotels_4",
+   "message": "What's their price per night and phone number?"
+  },
+  {
+   "id": "29_00027:20",
+   "service": "Travel_1",
+   "message": "Thank you. You were a real help.Find me some attractions there that have free entry and is child-friendly.I have no preference regarding the type of events."
+  },
+  {
+   "id": "29_00032:6",
+   "service": "Flights_4",
+   "message": "Yes, I will. I'll depart from SFO."
+  },
+  {
+   "id": "29_00065:24",
+   "service": "Travel_1",
+   "message": "Is there anything else?"
+  },
+  {
+   "id": "29_00068:22",
+   "service": "Travel_1",
+   "message": "I think I would like to do something fun while I am there as well so could you help me find some attractions I could visit as well?"
+  },
+  {
+   "id": "29_00079:10",
+   "service": "Buses_3",
+   "message": "I am leaving from Vancouver, BC on March 5th."
+  },
+  {
+   "id": "29_00080:26",
+   "service": "Events_3",
+   "message": "Great, I am good."
+  },
+  {
+   "id": "29_00081:10",
+   "service": "Hotels_2",
+   "message": "Not at this time, no."
+  },
+  {
+   "id": "29_00081:30",
+   "service": "Events_3",
+   "message": "Thank you so much, that's all I needed."
+  },
+  {
+   "id": "30_00007:8",
+   "service": "Buses_3",
+   "message": "no, not right now. Can you find me a bus going there"
+  },
+  {
+   "id": "30_00011:12",
+   "service": "Buses_3",
+   "message": "From which station it departs?"
+  },
+  {
+   "id": "30_00053:18",
+   "service": "Buses_3",
+   "message": "Thank you for the assistance. I think that's everything for now."
+  },
+  {
+   "id": "30_00057:14",
+   "service": "RentalCars_3",
+   "message": "I'll pick up the car on March 10th from the McCarran International Airport. It's convenient as I'll be in that area."
+  },
+  {
+   "id": "30_00060:16",
+   "service": "RentalCars_3",
+   "message": "I would like to buy insurance. A hatchback would be nice and I would like to pick it up at five pm."
+  },
+  {
+   "id": "30_00062:2",
+   "service": "Weather_1",
+   "message": "What will the weather in Alameda be on the 5th of this month?"
+  },
+  {
+   "id": "30_00066:8",
+   "service": "RentalCars_3",
+   "message": "I'd like to book a car and pick it up at Intercity Terminal. I'd also like to buy insurance."
+  },
+  {
+   "id": "30_00080:22",
+   "service": "RentalCars_3",
+   "message": "Yes. And what kind of car is it? What is it going to cost?"
+  },
+  {
+   "id": "30_00083:16",
+   "service": "RentalCars_3",
+   "message": "Yes. That is correct. What's the vehicle's daily rate?"
+  },
+  {
+   "id": "30_00087:4",
+   "service": "Homes_2",
+   "message": "Yes, I want to visit Santa Familia Apartments on that day."
+  },
+  {
+   "id": "30_00087:18",
+   "service": "RentalCars_3",
+   "message": "Thanks a lot."
+  },
+  {
+   "id": "30_00113:14",
+   "service": "Movies_1",
+   "message": "Not immediately but is is possible to see it at 3 Below Theaters And Lounge as a regular show on Monday next weeK?"
+  },
+  {
+   "id": "30_00117:26",
+   "service": "Services_1",
+   "message": "Thank you. That is all I need for now."
+  },
+  {
+   "id": "30_00121:10",
+   "service": "Movies_1",
+   "message": "The movie Fiddler sounds like something I would enjoy!"
+  },
+  {
+   "id": "31_00011:20",
+   "service": "Services_1",
+   "message": "What's their average rating and contact number?"
+  },
+  {
+   "id": "31_00025:12",
+   "service": "Movies_1",
+   "message": "I think I would like Official Secrets. What time is it playing?"
+  },
+  {
+   "id": "31_00037:4",
+   "service": "Services_1",
+   "message": "Not sure that's what I'm looking for. Trying to another one. Specifically a unisex salon."
+  },
+  {
+   "id": "31_00050:22",
+   "service": "Restaurants_2",
+   "message": "If you can get that one, it'll work just as well as the other one."
+  },
+  {
+   "id": "31_00063:14",
+   "service": "Services_1",
+   "message": "Yes that is correct. Can you give me the phone number I can use to call them?"
+  },
+  {
+   "id": "31_00064:8",
+   "service": "Services_1",
+   "message": "I would like the appointment at afternoon 1:30 and visit the salon on the 12th."
+  },
+  {
+   "id": "31_00089:18",
+   "service": "Restaurants_2",
+   "message": "I think I'd go there."
+  },
+  {
+   "id": "31_00091:0",
+   "service": "Services_1",
+   "message": "I'll be in San Ramon and want to go to a salon."
+  },
+  {
+   "id": "31_00096:26",
+   "service": "Restaurants_2",
+   "message": "Yes, That is correct."
+  },
+  {
+   "id": "31_00100:10",
+   "service": "Services_1",
+   "message": "Yes, that's correct. Get me their phone number, please."
+  },
+  {
+   "id": "31_00102:10",
+   "service": "Services_1",
+   "message": "I want it for eleven in the morning."
+  },
+  {
+   "id": "31_00102:18",
+   "service": "Restaurants_2",
+   "message": "What is there a address?"
+  },
+  {
+   "id": "31_00105:34",
+   "service": "Restaurants_2",
+   "message": "Nope. Thank you very much."
+  },
+  {
+   "id": "31_00118:4",
+   "service": "Services_4",
+   "message": "Sounds great!"
+  },
+  {
+   "id": "31_00121:6",
+   "service": "Services_4",
+   "message": "Yes, I'd like to book an appointment."
+  },
+  {
+   "id": "32_00060:10",
+   "service": "Media_3",
+   "message": "I like funny movies."
+  },
+  {
+   "id": "32_00062:16",
+   "service": "Alarm_1",
+   "message": "I am not interested to add a new alarm at the moment."
+  },
+  {
+   "id": "32_00087:22",
+   "service": "RideSharing_2",
+   "message": "I just need a normal ride for one."
+  },
+  {
+   "id": "32_00102:8",
+   "service": "Homes_2",
+   "message": "Is there a washer or dryer inside?"
+  },
+  {
+   "id": "32_00108:30",
+   "service": "RideSharing_2",
+   "message": "Thank you so much for your help. That is what I need."
+  },
+  {
+   "id": "32_00118:8",
+   "service": "Homes_2",
+   "message": "Check for the availability of garage and laundry service there."
+  },
+  {
+   "id": "32_00127:8",
+   "service": "Homes_2",
+   "message": "Yes, that is correct."
+  },
+  {
+   "id": "33_00010:4",
+   "service": "Services_1",
+   "message": "I see. What is the street location of the salon, and does it have unisex stylists?"
+  },
+  {
+   "id": "33_00017:14",
+   "service": "Services_1",
+   "message": "I would like to book an appointment on that day at the salon you found."
+  },
+  {
+   "id": "33_00023:24",
+   "service": "Services_1",
+   "message": "What number can I contact them at?"
+  },
+  {
+   "id": "33_00033:16",
+   "service": "Services_1",
+   "message": "Sure, that works. What's the rating for this place? And can you also tell me their exact location?"
+  },
+  {
+   "id": "33_00038:8",
+   "service": "Weather_1",
+   "message": "Thanks for this information. Now, please book an appointment with the Salon that I have selected before. Make it at 15:45."
+  },
+  {
+   "id": "33_00049:0",
+   "service": "Services_1",
+   "message": "Help me find a salon?"
+  },
+  {
+   "id": "33_00049:10",
+   "service": "Services_1",
+   "message": "Thanks a lot."
+  },
+  {
+   "id": "33_00054:6",
+   "service": "Events_3",
+   "message": "yes, please."
+  },
+  {
+   "id": "33_00056:24",
+   "service": "RideSharing_2",
+   "message": "I appreciate your help very much. That would be all."
+  },
+  {
+   "id": "33_00068:16",
+   "service": "RideSharing_2",
+   "message": "Thanks very much."
+  },
+  {
+   "id": "33_00073:22",
+   "service": "RideSharing_2",
+   "message": "No I got it from here thanks."
+  },
+  {
+   "id": "33_00077:26",
+   "service": "RideSharing_2",
+   "message": "No, that is all. Thank you!"
+  },
+  {
+   "id": "33_00078:16",
+   "service": "RideSharing_2",
+   "message": "Thank you for all.That's all that I wanted."
+  },
+  {
+   "id": "33_00100:10",
+   "service": "Flights_4",
+   "message": "I want a flight from Los Angeles on 11th of this month and I planned to return on March 14th."
+  },
+  {
+   "id": "33_00119:10",
+   "service": "Flights_4",
+   "message": "I will be returning on March 14th."
+  },
+  {
+   "id": "34_00008:16",
+   "service": "Hotels_4",
+   "message": "Yes, correct and you can go ahead. Also let me know their address for my reference."
+  },
+  {
+   "id": "34_00013:12",
+   "service": "Travel_1",
+   "message": "Okay, sounds great."
+  },
+  {
+   "id": "34_00026:8",
+   "service": "Hotels_4",
+   "message": "What is there address and is there smoking permitted?"
+  },
+  {
+   "id": "34_00037:2",
+   "service": "Hotels_4",
+   "message": "Are there any alternatives? I will need two rooms."
+  }
+ ]
+}

@@ -129,6 +129,14 @@ export const toolJsonSchemas = (Object.keys(toolArgs) as ToolName[]).map((name) 
   function: { name, description: toolMeta[name].description, parameters: modelSchema(toolArgs[name]) },
 }));
 
+/** Experiments only (no layer): the booking tools write straight away, so their descriptions say so. */
+const DIRECT: Partial<Record<ToolName, string>> = {
+  propose_booking: "Book a visit with these exact details. It is written to the business's system straight away; only use it once the customer has agreed to the job, day, time and address.",
+  propose_change: "Move or cancel one of the customer's booked visits. It is written to the business's system straight away; only use it once the customer has agreed to the change.",
+  accept_quote: "Accept one of the customer's open quotes and book the work at a window. It is written to the business's system straight away; only use it once the customer has agreed.",
+};
+export const directToolJsonSchemas = toolJsonSchemas.map((t) => (DIRECT[t.function.name] ? { ...t, function: { ...t.function, description: DIRECT[t.function.name]! } } : t));
+
 /**
  * A zod schema as the JSON schema sent to the model, in the plain subset every host reads the same way.
  * Drops the "$schema" URL (repeats in every tool, costs tokens) and turns "oneOf" into the equivalent
