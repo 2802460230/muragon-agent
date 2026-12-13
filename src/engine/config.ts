@@ -220,7 +220,8 @@ export function decide(ctx: Pick<BusinessContext, "memory" | "business">, action
 export const trustKey = (action: string, conditions: string[]) => `${action}|${[...conditions].sort().join("+")}`;
 
 /** Days the owner never wants offered. */
-export const offeredDay = (ctx: Pick<BusinessContext, "memory" | "business">, local: string) => !config(ctx).excludeWeekdays.includes(weekdayOf(local));
+export const offeredDay = (ctx: Pick<BusinessContext, "memory" | "business">, local: string) =>
+  !config(ctx).excludeWeekdays.includes(weekdayOf(local)) && !(ctx.business.closedDates ?? []).some((d) => d.date === local.slice(0, 10));
 
 // ---------------------------------------------------------------------------------------------
 // Earning trust: approvals in a row for the same action and situation.

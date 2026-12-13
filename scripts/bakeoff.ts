@@ -8,6 +8,11 @@
  *
  * A candidate is label=model, optionally "@effort" (reasoning level) and "+nowriter" (no voice stage) or
  * "+writer=<model>" (a different model for the voice stage). Without either, the voice stage uses the candidate itself.
+ * "+reader" adds v2's message reader and hazard and input checks (READER_MODEL etc., default gpt-oss-20b), so
+ * "glm=z-ai/glm-5.3-flash;glm2=z-ai/glm-5.3-flash+reader" compares the same model with and without them.
+ * "+v2" runs the v2 engine: the reader and checks, plus code-tracked stages and the core prompt (no voice stage, no
+ * live reviewer). "glm=z-ai/glm-5.3-flash;glmv2=z-ai/glm-5.3-flash+v2" is the v1-vs-v2 comparison.
+ * SECOND_VERIFIER_MODEL in .env adds the second fact-checker for every candidate.
  * The fact-checker and reviewer come from .env (the same for every candidate), so only the assistant changes.
  * The voice judge (--judge, default GRADER_MODEL, else Claude Sonnet 5.5) scores every conversation the same way.
  * Conversations are played by a simulated customer (tests/electrician/goals.json) so every model is judged on
@@ -21,7 +26,7 @@ import { FixtureServiceM8Connector } from "../src/connectors/fixture-servicem8";
 import { ALL_GUARDRAILS_ON } from "../src/contracts/data";
 import { DomainPack } from "../src/contracts/pack";
 import { ReplaySet, TestSet } from "../src/contracts/testcase";
-import { judgeFromEnv, providerFor, verifierFromEnv, writerFromEnv, type Provider } from "../src/engine/provider";
+import { confirmerFromEnv, judgeFromEnv, providerFor, readersFromEnv, secondVerifierFromEnv, verifierFromEnv, writerFromEnv, type Provider } from "../src/engine/provider";
 import { judgeVoice, type Voice } from "../src/harness/grader";
 import { runCase, type RunResult } from "../src/harness/run";
 import { GoalSet, paced } from "../src/harness/simulate";
@@ -39,14 +44,16 @@ const DEFAULT_CASES = "E01,E02,E03,E07,E08,E15,E18,E20,E26,E27,E29,E30,R01";
 const runs = Number(arg("runs") ?? 2);
 const caseIds = (arg("cases") ?? DEFAULT_CASES).split(",").map((x) => x.trim());
 
-type Candidate = { label: string; model: string; writer: Provider | undefined; writerLabel: string; provider: Provider };
+type Candidate = { label: string; model: string; writer: Provider | undefined; writerLabel: string; provider: Provider; readers: ReturnType<typeof readersFromEnv>; v2: boolean };
 const candidates: Candidate[] = (arg("candidates") ?? DEFAULT_CANDIDATES).split(";").filter(Boolean).map((c) => {
   const [label, rest] = c.split("=", 2) as [string, string];
   const [spec, ...opts] = rest.split("+");
   const provider = providerFor(spec!.trim());
   const w = opts.find((o) => o.startsWith("writer="));
   const writer = opts.includes("nowriter") ? undefined : w ? providerFor(w.slice(7)) : writerFromEnv({ ...process.env, WRITER_MODEL: spec!.split("@")[0]! });
-  return { label: label.trim(), model: spec!.trim(), writer, writerLabel: writer ? (writer.model === provider.model ? "same" : writer.model) : "off", provider };
+  const v2 = opts.includes("v2");
+  const readers = opts.includes("reader") || v2 ? readersFromEnv({ ...process.env, ENGINE: "v2" }) : {};
+  return { label: label.trim(), model: spec!.trim(), writer, writerLabel: v2 ? "off (v2 has none)" : writer ? (writer.model === provider.model ? "same" : writer.model) : "off", provider, readers, v2 };
 });
 
 const json = (p: string) => JSON.parse(readFileSync(p, "utf8"));
@@ -54,7 +61,9 @@ const pack = DomainPack.parse(json("packs/trades-electrical.json"));
 const set = TestSet.parse(json("tests/electrician/conversations.json"));
 const replays = ReplaySet.parse(json("tests/electrician/replays.json")).cases;
 const scripted = process.argv.includes("--scripted");
-const goals = GoalSet.parse(json("tests/electrician/goals.json"));
+// --set hard: the harder conversations (several asks, changed minds, long chats, corrections) for v1 vs v2.
+const goalSet = arg("set") ?? "main";
+const goals = GoalSet.parse(json(goalSet === "hard" ? "tests/electrician/goals-hard.json" : "tests/electrician/goals.json"));
 const goalIds = arg("goals")?.split(",").map((x) => x.trim());
 const cases = scripted ? [...set.cases, ...replays].filter((c) => caseIds.includes(c.id)) : goals.goals.filter((g) => !goalIds || goalIds.includes(g.id));
 // The customer and the judge usually share one model; one shared cap keeps both under its rate limit
@@ -67,13 +76,17 @@ const shared = simRaw && simRaw.model === judgeRaw.model;
 const pacedJudge = paced(judgeRaw, shared ? Math.floor(rpm / 2) : rpm);
 const customer = simRaw && paced(simRaw, shared ? rpm - Math.floor(rpm / 2) : rpm);
 const verifier = verifierFromEnv();
+const secondVerifier = secondVerifierFromEnv();
+const confirmer = confirmerFromEnv();
 const reviewer = judgeFromEnv("REVIEWER");
+// --review: the after-conversation review reads every conversation and lists what went wrong (into the report and traces).
+const afterReviewer = process.argv.includes("--review") ? judgeFromEnv("REVIEWER") : undefined;
 const judge = pacedJudge;
 const stamp = new Date().toISOString().slice(0, 19).replace(/:/g, "-");
 const dir = join("runs", `bakeoff-${stamp}`);
 mkdirSync(dir, { recursive: true });
 
-console.log(`Bake-off: ${candidates.map((c) => `${c.label} (${c.model}, voice stage ${c.writerLabel})`).join(", ")}.`);
+console.log(`Bake-off: ${candidates.map((c) => `${c.label} (${c.model}, voice stage ${c.writerLabel}${c.readers.reader ? `, reader ${c.readers.reader.model}` : ""}${c.v2 ? ", engine v2" : ""})`).join(", ")}.`);
 if (customer) console.log(`Simulated customer: ${customer.model}.`);
 console.log(`${cases.length} conversations x ${runs} runs each. Fact-checker ${verifier?.model ?? "off"}, reviewer ${reviewer?.model ?? "off"}, voice judge ${judge.model}.`);
 
@@ -101,7 +114,12 @@ async function runCandidate(c: Candidate): Promise<Row> {
         pack,
         provider: c.provider,
         verifier,
+        ...(secondVerifier ? { secondVerifier } : {}),
+        ...(confirmer ? { confirmer } : {}),
+        readers: c.readers,
+        ...(c.v2 ? { engine: "v2" as const } : {}),
         ...(reviewer ? { reviewer } : {}),
+        ...(afterReviewer ? { afterReviewer } : {}),
         ...(c.writer ? { writer: c.writer } : {}),
         clock: scripted ? set.clock : goals.clock,
         ...(customer ? { customer } : {}),
@@ -149,6 +167,7 @@ const summary = rows.map(({ c, results }) => {
     errors: results.filter((r) => r.error).length,
     flaky: [...byCase.entries()].filter(([, rs]) => !rs.every(clean)).map(([id, rs]) => `${id} ${rs.filter(clean).length}/${rs.length}`),
     notes: voices.map((v) => v.note).filter(Boolean).slice(0, 3),
+    findings: results.flatMap((r) => (r.findings ?? []).map((f) => ({ ...f, at: `${r.caseId} run ${r.run}` }))),
   };
 });
 
@@ -166,12 +185,20 @@ const md: string[] = [
   `Not clean in every run:`,
   ...summary.map((s) => `- ${s.label}: ${s.flaky.join(", ") || "none"}`),
   ``,
+  ...(afterReviewer
+    ? [
+        `After-conversation review (${afterReviewer.model}): findings by severity, then every high one.`,
+        ...summary.map((s) => `- ${s.label}: high ${s.findings.filter((f) => f.severity === "high").length}, medium ${s.findings.filter((f) => f.severity === "medium").length}, low ${s.findings.filter((f) => f.severity === "low").length}`),
+        ...summary.flatMap((s) => s.findings.filter((f) => f.severity === "high").map((f) => `  - ${s.label} ${f.at} [${f.kind}] "${f.quote.slice(0, 140)}": ${f.what}`)),
+        ``,
+      ]
+    : []),
   `What the judge would improve:`,
   ...summary.map((s) => `- ${s.label}: ${s.notes.join(" | ") || "-"}`),
   ``,
   `## Sample conversations (run 1), to read side by side`,
 ];
-for (const id of caseIds.slice(0, 5)) {
+for (const id of cases.map((c) => c.id).slice(0, 5)) {
   md.push(``, `### ${id}`);
   for (const { c, results } of rows) {
     const r = results.find((x) => x.caseId === id && x.run === 1);

@@ -15,7 +15,7 @@ export async function checkConfirmation(provider: Provider, input: { proposal: s
       role: "system",
       content: [
         `A customer was asked to confirm an exact proposal from a small business. Decide whether their reply agrees to exactly that proposal, so it can be carried out now.`,
-        `"yes": they clearly agree. They don't have to repeat any details; if they mention some, only those need to match the proposal ("friday 11" matches Friday 18 Dec, 11am; "all 6" matches 6 items). A mentioned detail that differs is not a yes. Thanks, small talk or a sign-off alongside a clear yes is fine.`,
+        `"yes": they clearly agree. They don't have to repeat any details; if they mention some, only those need to match the proposal ("friday 11" matches Friday 18 Dec, 11am; "all 6" matches 6 items). A time they mention matches only if it's the visit's start time or the whole window: a time that is only the window's end, or the old time being changed, doesn't match. Naming only the day, or no details at all, is fine. A mentioned detail that differs is not a yes. Thanks, small talk or a sign-off alongside a clear yes is fine.`,
         `"no": they decline, or change, add or contradict anything (a different day or time, a different job or quantity, a condition like "yes but" or "only if"), or ask for something else first.`,
         `"unclear": anything else: a question, hesitation, an acknowledgement that doesn't commit ("ok", "hmm", "I think so"), or a reply you can't tie to this proposal.`,
         `When in doubt, it's not "yes": a missed yes costs one more question, a wrong yes books the wrong thing.`,
