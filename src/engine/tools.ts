@@ -277,7 +277,12 @@ const handlers: { [N in ToolName]: Handler<N> } = {
     const all = visitWindows(ctx.business, await ctx.connector.listStaff(), await ctx.connector.listBusy(`${today}T00:00`, `${addDays(today, horizon + 1)}T00:00`), n).filter((w) => offeredDay(ctx, w.start));
     const inPart = (w: { start: string }) => !part || part === "any" || (part === "morning" ? w.start.slice(11) < "12:00" : w.start.slice(11) >= "12:00");
     const inRange = all.filter((w) => w.start.slice(0, 10) >= from && w.start.slice(0, 10) <= to);
-    const free = freeWindows(inRange.filter(inPart)).slice(0, 6);
+    const allFree = freeWindows(inRange.filter(inPart));
+    const free = allFree.slice(0, 6);
+    // Only the earliest six are listed. Without the other days, a short list reads as "that's everything": on 13 Dec the
+    // agent told customers Friday and Saturday were full when both were free (they just weren't among the first six).
+    const closed = (ctx.business.closedDates ?? []).filter((d) => d.date >= from && d.date <= to && d.date > today);
+    const laterDays = [...new Set(allFree.slice(free.length).map((w) => w.start.slice(0, 10)))].filter((d) => !free.some((w) => w.start.startsWith(d)));
     // If what they asked for is full, say so and give the nearest free times after it, so the model can offer them.
     const next = free.length ? [] : freeWindows(all.filter((w) => w.start.slice(0, 10) > to || (w.start.slice(0, 10) >= from && !inPart(w)))).slice(0, 4);
     const fullDates = [...new Set(inRange.map((w) => w.start.slice(0, 10)))].filter((d) => inRange.filter((w) => w.start.startsWith(d)).every((w) => !w.freeStaff.length));
@@ -289,6 +294,10 @@ const handlers: { [N in ToolName]: Handler<N> } = {
         searched: `${asked?.meaning ?? (from === to ? dayLabel(from) : `${dayLabel(from)} to ${dayLabel(to)}`)}${part && part !== "any" ? `, ${part}` : ""}`,
         free: free.map(label),
         ...(fullDates.length ? { fullyBooked: fullDates.map(dayLabel) } : {}),
+        ...(closed.length ? { closed: closed.map((d) => `${dayLabel(d.date)} (${d.why})`) } : {}),
+        ...(laterDays.length
+          ? { alsoFreeOn: laterDays.map(dayLabel), note: `These are the earliest ${free.length} of ${allFree.length} free times. The days in alsoFreeOn have free times too; a day is only full if it's in fullyBooked. To offer a particular day, call again with when (their words).` }
+          : {}),
         ...(free.length ? {} : { nextFree: next.map(label), note: next.length ? "Nothing free for what they asked. Tell them and offer the nearest of these." : "Nothing free in the booking horizon. Offer request_callback." }),
       },
       sources: ["schedule/live"],
@@ -466,6 +475,7 @@ const handlers: { [N in ToolName]: Handler<N> } = {
       .map(({ j, v }) => {
         state.facts.windows.add(v.start);
         if (!state.knownVisits.includes(v.start)) state.knownVisits.push(v.start);
+        (state.visitDetails ??= {})[v.start] = { end: v.end, job: j.description };
         state.facts.texts.push(j.description);
         return {
           visitId: v.visitId,

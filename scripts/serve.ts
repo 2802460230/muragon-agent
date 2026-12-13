@@ -9,7 +9,7 @@ import { parseGuardrails } from "../src/contracts/data";
  * guardrail off, and turns on per-visitor rate limits and a daily spend cap (DAILY_BUDGET_USD, default 3).
  * Put MEMORY_DB and TRACE_DIR on a persistent volume (e.g. /data/kestrel-lane.db and /data/traces).
  */
-import { judgeFromEnv, providerFromEnv, quickReviewersFromEnv, verifierFromEnv, writerFromEnv } from "../src/engine/provider";
+import { judgeFromEnv, providerFromEnv, quickReviewersFromEnv, confirmerFromEnv, readersFromEnv, secondVerifierFromEnv, verifierFromEnv, withFallback, writerFromEnv } from "../src/engine/provider";
 import { createApp } from "../src/server/app";
 import { ServiceM8Connector } from "../src/connectors/servicem8";
 import { SqliteMemory } from "../src/memory/sqlite";
@@ -47,9 +47,16 @@ const schedule = redis && !live ? new RedisScheduleConnector(redis, "fixtures/ke
 if (schedule) await schedule.seed();
 const app = createApp({
   memory,
-  provider: providerFromEnv(),
-  verifier: verifierFromEnv(),
-  ...(judgeFromEnv("REVIEWER") ? { reviewer: judgeFromEnv("REVIEWER")! } : {}),
+  // Every live seat has a fallback model from another provider (PREFIX_FALLBACK_MODEL, "off" for none).
+  provider: withFallback(providerFromEnv(), "LLM"),
+  ...(verifierFromEnv() ? { verifier: withFallback(verifierFromEnv()!, "VERIFIER") } : {}),
+  ...(secondVerifierFromEnv() ? { secondVerifier: secondVerifierFromEnv()! } : {}),
+  readers: readersFromEnv(),
+  ...(confirmerFromEnv() ? { confirmer: confirmerFromEnv()! } : {}),
+  ...(env.ENGINE === "v2" ? { engine: "v2" as const } : {}),
+  ...(judgeFromEnv("REVIEWER") ? { reviewer: withFallback(judgeFromEnv("REVIEWER")!, "REVIEWER") } : {}),
+  // After each conversation goes quiet, the reviewer model lists what went wrong into its trace (AFTER_REVIEW=off to stop).
+  ...(judgeFromEnv("REVIEWER") && env.AFTER_REVIEW !== "off" ? { afterReviewer: judgeFromEnv("REVIEWER")! } : {}),
   ...(quickReviewersFromEnv().length ? { quickReviewer: quickReviewersFromEnv() } : {}),
   ...(writerFromEnv() ? { writer: writerFromEnv()! } : {}),
   businessDir: "fixtures/kestrel-lane",

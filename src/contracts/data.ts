@@ -101,6 +101,8 @@ export const Business = z
     autonomy: Autonomy.prefault({}),
     /** Free changes or cancellations need at least this much notice. */
     changeNoticeHours: z.number().int().min(0).default(24),
+    /** Days with no visits (public holidays, shutdowns), as local dates. */
+    closedDates: z.array(z.object({ date: z.string(), why: z.string() }).strict()).default([]),
     /** Jobs over this amount need a deposit of this percent before work starts. */
     deposit: z.object({ overAmount: z.number().nonnegative(), percent: z.number().positive().max(100) }).strict().optional(),
     /** Link for payments; {jobId} is filled in. */

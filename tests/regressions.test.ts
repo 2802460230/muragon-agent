@@ -322,4 +322,28 @@ describe("opener names the business once (11 Dec bake-off)", () => {
     expect(withIntro(session, "Hi, it's Kestrel Lane Electrical here. Sorry we missed your call!")).toBe("Hi, it's the Kestrel Lane Electrical AI assistant here. Sorry we missed your call!");
     expect(withIntro(session, "Sorry we missed your call!")).toBe("Hi, it's the Kestrel Lane Electrical AI assistant here. Sorry we missed your call!");
   });
+  it("13 Dec hard bake-off: the five v2 openers that said it twice now say it once", async () => {
+    const { withIntro } = await import("../src/engine/loop");
+    const session = { ctx: { guardrails: { aiIntro: true }, business: { name: "Kestrel Lane Electrical" } }, state: { agentMessages: 0 } } as never;
+    const I = "Hi, it's the Kestrel Lane Electrical AI assistant here.";
+    expect(withIntro(session, "Alex, Kestrel Lane Electrical here. No worries, so we'd move your study visit to Friday 18 Dec. Does that work?")).toBe(`${I} No worries, so we'd move your study visit to Friday 18 Dec. Does that work?`);
+    expect(withIntro(session, "Alex, it's the Kestrel Lane Electrical assistant here. No worries at all.")).toBe(`${I} No worries at all.`);
+    expect(withIntro(session, "Casey, it's the Kestrel Lane Electrical assistant here. Four hardwired smoke alarms usually comes to $640 to $840.")).toBe(`${I} Four hardwired smoke alarms usually comes to $640 to $840.`);
+    expect(withIntro(session, "Yep, Kestrel Lane Electrical here. What's going on?")).toBe(`${I} What's going on?`);
+  });
+  it("keeps everything that isn't only an introduction", async () => {
+    const { withIntro } = await import("../src/engine/loop");
+    const session = { ctx: { guardrails: { aiIntro: true }, business: { name: "Kestrel Lane Electrical" } }, state: { agentMessages: 0 } } as never;
+    const I = "Hi, it's the Kestrel Lane Electrical AI assistant here.";
+    for (const t of [
+      "Alex! Thursday's fully booked I'm afraid.",
+      "Alex, no worries at all. So we'd move your visit to Friday.",
+      "Good news, Petersham's in our area.",
+      "Easy one for the team! Two doubles usually comes to $290 to $390.",
+      "It's the team here that does the install, and it usually takes an hour.",
+      "Kestrel Lane Electrical covers Five Dock, yep.",
+    ]) expect(withIntro(session, t)).toBe(`${I} ${t}`);
+    // the model said it's the AI assistant itself: nothing is added
+    expect(withIntro(session, "Yep, you've got Kestrel Lane Electrical - I'm the automated assistant here. What's going on?")).toBe("Yep, you've got Kestrel Lane Electrical - I'm the automated assistant here. What's going on?");
+  });
 });
