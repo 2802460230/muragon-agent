@@ -1,0 +1,6 @@
+flowchart TB
+  B["Browsers"] --> N["nginx :8080<br/>least connections, failover"]
+  N --> A1["app1"] & A2["app2"] & A3["app3"]
+  A1 & A2 & A3 --> RD["Redis<br/>conversations · per-conversation locks<br/>per-staff booking locks · leader lease"]
+  A1 & A2 & A3 --> SM["ServiceM8 / demo schedule"]
+  A1 & A2 & A3 --> SQ["SQLite on a shared volume"]

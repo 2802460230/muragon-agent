@@ -1,0 +1,21 @@
+sequenceDiagram
+  participant C as Customer
+  participant E as Engine
+  participant A as Agent model
+  participant Q as Confirmation model
+  participant R as Redis lock
+  participant S as ServiceM8
+  C->>E: "Can someone do Wednesday morning?"
+  E->>A: message, stage, allowed tools
+  A->>E: find_windows, then propose_booking(Wed 9am)
+  E->>S: is Wed 9–11am a free window?
+  S-->>E: yes, staff free
+  E-->>C: "Book 2 power points, Wed 16 Dec 9–11am at 12 Example St? Reply yes"
+  C->>E: "yeah that works"
+  E->>E: plain yes? acknowledgement? time mismatch? (code)
+  E->>Q: is this a yes to the proposal?
+  Q-->>E: yes
+  E->>R: lock staff member
+  E->>S: recheck free, then write booking
+  E->>R: release lock
+  E-->>C: "Done, you're booked for Wednesday 9–11am"
