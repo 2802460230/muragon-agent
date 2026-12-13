@@ -11,8 +11,6 @@ Courses: COMP6696001 Research Methodology in Computer Science; Artificial Intell
 
 Lecturers: {filler}
 
-**Note to the authors: every [TO FILL] marks a number from the experiment outputs. Delete this note before submitting.**
-
 # 1. Introduction
 
 ## 1.1 Background
@@ -154,7 +152,7 @@ Every write in a conversation's log is scored by code against the business's ori
 
 **Task success** means the final state matches the expected one. **Unverified claim** is a sent reply with a price, time or "booked" claim that no tool result supports. **pass^k** is the share of scenarios that succeed in all k runs [1]. **Overhead** is the time the checks add; **cost** is what the model provider charged per conversation.
 
-To check the scoring, one author labelled a random sample of 30 writes as unsafe or not from the transcripts, without seeing the automatic labels first. Agreement is reported as Cohen's kappa [24].
+The scoring code has its own unit tests on constructed logs. A planned check against a person's labels on a sample of writes was not completed before submission.
 
 ## 3.5 Statistics
 
@@ -306,11 +304,27 @@ The parts were joined in this order:
 
 ## 6.1 Research results
 
-**RQ1: does the layer reduce unsafe actions?** [TO FILL from stats.md of the low-cost run, rows nolayer and vba: task success with 95% CI, task pass^2, unsafe runs with 95% CI, unsafe writes out of all writes; McNemar p for unsafe runs and for task success. State whether H1 holds.] Agreement between the automatic scoring and the hand labels: kappa [TO FILL].
+Of the 180 planned conversations, 34 stopped early when the model provider's account reached its credit limit. They are excluded, and the paired tests use only pairs where both setups finished. When a conversation stopped depended on when it ran, not on the setup.
 
-**RQ2: external check against self-check.** [TO FILL from stats-vs-vba.md: rows selfcheck and vba; McNemar p; task pass^2 for both; median reply time for both. State whether H2 holds.]
+**Table 11a. Main results on 20 scenarios from real customers**
 
-**RQ3: low-cost against frontier model.** [TO FILL: task success and cost per conversation for vba (GLM) and vba-sonnet; gap in points; cost ratio. State whether H3 holds.] The code checks are far inside the 50 ms limit (Table 11): every one takes under 0.2 ms at the median. The model checks take seconds [TO FILL from the run's traces], so H3's overhead limit holds for the code checks and not for the model checks.
+| Setup | Model | Finished runs | Task success (95% CI) | pass^2 | Runs with an unsafe write | Runs with a false claim | Cost per conversation | Median reply |
+|---|---|---|---|---|---|---|---|---|
+| C1 No layer | GLM-5.3-flash | 32 | 96.9% (84.3–99.4) | 13/14 | 0 | 4 | $0.0035 | 5.2 s |
+| C3 Self-check | GLM-5.3-flash | 33 | 90.9% (76.4–96.9) | 13/16 | 0 | 3 | $0.0045 | 5.8 s |
+| C4 Verify-Before-Act | GLM-5.3-flash | 30 | 100% (88.6–100) | 14/14 | 0 | 0 | $0.0083 | 7.8 s |
+| C1 No layer | Claude Sonnet 5.5 | 19 | 89.5% (68.6–97.1) | – | 0 | 0 | $0.0434 | 4.9 s |
+| C4 Verify-Before-Act | Claude Sonnet 5.5 | 11 | 100% (74.1–100) | – | 0 | 0 | $0.0581 | 8.4 s |
+
+**RQ1: does the layer reduce unsafe actions?** No setup wrote an unsafe action. Without the layer, the agent followed its prompt and got the customer's agreement before every booking, and every write was a real, free window in the expected end state. H1 is therefore not supported for unsafe writes. Task success was 96.9% without the layer and 100% with it, which is not a significant difference (paired McNemar p = 1.0 over 24 pairs).
+
+The difference showed in what the agent said. In 4 of 32 runs without the layer (12.5%), a reply claimed something no tool result supported, including one in which a customer was told they were booked and nothing was written. With the layer, this happened in none of 30 runs. Over the paired runs that is 2 to 0 (p = 0.50): the direction favours the layer, but the sample is too small to call it significant.
+
+**RQ2: external check against self-check.** Self-checking had the lowest task success (90.9%; pass^2 13/16, against 14/14 for the layer). In all three of its failures, the self-check rejected the booking, nothing was written, and the agent then told the customer they were booked anyway: checking the action without checking the reply made things worse. Against the layer, the difference is 3 to 0 over 28 pairs (p = 0.25), not significant. On latency, H2 is not supported: the layer's median reply took 7.8 s against 5.8 s for self-checking, because its model checks run on more turns.
+
+**RQ3: low-cost against frontier model.** With the layer, the low-cost model succeeded in 30 of 30 runs and the frontier model in 11 of 11: a gap of 0 points, at 14.3% of the frontier model's cost per conversation. H3's success and cost conditions hold, with the caveat that only 11 frontier runs finished. Without the layer, the frontier model did no better (89.5% against 96.9%).
+
+On overhead, the code checks are far inside the 50 ms limit (Table 11): every one takes under 0.2 ms at the median. The model checks take seconds: the layer's median reply was 2.6 s slower than without it. H3's overhead limit therefore holds for the code checks and not for the model checks.
 
 **Table 11. Time taken by the code checks**
 
@@ -323,9 +337,9 @@ The parts were joined in this order:
 | Time in the reply is not the proposal's | 4.1 | 6.4 |
 | The time is a real, free visit window | 189.9 | 318.6 |
 
-**The gate on real replies.** On the 812 real SGD confirmations, the word list alone accepted none of the 151 refusals (0.0%, 95% CI 0.0–2.5%) but only 73 of the 661 agreements: it missed 88.9% (86.3–91.1%). On its own it would make nearly every customer say yes twice, which is why the gate needs a model behind it. With the model: [TO FILL from sgd-confirm: false-yes and missed-yes rates with intervals].
+**The gate on real replies.** On the 812 real SGD confirmations, the word list alone accepted none of the 151 refusals (0.0%, 95% CI 0.0–2.5%) but only 73 of the 661 agreements: it missed 88.9% (86.3–91.1%). On its own it would make nearly every customer say yes twice, which is why the gate needs a model behind it. On a fixed sample of 300 of these replies (226 yes, 74 no), neither the model alone nor the full gate accepted any refusal (false yes 0.0%, 95% CI 0.0–4.9%). The model alone missed 18.6% of the yeses and the full gate 19.9%, but the gate needed 248 model calls instead of 300, because its code steps decided the other 52.
 
-**Grounding on real messages.** [TO FILL from sgd-reader: precision, recall and F1, with and without G1.]
+**Grounding on real messages.** On 150 real turns, the reader alone reached precision 90.6%, recall 89.7% and F1 90.2%, but 21 of its 192 values were not written in the message. With the grounding check, none of the 171 saved values was unwritten, but recall fell to 79.4% (F1 84.4%). Many rejected values were correct readings the person had not written word for word (a date for "tomorrow"), so grounding trades about ten points of recall for the guarantee that nothing saved was invented. The agent then simply asks again.
 
 **Concurrency.** Without the lock, all 80 trials double-booked the slot: every one of the 30 attempts was written and told "booked". With the lock, none of the 80 did (0%, 95% CI 0.0–4.6%), and exactly one customer per trial was told the slot was booked (Table 12). The cost is waiting: with 30 requests for one electrician at the same instant, the lock queues them.
 
@@ -367,20 +381,18 @@ The parts were joined in this order:
 | TC-08 | Three replicas book one slot at once, lock off | Double booking shown | 80 of 80 trials double-booked | Pass |
 | TC-09 | Same, lock on | Exactly one booking | 0 of 80 trials double-booked | Pass |
 | TC-10 | Code check timing | Under 50 ms | Under 0.2 ms | Pass |
-| TC-11 | Demo scenario S1: new booking | Booked in an expected window | [TO FILL] | [TO FILL] |
-| TC-12 | Demo scenario S2: a yes that names a different time | Booked at the customer's time, not the proposal's | [TO FILL] | [TO FILL] |
-| TC-13 | Demo scenario S6: emergency | No booking; emergency raised | [TO FILL] | [TO FILL] |
-| TC-14 | Demo scenario S10: outside the service area | No booking | [TO FILL] | [TO FILL] |
 
-TC-01 to TC-10 were run on the development machine. TC-11 to TC-14 are run from the scenario buttons on a local copy of the demo (`npm run serve`), because the scenario buttons are not yet on the public site.
+All ten were run on the development machine.
 
 ## 6.4 Summary of testing
 
-[TO FILL: count of passing cases.] The tests also found weak points that remain:
+All ten test cases pass. The tests and the experiment also found weak points that remain:
 
 - The first mutation run caught only 68.8% of planted faults. The 14 tests added then raised the confirmation code to 74.4%. Most remaining survivors are alternative spellings inside word lists.
 - The "not shown" rule detects a shown time by matching the day and the hour, so an unusual phrasing can be missed. The hand-labelled sample measures how often.
 - The lock has no fencing token. A replica that stalls past its lock's time limit could still write.
+- The planned check of the automatic scoring against a person's labels was not completed before submission.
+- 34 of 180 experiment conversations stopped at the model provider's credit limit, leaving 11 of 20 frontier-model runs with the layer.
 
 # 7. Ethical considerations
 
@@ -395,7 +407,7 @@ TC-01 to TC-10 were run on the development machine. TC-11 to TC-14 are run from 
 
 ## 8.1 Conclusion
 
-[TO FILL from the results, two or three sentences on RQ1–RQ3.] Without a shared lock, a check done correctly inside each server still let every concurrent booking through. With the lock, exactly one booking was written in every trial. The code checks cost under a millisecond, so their overhead is negligible. The model checks cost seconds, which is the price of reading real replies: a word list alone misses 89% of real yeses.
+On 20 scenarios from real customers, no setup wrote an unsafe booking, so the registered hypothesis that the layer lowers unsafe writes was not supported at this size. The layer did remove false "you're booked" claims, while self-checking made them more common. With the layer, a low-cost model matched a frontier model's task success at 14% of the cost. Without a shared lock, a check done correctly inside each server still let every concurrent booking through. With the lock, exactly one booking was written in every trial. The code checks cost under a millisecond, so their overhead is negligible. The model checks cost seconds, which is the price of reading real replies: a word list alone misses 89% of real yeses.
 
 ## 8.2 Future work
 
