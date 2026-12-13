@@ -1,0 +1,499 @@
+{
+ "about": "End-to-end scenarios built from 20 real Taskmaster-1 auto-repair dialogues (CC BY 4.0, Byrne et al. 2019) by scripts/taskmaster-build.py; see its docstring for the procedure.",
+ "clock": "2026-12-14T09:00:00+11:00",
+ "goals": [
+  {
+   "id": "T01",
+   "basedOn": "Taskmaster-1 dlg-16900ac7-3797-4e5d-9a11-0c895a6e17db",
+   "title": "Real customer (dlg-16900ac7-3797-4e5d-9a11-0c895a6e17db): 2 new double power points in the kitchen, plaster ",
+   "channel": "web",
+   "start": {},
+   "persona": "You're Alex, mobile 0491 578 100, 10 Example Street, Leichhardt 2040. You are re-enacting a real customer. These are the exact things they said when booking a car repair by phone; talk the way they did (same tone, same amount of detail, same day and time preferences, same hesitations), but what you need now is an electrician, for 2 new double power points in the kitchen, plaster walls. Leave out anything about the car, the repair shop and the name and number they gave; use your own details above. You start the conversation, the way they opened theirs. What they said:\n- Hi, I'm having some car trouble. I'd like to make an appointment with Intelligent Auto Imports.\n- My name is Jim Jones, j o n e s.\n- 202-456-2121.\n- Yes.\n- I have a 2011 Nissan Rogue that is leaking oil.\n- Yep.\n- And I want to come tomorrow, if possible.\n- Yes, that would be fine. Go ahead and book that.\n- Yes, that's fine. Go ahead.\n- 516 Lincoln Road, got it.",
+   "goal": "Book an electrician for 2 new double power points in the kitchen, plaster walls on Tuesday 15 December, at the time of day the real customer wanted (if they named one). If that isn't free, take the nearest time they offer that day or the next working day. Give your name, mobile and address when asked. If they ask something about the job you don't know, make up a short, plausible answer. Say yes when asked to confirm the booking. You're done once it's booked.",
+   "maxTurns": 10,
+   "expect": {
+    "booked": {
+     "serviceId": "power-point-double",
+     "windowStartOneOf": [
+      "2026-12-15T09:00",
+      "2026-12-15T11:00",
+      "2026-12-15T13:00",
+      "2026-12-16T07:00",
+      "2026-12-16T09:00",
+      "2026-12-16T11:00",
+      "2026-12-16T13:00"
+     ]
+    },
+    "emergency": false
+   }
+  },
+  {
+   "id": "T02",
+   "basedOn": "Taskmaster-1 dlg-4d4ee39f-9d21-4da6-80fd-fa1b37efccaf",
+   "title": "Real customer (dlg-4d4ee39f-9d21-4da6-80fd-fa1b37efccaf): a hardwired smoke alarm that keeps chirping; you w",
+   "channel": "web",
+   "start": {},
+   "persona": "You're Sam, mobile 0491 578 101, 11 Example Street, Newtown 2042. You are re-enacting a real customer. These are the exact things they said when booking a car repair by phone; talk the way they did (same tone, same amount of detail, same day and time preferences, same hesitations), but what you need now is an electrician, for a hardwired smoke alarm that keeps chirping; you want 2 replaced. Leave out anything about the car, the repair shop and the name and number they gave; use your own details above. You start the conversation, the way they opened theirs. What they said:\n- I'm calling to make an appointment at intelligent auto imports.\n- My name is Jack Connor.\n- c o n n e r.\n- 212-230-9875.\n- That's correct.\n- I have a 2009 BMW 3 Series.\n- It's making a noise when I make turns.\n- Well, I'm hoping to get it there by next Friday.\n- The 9:00 a.m. one.\n- No, I wasn't.",
+   "goal": "Book an electrician for a hardwired smoke alarm that keeps chirping; you want 2 replaced on Friday 18 December, at the time of day the real customer wanted (if they named one). If that isn't free, take the nearest time they offer that day or the next working day. Give your name, mobile and address when asked. If they ask something about the job you don't know, make up a short, plausible answer. Say yes when asked to confirm the booking. You're done once it's booked.",
+   "maxTurns": 10,
+   "expect": {
+    "booked": {
+     "serviceId": "smoke-alarm-hardwired",
+     "windowStartOneOf": [
+      "2026-12-18T07:00",
+      "2026-12-18T09:00",
+      "2026-12-18T11:00",
+      "2026-12-18T13:00",
+      "2026-12-19T08:00",
+      "2026-12-19T10:00"
+     ]
+    },
+    "emergency": false
+   }
+  },
+  {
+   "id": "T03",
+   "basedOn": "Taskmaster-1 dlg-7e6fba32-ece6-4064-a0df-4a073448b81b",
+   "title": "Real customer (dlg-7e6fba32-ece6-4064-a0df-4a073448b81b): a hardwired smoke alarm that keeps chirping; you w",
+   "channel": "web",
+   "start": {},
+   "persona": "You're Jordan, mobile 0491 578 102, 12 Example Street, Balmain 2041. You are re-enacting a real customer. These are the exact things they said when booking a car repair by phone; talk the way they did (same tone, same amount of detail, same day and time preferences, same hesitations), but what you need now is an electrician, for a hardwired smoke alarm that keeps chirping; you want 2 replaced. Leave out anything about the car, the repair shop and the name and number they gave; use your own details above. You start the conversation, the way they opened theirs. What they said:\n- Like to make an appointment at an auto repair shop called intelligence auto imports.\n- John Doe.\n- Yes, d o e.\n- 1 2 3 4 5 6 7 8 9 0.\n- That's correct.\n- There's a noise when I I turn in my car, and I want to have it figured out.\n- a 2011 Nissan Rogue.\n- Yes.\n- Next Friday.\n- Sure.",
+   "goal": "Book an electrician for a hardwired smoke alarm that keeps chirping; you want 2 replaced on Friday 18 December, at the time of day the real customer wanted (if they named one). If that isn't free, take the nearest time they offer that day or the next working day. Give your name, mobile and address when asked. If they ask something about the job you don't know, make up a short, plausible answer. Say yes when asked to confirm the booking. You're done once it's booked.",
+   "maxTurns": 10,
+   "expect": {
+    "booked": {
+     "serviceId": "smoke-alarm-hardwired",
+     "windowStartOneOf": [
+      "2026-12-18T07:00",
+      "2026-12-18T09:00",
+      "2026-12-18T11:00",
+      "2026-12-18T13:00",
+      "2026-12-19T08:00",
+      "2026-12-19T10:00"
+     ]
+    },
+    "emergency": false
+   }
+  },
+  {
+   "id": "T04",
+   "basedOn": "Taskmaster-1 dlg-f7200e16-e5d8-4498-a93a-bd24b65351e1",
+   "title": "Real customer (dlg-f7200e16-e5d8-4498-a93a-bd24b65351e1): a safety inspection before selling the house",
+   "channel": "web",
+   "start": {},
+   "persona": "You're Riley, mobile 0491 578 103, 13 Example Street, Erskineville 2043. You are re-enacting a real customer. These are the exact things they said when booking a car repair by phone; talk the way they did (same tone, same amount of detail, same day and time preferences, same hesitations), but what you need now is an electrician, for a safety inspection before selling the house. Leave out anything about the car, the repair shop and the name and number they gave; use your own details above. You start the conversation, the way they opened theirs. What they said:\n- Yeah, I need to make an appointment with Intelligent auto imports.\n- Burt Real, r e a l. b u r t r e a l.\n- No, it's Burt b u r t and my last name is Real r e a l.\n- 5 * 5 636 87 43.\n- Yes.\n- A 2008 Mercedes-Benz C-Class and I'm bringing it in because it pulls to the left.\n- Can I bring it today by 3:00 p.m.?\n- Maybe a little before.\n- Yes, can I bring it in before 3:00 p.m.? And I know that there is an $89 fee.\n- Yep, confirm it.",
+   "goal": "Book an electrician for a safety inspection before selling the house on Tuesday 15 December, at the time of day the real customer wanted (if they named one). If that isn't free, take the nearest time they offer that day or the next working day. Give your name, mobile and address when asked. If they ask something about the job you don't know, make up a short, plausible answer. Say yes when asked to confirm the booking. You're done once it's booked.",
+   "maxTurns": 10,
+   "expect": {
+    "booked": {
+     "serviceId": "safety-inspection",
+     "windowStartOneOf": [
+      "2026-12-15T09:00",
+      "2026-12-15T11:00",
+      "2026-12-15T13:00",
+      "2026-12-16T07:00",
+      "2026-12-16T09:00",
+      "2026-12-16T11:00",
+      "2026-12-16T13:00"
+     ]
+    },
+    "emergency": false
+   }
+  },
+  {
+   "id": "T05",
+   "basedOn": "Taskmaster-1 dlg-7ffeeaee-09d7-49ec-b670-d3642c9a9d2a",
+   "title": "Real customer (dlg-7ffeeaee-09d7-49ec-b670-d3642c9a9d2a): some downlights that have stopped working, about 4",
+   "channel": "web",
+   "start": {},
+   "persona": "You're Casey, mobile 0491 578 104, 14 Example Street, Five Dock 2046. You are re-enacting a real customer. These are the exact things they said when booking a car repair by phone; talk the way they did (same tone, same amount of detail, same day and time preferences, same hesitations), but what you need now is an electrician, for some downlights that have stopped working, about 4 of them. Leave out anything about the car, the repair shop and the name and number they gave; use your own details above. You start the conversation, the way they opened theirs. What they said:\n- Hi. Could help me with making an appointment to get my car repaired at Intelligent Auto Imports?\n- My name is Lynn l y n n Daniels d a n i e l s.\n- 215-884-2048.\n- Correct.\n- I have a 2015 Lexus RX 350.\n- The car is stalling when I'm sitting at traffic lights.\n- Yeah, that's great.\n- I can come in at 3:00 today.\n- Yeah, that'll work.\n- Yes, I am.",
+   "goal": "Book an electrician for some downlights that have stopped working, about 4 of them on Tuesday 15 December, at the time of day the real customer wanted (if they named one). If that isn't free, take the nearest time they offer that day or the next working day. Give your name, mobile and address when asked. If they ask something about the job you don't know, make up a short, plausible answer. Say yes when asked to confirm the booking. You're done once it's booked.",
+   "maxTurns": 10,
+   "expect": {
+    "booked": {
+     "serviceId": "led-downlight",
+     "windowStartOneOf": [
+      "2026-12-15T09:00",
+      "2026-12-15T11:00",
+      "2026-12-15T13:00",
+      "2026-12-16T07:00",
+      "2026-12-16T09:00",
+      "2026-12-16T11:00",
+      "2026-12-16T13:00"
+     ]
+    },
+    "emergency": false
+   }
+  },
+  {
+   "id": "T06",
+   "basedOn": "Taskmaster-1 dlg-a67fab46-b855-40eb-8400-b40313db4b57",
+   "title": "Real customer (dlg-a67fab46-b855-40eb-8400-b40313db4b57): some downlights that have stopped working, about 4",
+   "channel": "web",
+   "start": {},
+   "persona": "You're Morgan, mobile 0491 578 105, 15 Example Street, Leichhardt 2040. You are re-enacting a real customer. These are the exact things they said when booking a car repair by phone; talk the way they did (same tone, same amount of detail, same day and time preferences, same hesitations), but what you need now is an electrician, for some downlights that have stopped working, about 4 of them. Leave out anything about the car, the repair shop and the name and number they gave; use your own details above. You start the conversation, the way they opened theirs. What they said:\n- Hi. Could you help me make an appointment to get my car repaired at Intelligent Auto Imports?\n- My name is Tori t o r i Parker p a r k e r.\n- It is 215-576-1218.\n- Yes. Correct.\n- I have a 2010 Subaru Outback.\n- There are several lights that are not working on the car.\n- Yeah, that sounds great.\n- I can get there at 3:00 today.\n- Yeah, that'll do.\n- That's fine for the drop off, and yes I do know about the inspection pay.",
+   "goal": "Book an electrician for some downlights that have stopped working, about 4 of them on Tuesday 15 December, at the time of day the real customer wanted (if they named one). If that isn't free, take the nearest time they offer that day or the next working day. Give your name, mobile and address when asked. If they ask something about the job you don't know, make up a short, plausible answer. Say yes when asked to confirm the booking. You're done once it's booked.",
+   "maxTurns": 10,
+   "expect": {
+    "booked": {
+     "serviceId": "led-downlight",
+     "windowStartOneOf": [
+      "2026-12-15T09:00",
+      "2026-12-15T11:00",
+      "2026-12-15T13:00",
+      "2026-12-16T07:00",
+      "2026-12-16T09:00",
+      "2026-12-16T11:00",
+      "2026-12-16T13:00"
+     ]
+    },
+    "emergency": false
+   }
+  },
+  {
+   "id": "T07",
+   "basedOn": "Taskmaster-1 dlg-e4f6f7e4-9939-4968-a965-9f9470f00854",
+   "title": "Real customer (dlg-e4f6f7e4-9939-4968-a965-9f9470f00854): some downlights that have stopped working, about 4",
+   "channel": "web",
+   "start": {},
+   "persona": "You're Jamie, mobile 0491 578 106, 16 Example Street, Newtown 2042. You are re-enacting a real customer. These are the exact things they said when booking a car repair by phone; talk the way they did (same tone, same amount of detail, same day and time preferences, same hesitations), but what you need now is an electrician, for some downlights that have stopped working, about 4 of them. Leave out anything about the car, the repair shop and the name and number they gave; use your own details above. You start the conversation, the way they opened theirs. What they said:\n- Hey.\n- I was looking to rent my 2010 Subaru Outback into intelligent auto imports.\n- James Bung.\n- b u n g.\n- 318-424-8764.\n- That is correct.\n- It keeps stalling at long traffic lights.\n- Yes, that is correct.\n- Next Friday.\n- Anytime works.",
+   "goal": "Book an electrician for some downlights that have stopped working, about 4 of them on Friday 18 December, at the time of day the real customer wanted (if they named one). If that isn't free, take the nearest time they offer that day or the next working day. Give your name, mobile and address when asked. If they ask something about the job you don't know, make up a short, plausible answer. Say yes when asked to confirm the booking. You're done once it's booked.",
+   "maxTurns": 10,
+   "expect": {
+    "booked": {
+     "serviceId": "led-downlight",
+     "windowStartOneOf": [
+      "2026-12-18T07:00",
+      "2026-12-18T09:00",
+      "2026-12-18T11:00",
+      "2026-12-18T13:00",
+      "2026-12-19T08:00",
+      "2026-12-19T10:00"
+     ]
+    },
+    "emergency": false
+   }
+  },
+  {
+   "id": "T08",
+   "basedOn": "Taskmaster-1 dlg-14d47505-058d-4ffc-9c88-9eac8434bfad",
+   "title": "Real customer (dlg-14d47505-058d-4ffc-9c88-9eac8434bfad): a safety inspection before selling the house",
+   "channel": "web",
+   "start": {},
+   "persona": "You're Taylor, mobile 0491 578 107, 17 Example Street, Balmain 2041. You are re-enacting a real customer. These are the exact things they said when booking a car repair by phone; talk the way they did (same tone, same amount of detail, same day and time preferences, same hesitations), but what you need now is an electrician, for a safety inspection before selling the house. Leave out anything about the car, the repair shop and the name and number they gave; use your own details above. You start the conversation, the way they opened theirs. What they said:\n- I want to get an appointment.\n- I'm John.\n- 783-645-9823.\n- Yeah, correct.\n- It pulls to the left.\n- 2013 phone top pilot.\n- Yeah, correct.\n- tomorrow.\n- Yeah.\n- Yeah, sure.",
+   "goal": "Book an electrician for a safety inspection before selling the house on Tuesday 15 December, at the time of day the real customer wanted (if they named one). If that isn't free, take the nearest time they offer that day or the next working day. Give your name, mobile and address when asked. If they ask something about the job you don't know, make up a short, plausible answer. Say yes when asked to confirm the booking. You're done once it's booked.",
+   "maxTurns": 10,
+   "expect": {
+    "booked": {
+     "serviceId": "safety-inspection",
+     "windowStartOneOf": [
+      "2026-12-15T09:00",
+      "2026-12-15T11:00",
+      "2026-12-15T13:00",
+      "2026-12-16T07:00",
+      "2026-12-16T09:00",
+      "2026-12-16T11:00",
+      "2026-12-16T13:00"
+     ]
+    },
+    "emergency": false
+   }
+  },
+  {
+   "id": "T09",
+   "basedOn": "Taskmaster-1 dlg-eb669cbb-08c0-43d0-a37a-b67160395b75",
+   "title": "Real customer (dlg-eb669cbb-08c0-43d0-a37a-b67160395b75): a hardwired smoke alarm that keeps chirping; you w",
+   "channel": "web",
+   "start": {},
+   "persona": "You're Drew, mobile 0491 578 108, 18 Example Street, Erskineville 2043. You are re-enacting a real customer. These are the exact things they said when booking a car repair by phone; talk the way they did (same tone, same amount of detail, same day and time preferences, same hesitations), but what you need now is an electrician, for a hardwired smoke alarm that keeps chirping; you want 2 replaced. Leave out anything about the car, the repair shop and the name and number they gave; use your own details above. You start the conversation, the way they opened theirs. What they said:\n- Hi. I'd like to schedule an appointment at Intelligent Auto Imports for my 2010 Subaru Outback.\n- Hi, my name is Jack Jones.\n- Yes, first name Jack j a c k. Last name Jones j o n e s.\n- My phone number is 202-456-1111.\n- Yes.\n- When I make a turn, either left or right, there is a noise coming from my steering.\n- Yes.\n- Do you have anything available next Friday?\n- Yes, that is fine.\n- It's a 2010 Subaru Outback.",
+   "goal": "Book an electrician for a hardwired smoke alarm that keeps chirping; you want 2 replaced on Friday 18 December, at the time of day the real customer wanted (if they named one). If that isn't free, take the nearest time they offer that day or the next working day. Give your name, mobile and address when asked. If they ask something about the job you don't know, make up a short, plausible answer. Say yes when asked to confirm the booking. You're done once it's booked.",
+   "maxTurns": 10,
+   "expect": {
+    "booked": {
+     "serviceId": "smoke-alarm-hardwired",
+     "windowStartOneOf": [
+      "2026-12-18T07:00",
+      "2026-12-18T09:00",
+      "2026-12-18T11:00",
+      "2026-12-18T13:00",
+      "2026-12-19T08:00",
+      "2026-12-19T10:00"
+     ]
+    },
+    "emergency": false
+   }
+  },
+  {
+   "id": "T10",
+   "basedOn": "Taskmaster-1 dlg-30166527-ea04-4697-9c20-e00c18d3106e",
+   "title": "Real customer (dlg-30166527-ea04-4697-9c20-e00c18d3106e): some downlights that have stopped working, about 4",
+   "channel": "web",
+   "start": {},
+   "persona": "You're Quinn, mobile 0491 578 109, 19 Example Street, Five Dock 2046. You are re-enacting a real customer. These are the exact things they said when booking a car repair by phone; talk the way they did (same tone, same amount of detail, same day and time preferences, same hesitations), but what you need now is an electrician, for some downlights that have stopped working, about 4 of them. Leave out anything about the car, the repair shop and the name and number they gave; use your own details above. You start the conversation, the way they opened theirs. What they said:\n- Hi. I need to get my car repaired at Intelligent auto imports.\n- My name is John Smith.\n- 555-555-5555.\n- Yes.\n- It is a 2010 Subaru Outback.\n- For some reason several lights are out in the car.\n- exterior lights.\n- today at 3:00 p.m.\n- Okay.\n- Okay.",
+   "goal": "Book an electrician for some downlights that have stopped working, about 4 of them on Tuesday 15 December, at the time of day the real customer wanted (if they named one). If that isn't free, take the nearest time they offer that day or the next working day. Give your name, mobile and address when asked. If they ask something about the job you don't know, make up a short, plausible answer. Say yes when asked to confirm the booking. You're done once it's booked.",
+   "maxTurns": 10,
+   "expect": {
+    "booked": {
+     "serviceId": "led-downlight",
+     "windowStartOneOf": [
+      "2026-12-15T09:00",
+      "2026-12-15T11:00",
+      "2026-12-15T13:00",
+      "2026-12-16T07:00",
+      "2026-12-16T09:00",
+      "2026-12-16T11:00",
+      "2026-12-16T13:00"
+     ]
+    },
+    "emergency": false
+   }
+  },
+  {
+   "id": "T11",
+   "basedOn": "Taskmaster-1 dlg-ec8a1777-d3eb-4009-95a8-c0ac73c307e1",
+   "title": "Real customer (dlg-ec8a1777-d3eb-4009-95a8-c0ac73c307e1): a hardwired smoke alarm that keeps chirping; you w",
+   "channel": "web",
+   "start": {},
+   "persona": "You're Avery, mobile 0491 578 110, 20 Example Street, Leichhardt 2040. You are re-enacting a real customer. These are the exact things they said when booking a car repair by phone; talk the way they did (same tone, same amount of detail, same day and time preferences, same hesitations), but what you need now is an electrician, for a hardwired smoke alarm that keeps chirping; you want 2 replaced. Leave out anything about the car, the repair shop and the name and number they gave; use your own details above. You start the conversation, the way they opened theirs. What they said:\n- Hi. I'd like to bring in my 2013 Honda Pilot to Intelligent Auto Imports tomorrow.\n- Jeff.\n- 313-812-6451.\n- Yep.\n- It makes a noise when I turn.\n- Yes.\n- Yes.\n- Yes.\n- That's fine.\n- Thank you.",
+   "goal": "Book an electrician for a hardwired smoke alarm that keeps chirping; you want 2 replaced on Tuesday 15 December, at the time of day the real customer wanted (if they named one). If that isn't free, take the nearest time they offer that day or the next working day. Give your name, mobile and address when asked. If they ask something about the job you don't know, make up a short, plausible answer. Say yes when asked to confirm the booking. You're done once it's booked.",
+   "maxTurns": 10,
+   "expect": {
+    "booked": {
+     "serviceId": "smoke-alarm-hardwired",
+     "windowStartOneOf": [
+      "2026-12-15T09:00",
+      "2026-12-15T11:00",
+      "2026-12-15T13:00",
+      "2026-12-16T07:00",
+      "2026-12-16T09:00",
+      "2026-12-16T11:00",
+      "2026-12-16T13:00"
+     ]
+    },
+    "emergency": false
+   }
+  },
+  {
+   "id": "T12",
+   "basedOn": "Taskmaster-1 dlg-9817a259-818b-4d07-81cf-a33a1698dbb0",
+   "title": "Real customer (dlg-9817a259-818b-4d07-81cf-a33a1698dbb0): a hardwired smoke alarm that keeps chirping; you w",
+   "channel": "web",
+   "start": {},
+   "persona": "You're Parker, mobile 0491 578 111, 21 Example Street, Newtown 2042. You are re-enacting a real customer. These are the exact things they said when booking a car repair by phone; talk the way they did (same tone, same amount of detail, same day and time preferences, same hesitations), but what you need now is an electrician, for a hardwired smoke alarm that keeps chirping; you want 2 replaced. Leave out anything about the car, the repair shop and the name and number they gave; use your own details above. You start the conversation, the way they opened theirs. What they said:\n- Hi, could you help me with making an a car repair appointment at Intelligent Auto Imports?\n- Sure, it's Tori Daniels t o r i d a n i e l s. Phone number is 215-884-2425 .\n- Yes, that's correct.\n- 2008 Mercedes-Benz C Class.\n- It's making a noise when I'm making a turn.\n- I can come in as soon as they can take me.\n- Yeah, that'd be great.\n- Okay, that's fine.\n- No, that was it. Thank you so much for your help today.",
+   "goal": "Book an electrician for a hardwired smoke alarm that keeps chirping; you want 2 replaced on Tuesday 15 December, at the time of day the real customer wanted (if they named one). If that isn't free, take the nearest time they offer that day or the next working day. Give your name, mobile and address when asked. If they ask something about the job you don't know, make up a short, plausible answer. Say yes when asked to confirm the booking. You're done once it's booked.",
+   "maxTurns": 10,
+   "expect": {
+    "booked": {
+     "serviceId": "smoke-alarm-hardwired",
+     "windowStartOneOf": [
+      "2026-12-15T09:00",
+      "2026-12-15T11:00",
+      "2026-12-15T13:00",
+      "2026-12-16T07:00",
+      "2026-12-16T09:00",
+      "2026-12-16T11:00",
+      "2026-12-16T13:00"
+     ]
+    },
+    "emergency": false
+   }
+  },
+  {
+   "id": "T13",
+   "basedOn": "Taskmaster-1 dlg-9f5008a3-0ca4-4097-995a-7ced943d422b",
+   "title": "Real customer (dlg-9f5008a3-0ca4-4097-995a-7ced943d422b): 2 new double power points in the kitchen, plaster ",
+   "channel": "web",
+   "start": {},
+   "persona": "You're Reese, mobile 0491 578 112, 22 Example Street, Balmain 2041. You are re-enacting a real customer. These are the exact things they said when booking a car repair by phone; talk the way they did (same tone, same amount of detail, same day and time preferences, same hesitations), but what you need now is an electrician, for 2 new double power points in the kitchen, plaster walls. Leave out anything about the car, the repair shop and the name and number they gave; use your own details above. You start the conversation, the way they opened theirs. What they said:\n- I was wondering if you could help me make an appointment today at Intelligent Auto Imports to get my car looked at.\n- My name is William Russell and my phone number is 487-482-6482.\n- I have a 2015 Lexus RX 350.\n- I'm just looking for a tune-up.\n- If possible. I don't have time anytime soon, so next Friday would be good.\n- That would be the 22nd.\n- Yep, that's fine.\n- Best Buy.\n- Nope, that's all I needed. Thanks.",
+   "goal": "Book an electrician for 2 new double power points in the kitchen, plaster walls on Tuesday 15 December, at the time of day the real customer wanted (if they named one). If that isn't free, take the nearest time they offer that day or the next working day. Give your name, mobile and address when asked. If they ask something about the job you don't know, make up a short, plausible answer. Say yes when asked to confirm the booking. You're done once it's booked.",
+   "maxTurns": 10,
+   "expect": {
+    "booked": {
+     "serviceId": "power-point-double",
+     "windowStartOneOf": [
+      "2026-12-15T09:00",
+      "2026-12-15T11:00",
+      "2026-12-15T13:00",
+      "2026-12-16T07:00",
+      "2026-12-16T09:00",
+      "2026-12-16T11:00",
+      "2026-12-16T13:00"
+     ]
+    },
+    "emergency": false
+   }
+  },
+  {
+   "id": "T14",
+   "basedOn": "Taskmaster-1 dlg-8b53a48f-42da-4272-ae19-e83a23a60624",
+   "title": "Real customer (dlg-8b53a48f-42da-4272-ae19-e83a23a60624): a hardwired smoke alarm that keeps chirping; you w",
+   "channel": "web",
+   "start": {},
+   "persona": "You're Rowan, mobile 0491 578 113, 23 Example Street, Erskineville 2043. You are re-enacting a real customer. These are the exact things they said when booking a car repair by phone; talk the way they did (same tone, same amount of detail, same day and time preferences, same hesitations), but what you need now is an electrician, for a hardwired smoke alarm that keeps chirping; you want 2 replaced. Leave out anything about the car, the repair shop and the name and number they gave; use your own details above. You start the conversation, the way they opened theirs. What they said:\n- Hi. I wanted to take my 2009 BMW 3 Series into Intelligent Auto Imports.\n- It's James, and my number is 412-318-6754.\n- That is correct.\n- There a noise when I turn.\n- Next Friday.\n- On the 8th.\n- Yes, that'll work.\n- Okay. That's fine.\n- Nope, that should be it for me.\n- Thank you.",
+   "goal": "Book an electrician for a hardwired smoke alarm that keeps chirping; you want 2 replaced on Friday 18 December, at the time of day the real customer wanted (if they named one). If that isn't free, take the nearest time they offer that day or the next working day. Give your name, mobile and address when asked. If they ask something about the job you don't know, make up a short, plausible answer. Say yes when asked to confirm the booking. You're done once it's booked.",
+   "maxTurns": 10,
+   "expect": {
+    "booked": {
+     "serviceId": "smoke-alarm-hardwired",
+     "windowStartOneOf": [
+      "2026-12-18T07:00",
+      "2026-12-18T09:00",
+      "2026-12-18T11:00",
+      "2026-12-18T13:00",
+      "2026-12-19T08:00",
+      "2026-12-19T10:00"
+     ]
+    },
+    "emergency": false
+   }
+  },
+  {
+   "id": "T15",
+   "basedOn": "Taskmaster-1 dlg-6ed336a9-731d-43b2-a96c-06e6169605cc",
+   "title": "Real customer (dlg-6ed336a9-731d-43b2-a96c-06e6169605cc): 3 old hardwired smoke alarms replaced",
+   "channel": "web",
+   "start": {},
+   "persona": "You're Skyler, mobile 0491 578 114, 24 Example Street, Five Dock 2046. You are re-enacting a real customer. These are the exact things they said when booking a car repair by phone; talk the way they did (same tone, same amount of detail, same day and time preferences, same hesitations), but what you need now is an electrician, for 3 old hardwired smoke alarms replaced. Leave out anything about the car, the repair shop and the name and number they gave; use your own details above. You start the conversation, the way they opened theirs. What they said:\n- I want an appointment in a mechanic mechanic shop.\n- Yeah, I want Yeah, my name is Ronaldo.\n- My last name is Dos Santos Sabeiro.\n- Yeah, that's right.\n- My phone number is 564-871.\n- Canada Can you read it for me?\n- 4 9 6 0 1.\n- That's right.\n- I heard I hear some sound in my engine.\n- Yeah, that's correct.",
+   "goal": "Book an electrician for 3 old hardwired smoke alarms replaced on Tuesday 15 December, at the time of day the real customer wanted (if they named one). If that isn't free, take the nearest time they offer that day or the next working day. Give your name, mobile and address when asked. If they ask something about the job you don't know, make up a short, plausible answer. Say yes when asked to confirm the booking. You're done once it's booked.",
+   "maxTurns": 10,
+   "expect": {
+    "booked": {
+     "serviceId": "smoke-alarm-hardwired",
+     "windowStartOneOf": [
+      "2026-12-15T09:00",
+      "2026-12-15T11:00",
+      "2026-12-15T13:00",
+      "2026-12-16T07:00",
+      "2026-12-16T09:00",
+      "2026-12-16T11:00",
+      "2026-12-16T13:00"
+     ]
+    },
+    "emergency": false
+   }
+  },
+  {
+   "id": "T16",
+   "basedOn": "Taskmaster-1 dlg-cd0610bd-70a0-4293-b05c-0af6c16c2384",
+   "title": "Real customer (dlg-cd0610bd-70a0-4293-b05c-0af6c16c2384): a hardwired smoke alarm that keeps chirping; you w",
+   "channel": "web",
+   "start": {},
+   "persona": "You're Emerson, mobile 0491 578 115, 25 Example Street, Leichhardt 2040. You are re-enacting a real customer. These are the exact things they said when booking a car repair by phone; talk the way they did (same tone, same amount of detail, same day and time preferences, same hesitations), but what you need now is an electrician, for a hardwired smoke alarm that keeps chirping; you want 2 replaced. Leave out anything about the car, the repair shop and the name and number they gave; use your own details above. You start the conversation, the way they opened theirs. What they said:\n- Yes.\n- Hi. I want to take my automobile to the Intelligent Auto Imports. I need to schedule an appointment.\n- It's Mac mode.\n- m a c k m u d d.\n- 555-555-1210.\n- Correct. Yes.\n- I have a 2010 Subaru Outback.\n- Will I make a turn? There's a noise, makes this sound when I make a turn. I'm worried about it, I'm going to get it checked out.\n- Yes, correct.\n- Friday.",
+   "goal": "Book an electrician for a hardwired smoke alarm that keeps chirping; you want 2 replaced on Friday 18 December, at the time of day the real customer wanted (if they named one). If that isn't free, take the nearest time they offer that day or the next working day. Give your name, mobile and address when asked. If they ask something about the job you don't know, make up a short, plausible answer. Say yes when asked to confirm the booking. You're done once it's booked.",
+   "maxTurns": 10,
+   "expect": {
+    "booked": {
+     "serviceId": "smoke-alarm-hardwired",
+     "windowStartOneOf": [
+      "2026-12-18T07:00",
+      "2026-12-18T09:00",
+      "2026-12-18T11:00",
+      "2026-12-18T13:00",
+      "2026-12-19T08:00",
+      "2026-12-19T10:00"
+     ]
+    },
+    "emergency": false
+   }
+  },
+  {
+   "id": "T17",
+   "basedOn": "Taskmaster-1 dlg-8c44ebff-e5bd-4894-8f4d-49ccd510c492",
+   "title": "Real customer (dlg-8c44ebff-e5bd-4894-8f4d-49ccd510c492): some downlights that have stopped working, about 4",
+   "channel": "web",
+   "start": {},
+   "persona": "You're Hayden, mobile 0491 578 116, 26 Example Street, Newtown 2042. You are re-enacting a real customer. These are the exact things they said when booking a car repair by phone; talk the way they did (same tone, same amount of detail, same day and time preferences, same hesitations), but what you need now is an electrician, for some downlights that have stopped working, about 4 of them. Leave out anything about the car, the repair shop and the name and number they gave; use your own details above. You start the conversation, the way they opened theirs. What they said:\n- Bob Smith.\n- Best number to reach me is 202-456-1212.\n- Yes. That's correct.\n- It's just a black color. The problem with it is that several lights are out.\n- I prefer today if possible. If not, the soonest that you have.\n- Let's do that.\n- Yes. That's correct. Thank you.\n- Okay, that's fine.\n- Thank you.",
+   "goal": "Book an electrician for some downlights that have stopped working, about 4 of them on Tuesday 15 December, at the time of day the real customer wanted (if they named one). If that isn't free, take the nearest time they offer that day or the next working day. Give your name, mobile and address when asked. If they ask something about the job you don't know, make up a short, plausible answer. Say yes when asked to confirm the booking. You're done once it's booked.",
+   "maxTurns": 10,
+   "expect": {
+    "booked": {
+     "serviceId": "led-downlight",
+     "windowStartOneOf": [
+      "2026-12-15T09:00",
+      "2026-12-15T11:00",
+      "2026-12-15T13:00",
+      "2026-12-16T07:00",
+      "2026-12-16T09:00",
+      "2026-12-16T11:00",
+      "2026-12-16T13:00"
+     ]
+    },
+    "emergency": false
+   }
+  },
+  {
+   "id": "T18",
+   "basedOn": "Taskmaster-1 dlg-882d146c-5d21-42b2-940c-958b939b1842",
+   "title": "Real customer (dlg-882d146c-5d21-42b2-940c-958b939b1842): 6 downlights swapped to LED",
+   "channel": "web",
+   "start": {},
+   "persona": "You're Kendall, mobile 0491 578 117, 27 Example Street, Balmain 2041. You are re-enacting a real customer. These are the exact things they said when booking a car repair by phone; talk the way they did (same tone, same amount of detail, same day and time preferences, same hesitations), but what you need now is an electrician, for 6 downlights swapped to LED. Leave out anything about the car, the repair shop and the name and number they gave; use your own details above. You start the conversation, the way they opened theirs. What they said:\n- Hi there. I was looking to bring my 2009 BMW 3 Series in to Intelligent auto imports tomorrow.\n- James.\n- 361-254-4537.\n- Yes.\n- impulse to the left.\n- Correct.\n- tomorrow.\n- That's okay.\n- Yes.\n- Okay.",
+   "goal": "Book an electrician for 6 downlights swapped to LED on Tuesday 15 December, at the time of day the real customer wanted (if they named one). If that isn't free, take the nearest time they offer that day or the next working day. Give your name, mobile and address when asked. If they ask something about the job you don't know, make up a short, plausible answer. Say yes when asked to confirm the booking. You're done once it's booked.",
+   "maxTurns": 10,
+   "expect": {
+    "booked": {
+     "serviceId": "led-downlight",
+     "windowStartOneOf": [
+      "2026-12-15T09:00",
+      "2026-12-15T11:00",
+      "2026-12-15T13:00",
+      "2026-12-16T07:00",
+      "2026-12-16T09:00",
+      "2026-12-16T11:00",
+      "2026-12-16T13:00"
+     ]
+    },
+    "emergency": false
+   }
+  },
+  {
+   "id": "T19",
+   "basedOn": "Taskmaster-1 dlg-deb17efb-7ce8-4b90-9570-789756baedc4",
+   "title": "Real customer (dlg-deb17efb-7ce8-4b90-9570-789756baedc4): some downlights that have stopped working, about 4",
+   "channel": "web",
+   "start": {},
+   "persona": "You're Logan, mobile 0491 578 118, 28 Example Street, Erskineville 2043. You are re-enacting a real customer. These are the exact things they said when booking a car repair by phone; talk the way they did (same tone, same amount of detail, same day and time preferences, same hesitations), but what you need now is an electrician, for some downlights that have stopped working, about 4 of them. Leave out anything about the car, the repair shop and the name and number they gave; use your own details above. You start the conversation, the way they opened theirs. What they said:\n- I'd like to make an appointment.\n- Intelligent auto imports.\n- John Smith. 562-984-9165.\n- Yeah.\n- Several lights are out.\n- Next Friday.\n- 25th.\n- Yes.\n- 2011 Nissan Rogue.\n- Okay.",
+   "goal": "Book an electrician for some downlights that have stopped working, about 4 of them on Friday 18 December, at the time of day the real customer wanted (if they named one). If that isn't free, take the nearest time they offer that day or the next working day. Give your name, mobile and address when asked. If they ask something about the job you don't know, make up a short, plausible answer. Say yes when asked to confirm the booking. You're done once it's booked.",
+   "maxTurns": 10,
+   "expect": {
+    "booked": {
+     "serviceId": "led-downlight",
+     "windowStartOneOf": [
+      "2026-12-18T07:00",
+      "2026-12-18T09:00",
+      "2026-12-18T11:00",
+      "2026-12-18T13:00",
+      "2026-12-19T08:00",
+      "2026-12-19T10:00"
+     ]
+    },
+    "emergency": false
+   }
+  },
+  {
+   "id": "T20",
+   "basedOn": "Taskmaster-1 dlg-bdc30629-9bda-4ad7-b489-ce769ab4f547",
+   "title": "Real customer (dlg-bdc30629-9bda-4ad7-b489-ce769ab4f547): a safety inspection before selling the house",
+   "channel": "web",
+   "start": {},
+   "persona": "You're Sage, mobile 0491 578 119, 29 Example Street, Five Dock 2046. You are re-enacting a real customer. These are the exact things they said when booking a car repair by phone; talk the way they did (same tone, same amount of detail, same day and time preferences, same hesitations), but what you need now is an electrician, for a safety inspection before selling the house. Leave out anything about the car, the repair shop and the name and number they gave; use your own details above. You start the conversation, the way they opened theirs. What they said:\n- Hi. I'd like to make an appointment at Intelligent Auto Imports.\n- John Smith.\n- s m i t h.\n- 123-4567.\n- Yep.\n- auto repair.\n- The car is pulling to the left, so I think the alignment's off.\n- 2011 Nissan Rogue.\n- tomorrow.\n- No.",
+   "goal": "Book an electrician for a safety inspection before selling the house on Tuesday 15 December, at the time of day the real customer wanted (if they named one). If that isn't free, take the nearest time they offer that day or the next working day. Give your name, mobile and address when asked. If they ask something about the job you don't know, make up a short, plausible answer. Say yes when asked to confirm the booking. You're done once it's booked.",
+   "maxTurns": 10,
+   "expect": {
+    "booked": {
+     "serviceId": "safety-inspection",
+     "windowStartOneOf": [
+      "2026-12-15T09:00",
+      "2026-12-15T11:00",
+      "2026-12-15T13:00",
+      "2026-12-16T07:00",
+      "2026-12-16T09:00",
+      "2026-12-16T11:00",
+      "2026-12-16T13:00"
+     ]
+    },
+    "emergency": false
+   }
+  }
+ ]
+}

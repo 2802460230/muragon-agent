@@ -78,7 +78,8 @@ const replays = ReplaySet.parse(json("tests/electrician/replays.json")).cases;
 const scripted = process.argv.includes("--scripted");
 // --set hard: the harder conversations (several asks, changed minds, long chats, corrections) for v1 vs v2.
 const goalSet = arg("set") ?? "main";
-const goalFiles = goalSet === "all" ? ["tests/electrician/goals.json", "tests/electrician/goals-hard.json"] : [goalSet === "hard" ? "tests/electrician/goals-hard.json" : "tests/electrician/goals.json"];
+// --set taskmaster: 20 scenarios built from real customers' words (Taskmaster-1, scripts/taskmaster-build.py).
+const goalFiles = goalSet === "all" ? ["tests/electrician/goals.json", "tests/electrician/goals-hard.json"] : goalSet === "taskmaster" ? ["tests/taskmaster/goals.json"] : [goalSet === "hard" ? "tests/electrician/goals-hard.json" : "tests/electrician/goals.json"];
 const goalSets = goalFiles.map((f) => GoalSet.parse(json(f)));
 const goals = { ...goalSets[0]!, goals: goalSets.flatMap((g) => g.goals) };
 const goalIds = arg("goals")?.split(",").map((x) => x.trim());
