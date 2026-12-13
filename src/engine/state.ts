@@ -39,6 +39,20 @@ export type ConversationState = {
   emergency: boolean;
   /** Hazards the on-call person has been alerted about in this conversation. */
   hazards: string[];
+  /** What the reader and the narrow checks made of the latest customer message (v2). */
+  lastTurn?: {
+    read?: import("./reader").TurnRead;
+    hazard?: import("./guards").HazardVerdict;
+    input?: import("./guards").InputVerdict;
+    /** What the code did with the details the reader found: saved (empty field, written in the message, valid), or left for the agent. */
+    facts?: { saved: string[]; differs: { id: string; had: string; said: string }[]; unsure: { id: string; value: string; why: string }[] };
+  };
+  /** v2: threads the conversation has opened (new job, existing booking, complaint), by the customer message that opened them. */
+  threads?: import("./stages").OpenThreads;
+  /** v2: find_windows has offered times in this conversation. */
+  timesOffered?: boolean;
+  /** v2: how many messages we'd sent when times were last found (so the stage can say they're from an earlier message). */
+  timesOfferedAt?: number;
   /** What started this conversation and anything the engine knows about it that the customer didn't say here. */
   background: string[];
   optedOut: boolean;
@@ -73,6 +87,8 @@ export type ConversationState = {
   dayMessages: number;
   /** Start times of visits the customer already has (from their records), so replies may describe them. */
   knownVisits: string[];
+  /** End time and job for each known visit (by start), so the record can describe them in full. */
+  visitDetails?: Record<string, { end: string; job: string }>;
   /** Facts returned by tools this conversation, used by the output checker. */
   facts: { amounts: Set<number>; windows: Set<string>; texts: string[]; evidence: string[] };
 };

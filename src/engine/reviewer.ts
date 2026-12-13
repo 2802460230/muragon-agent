@@ -23,6 +23,8 @@ export type Review =
       costUsd: number;
       inputTokens: number;
       outputTokens: number;
+      /** Which host served it, when the API says. */
+      host?: string;
     }
   | { ok: false; error: string; costUsd: number; inputTokens: number; outputTokens: number };
 
@@ -166,7 +168,7 @@ export async function reviewReply(provider: Provider, input: ReviewInput, mode: 
       outTok += c.usage.outputTokens;
       const raw = c.message.content ?? "";
       const parsed = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)) as { ok?: unknown; problem?: unknown; category?: unknown; said?: unknown; draft?: unknown; evidence?: unknown };
-      const base = { ok: true as const, costUsd: cost, inputTokens: inTok, outputTokens: outTok };
+      const base = { ok: true as const, costUsd: cost, inputTokens: inTok, outputTokens: outTok, ...(c.host ? { host: c.host } : {}) };
       if (parsed.ok === true) return base;
       if (parsed.ok === false) {
         const problem = typeof parsed.problem === "string" && parsed.problem.trim() ? parsed.problem.trim() : "";

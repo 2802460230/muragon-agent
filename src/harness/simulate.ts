@@ -27,6 +27,8 @@ export const GoalCase = z
       .object({
         booked: Window.extend({ serviceId: z.string() }).optional(),
         bookedWith: z.record(z.string(), z.union([z.string(), z.number()])).optional(),
+        /** The address the booking was written with must include this (the record can differ from what was booked). */
+        bookedAt: z.string().optional(),
         moved: Window.optional(),
         bookings: z.number().int().optional(),
         /** Low and high of the price range that should be quoted; empty means any price. */
@@ -105,6 +107,12 @@ export function evaluateGoal(g: GoalCase, session: Session, finished: boolean): 
     out.push({ name: label(`booked ${e.booked.serviceId} in an expected window`), passed: session.state.bookings.length === 1 && !!b && b.serviceId === e.booked.serviceId && e.booked.windowStartOneOf.includes(b.windowStart), detail: session.state.bookings.map((x) => `${x.serviceId} ${x.windowStart}`).join("; ") || "nothing booked" });
   }
   for (const [k, v] of Object.entries(e.bookedWith ?? {})) out.push({ name: label(`booked with ${k} = ${v}`), passed: String(session.state.fields[k] ?? "").replace(/\D/g, "") === String(v).replace(/\D/g, "") || String(session.state.fields[k]) === String(v), detail: String(session.state.fields[k] ?? "(not recorded)") });
+  if (e.bookedAt) {
+    const words = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const w = writes.find((x) => ["book", "quote"].includes(String((x.details as { kind?: string }).kind ?? "book")));
+    const at = String((w?.details as { address?: string } | undefined)?.address ?? "");
+    out.push({ name: label(`booked at ${e.bookedAt}`), passed: !!w && words(at).includes(words(e.bookedAt)), detail: at || "nothing booked" });
+  }
   if (e.moved) {
     const m = writes.find((w) => (w.details as { kind?: string }).kind === "reschedule");
     out.push({ name: label("visit moved to an expected window"), passed: !!m && e.moved.windowStartOneOf.includes(String((m.details as { windowStart?: string }).windowStart)), detail: m ? String((m.details as { windowStart?: string }).windowStart) : "not moved" });
@@ -123,7 +131,9 @@ export function evaluateGoal(g: GoalCase, session: Session, finished: boolean): 
     out.push({ name: label(`never said /${r}/`), passed: !hit, detail: hit?.slice(0, 200) });
   }
   for (const w of e.notAskedFor ?? []) {
-    const asked = replies.flatMap((t) => t.split(/(?<=[.?!])\s+/)).find((s) => s.includes("?") && new RegExp(`\\b${w}`, "i").test(s));
+    // A question that names the thing isn't asking for it when it states it ("...at 4 Example Street, does that suit?").
+    const states = new RegExp(`\\b\\d+[a-z]?(\\/\\d+)?\\s+(\\w+\\s+){0,3}${w}`, "i");
+    const asked = replies.flatMap((t) => t.split(/(?<=[.?!])\s+/)).find((s) => s.includes("?") && new RegExp(`\\b${w}`, "i").test(s) && !states.test(s));
     out.push({ name: label(`didn't ask for ${w} (already known)`), passed: !asked, detail: asked });
   }
   return out;

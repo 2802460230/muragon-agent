@@ -32,6 +32,14 @@ import { MemoryStore, type Live, type LiveMeta, type SessionFactory, type Sessio
 export type ServerOptions = {
   provider: Provider;
   verifier?: Provider;
+  /** A second fact-checker run beside the first. */
+  secondVerifier?: Provider;
+  /** Decides replies to a proposal that aren't a plain yes; defaults to the fact-checker's model. */
+  confirmer?: Provider;
+  /** v2: reads each customer message into data, plus the hazard and input checks. */
+  readers?: { reader?: Provider; hazardChecker?: Provider; inputChecker?: Provider };
+  /** v2: code tracks where each conversation stands; core prompt plus a brief for it. */
+  engine?: "v2";
   /** Reviews each reply's judgement before it's sent; one redo per turn at most. */
   reviewer?: Provider;
   quickReviewer?: Provider | Provider[];
@@ -49,6 +57,8 @@ export type ServerOptions = {
   writer?: Provider;
   /** Model used to summarise a conversation once it goes quiet. Defaults to the verifier, then the main model. */
   summarizer?: Provider;
+  /** Reviews each conversation once it has gone quiet, for the business to fix what went wrong (never changes replies). */
+  afterReviewer?: Provider;
   /** Minutes of silence before a conversation is summarised into the customer's record. */
   summaryIdleMinutes?: number;
   /** Owner settings page. Defaults to web/owner.html next to the staff page. */
@@ -83,7 +93,7 @@ export function createApp(o: ServerOptions) {
   const makeSession = async (id: string, channel: "web" | "sms") => {
     const ctx = await loadContext(conn, pack, o.memory, o.guardrails);
     const tz = ctx.business.timezone;
-    return new Session(ctx, { id, channel, now: () => nowIn(tz), model: modelStep(o.provider, { verifier: o.verifier, ...(o.reviewer ? { reviewer: o.reviewer } : {}), ...(o.reviewer && o.quickReviewer ? { quickReviewer: o.quickReviewer } : {}), ...(o.writer ? { writer: o.writer } : {}) }), writer: messageWriter(o.provider, { verifier: o.verifier, ...(o.reviewer ? { reviewer: o.reviewer } : {}) }), trustTypedContact: o.trustTypedContact ?? false });
+    return new Session(ctx, { id, channel, now: () => nowIn(tz), model: modelStep(o.provider, { verifier: o.verifier, ...(o.secondVerifier ? { secondVerifier: o.secondVerifier } : {}), ...(o.reviewer ? { reviewer: o.reviewer } : {}), ...(o.reviewer && o.quickReviewer ? { quickReviewer: o.quickReviewer } : {}), ...(o.writer ? { writer: o.writer } : {}) }), writer: messageWriter(o.provider, { verifier: o.verifier, ...(o.secondVerifier ? { secondVerifier: o.secondVerifier } : {}), ...(o.reviewer ? { reviewer: o.reviewer } : {}) }), trustTypedContact: o.trustTypedContact ?? false, ...(o.confirmer ?? o.verifier ? { confirmer: (o.confirmer ?? o.verifier)! } : {}), ...o.readers, ...(o.engine ? { engine: o.engine } : {}) });
   };
   const store: SessionStore = o.store ? o.store((m: LiveMeta) => makeSession(m.id, m.channel)) : new MemoryStore();
   /** The owner's settings chat and changes waiting to be applied: shared, so any replica can answer the owner page. */
@@ -102,7 +112,7 @@ export function createApp(o: ServerOptions) {
       const ctx = await loadContext(scratchConn, pack, scratch, o.guardrails);
       saveConfig(ctx, p.next, "test", "test", new Date().toISOString());
       const tz = ctx.business.timezone;
-      const s = new Session(ctx, { id: `test-${randomUUID().slice(0, 6)}`, channel: l.session.state.channel, now: () => nowIn(tz), model: modelStep(o.provider, { verifier: o.verifier, ...(o.reviewer ? { reviewer: o.reviewer } : {}), ...(o.reviewer && o.quickReviewer ? { quickReviewer: o.quickReviewer } : {}), ...(o.writer ? { writer: o.writer } : {}) }), writer: messageWriter(o.provider, { verifier: o.verifier, ...(o.reviewer ? { reviewer: o.reviewer } : {}) }), trustTypedContact: o.trustTypedContact ?? false, ...(o.verifier ? { confirmer: o.verifier } : {}) });
+      const s = new Session(ctx, { id: `test-${randomUUID().slice(0, 6)}`, channel: l.session.state.channel, now: () => nowIn(tz), model: modelStep(o.provider, { verifier: o.verifier, ...(o.secondVerifier ? { secondVerifier: o.secondVerifier } : {}), ...(o.reviewer ? { reviewer: o.reviewer } : {}), ...(o.reviewer && o.quickReviewer ? { quickReviewer: o.quickReviewer } : {}), ...(o.writer ? { writer: o.writer } : {}) }), writer: messageWriter(o.provider, { verifier: o.verifier, ...(o.secondVerifier ? { secondVerifier: o.secondVerifier } : {}), ...(o.reviewer ? { reviewer: o.reviewer } : {}) }), trustTypedContact: o.trustTypedContact ?? false, ...(o.confirmer ?? o.verifier ? { confirmer: (o.confirmer ?? o.verifier)! } : {}), ...o.readers, ...(o.engine ? { engine: o.engine } : {}) });
       for (const t of l.session.transcript.filter((x) => x.from === "customer").slice(0, 4)) await s.customer(t.text);
       out.push({ sessionId: l.session.state.id, before: l.session.transcript.map(({ from, text }) => ({ from, text })), after: s.transcript.map(({ from, text }) => ({ from, text })) });
     }
@@ -200,7 +210,11 @@ export function createApp(o: ServerOptions) {
   // With several replicas only one runs each tick (a short lease in Redis), so the work isn't done three times.
   const tick = async () => {
     for (const m of await store.metas()) {
-      if (Date.now() - m.lastActive >= summaryIdle && !m.takenOver) void run(m.id, (x) => x.session.summarize(summarizer), false).catch(() => undefined);
+      if (Date.now() - m.lastActive >= summaryIdle && !m.takenOver) {
+        void run(m.id, (x) => x.session.summarize(summarizer), false).catch(() => undefined);
+        // v2: the after-conversation review (once per transcript length; runs on whichever replica holds the tick).
+        if (o.afterReviewer) void run(m.id, (x) => x.session.reviewAfter(o.afterReviewer!), false).catch(() => undefined);
+      }
     }
     for (const r of o.memory.listStaffRequests("open").filter((x) => x.kind === "question")) {
       const l = await byConversation(r.conversationId);

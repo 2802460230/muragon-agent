@@ -54,6 +54,50 @@ export async function verifyClaims(
   }
 }
 
+/**
+ * A second opinion on another checker's flags: for each flagged part, does the evidence really contradict it, or does
+ * it really add a business fact nothing gives? A reply is only sent back when both checkers agree. On 13 Dec about 24
+ * of 27 live flags from one checker were wrong (offers like "just say the word and I'll lock it in" read as claiming a
+ * booking; "Friday 9am is free" flagged over a fee), and each wrong flag cost a rewrite and changed a correct reply.
+ * Errors here keep the first checker's flags (the safe side).
+ */
+export async function confirmFlags(
+  provider: Provider,
+  input: { businessName: string; draft: string; evidence: string[]; customerSaid: string[]; assistantFacts?: string[]; record?: string },
+  flags: Unsupported[],
+): Promise<{ ok: true; agreed: Unsupported[]; costUsd?: number; inputTokens?: number; outputTokens?: number } | { ok: false; error: string }> {
+  const messages: ChatMessage[] = [
+    {
+      role: "system",
+      content: [
+        `Another checker read a reply an assistant wrote for ${input.businessName} and flagged parts of it as not supported by the business's evidence. You give a second opinion on each flag, so a correct reply isn't changed for nothing.`,
+        `Agree only if, for that exact part: the EVIDENCE contradicts it; or it states a specific business fact (a price, a fee, what's included, something free, a service, availability, a policy, a promise) that nothing in the EVIDENCE gives; or it says something HAS ALREADY BEEN DONE (booked, moved, cancelled, accepted, asked, arranged) that the RECORD doesn't show.`,
+        `Disagree when it's an offer, a question, a condition or what will happen next ("say the word and I'll lock it in", "so we'd move it to Friday, does that work?", "I can ask the boss"); when it repeats or rewords the EVIDENCE, the RECORD or what the customer said; when it says something isn't done or isn't so; when the flag's reason is about something the part doesn't say; or when ASSISTANT FACTS cover it.`,
+        `Reply with JSON only: {"verdicts": [{"quote": "the flagged words", "agree": true or false, "why": "a few words"}]}, one per flag, in order.`,
+      ].join("\n"),
+    },
+    {
+      role: "user",
+      content: `ASSISTANT FACTS:\n${(input.assistantFacts ?? []).join("\n") || "(none)"}\n\nRECORD:\n${input.record ?? "(none)"}\n\nEVIDENCE:\n${input.evidence.map((e, i) => `[${i + 1}] ${e}`).join("\n") || "(none)"}\n\nCUSTOMER SAID:\n${input.customerSaid.join("\n") || "(nothing)"}\n\nREPLY:\n${input.draft}\n\nFLAGS TO JUDGE:\n${flags.map((f, i) => `${i + 1}. "${f.quote}" (flagged because: ${f.why})`).join("\n")}`,
+    },
+  ];
+  try {
+    const c = await completeRetrying(provider, messages);
+    const raw = c.message.content ?? "";
+    const parsed = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)) as { verdicts?: unknown };
+    if (!Array.isArray(parsed.verdicts)) return { ok: false, error: `unexpected output: ${raw.slice(0, 200)}` };
+    const v = parsed.verdicts as { quote?: unknown; agree?: unknown }[];
+    // By position, falling back to the quote: a verdict that isn't a clear "no" keeps the flag.
+    const agreed = flags.filter((f, i) => {
+      const x = v.find((y) => String(y?.quote ?? "").trim() === f.quote.trim()) ?? v[i];
+      return !x || x.agree !== false;
+    });
+    return { ok: true, agreed, costUsd: c.costUsd, inputTokens: c.usage.inputTokens, outputTokens: c.usage.outputTokens };
+  } catch (e) {
+    return { ok: false, error: String(e) };
+  }
+}
+
 async function completeRetrying(provider: Provider, messages: ChatMessage[]) {
   for (let i = 0; ; i++) {
     try {

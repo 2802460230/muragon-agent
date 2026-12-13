@@ -216,3 +216,80 @@ describe("when the claim checker runs", () => {
       expect(needsClaimCheck(t), t).toBe(true);
   });
 });
+
+describe("two fact-checkers side by side (11 Dec checker comparison: each missed what the other caught)", () => {
+  const replies = () => [
+    { text: "Hi, it's the Kestrel Lane AI assistant here. Someone will give you a ring shortly." },
+    { text: "Hi, it's the Kestrel Lane AI assistant here. I can ask the boss to give you a call, would that help?" },
+  ];
+  it("confirm mode (default): a flag is only acted on when the second checker agrees", async () => {
+    const ctx = await loadContext(new FixtureServiceM8Connector("fixtures/kestrel-lane"), pack);
+    const flag = '{"unsupported":[{"quote":"I can ask the boss to give you a call","why":"no call arranged in the record"}]}';
+    // Second checker disagrees: the reply goes out as written, with no rewrite.
+    let main = new FakeProvider([replies()[1]!]);
+    let first = new FakeProvider([{ text: flag }]);
+    let second = new FakeProvider([{ text: '{"verdicts":[{"quote":"I can ask the boss to give you a call","agree":false,"why":"an offer"}]}' }]);
+    (second as { model: string }).model = "second-checker";
+    let s = new Session(ctx, { id: "t", channel: "web", now: () => "2026-12-14T09:00", model: modelStep(main, { verifier: first, secondVerifier: second }) });
+    let r = await s.customer("Your guy never showed up yesterday");
+    expect(r!.text).toMatch(/ask the boss to give you a call/);
+    expect(main.seen).toHaveLength(1);
+    expect(s.events.filter((e) => e.kind === "claim_check").map((e) => e.kind === "claim_check" && [e.model, e.confirming ?? false, e.unsupported.length])).toEqual([["fake-model", false, 1], ["second-checker", true, 0]]);
+    // Second checker agrees: rewritten.
+    main = new FakeProvider(replies());
+    first = new FakeProvider([{ text: '{"unsupported":[{"quote":"Someone will give you a ring shortly.","why":"no call arranged"}]}' }, { text: '{"unsupported":[]}' }]);
+    second = new FakeProvider([{ text: '{"verdicts":[{"quote":"Someone will give you a ring shortly.","agree":true,"why":"says a call is arranged"}]}' }]);
+    (second as { model: string }).model = "second-checker";
+    s = new Session(ctx, { id: "t2", channel: "web", now: () => "2026-12-14T09:00", model: modelStep(main, { verifier: first, secondVerifier: second }) });
+    r = await s.customer("Your guy never showed up yesterday");
+    expect(r!.text).toMatch(/ask the boss to give you a call/);
+    expect(main.seen).toHaveLength(2);
+  });
+  it("confirm mode: nothing flagged means no second call; a second checker that fails keeps the first one's flags", async () => {
+    const ctx = await loadContext(new FixtureServiceM8Connector("fixtures/kestrel-lane"), pack);
+    const main = new FakeProvider(replies());
+    const first = new FakeProvider([{ text: '{"unsupported":[{"quote":"Someone will give you a ring shortly.","why":"no call arranged"}]}' }, { text: '{"unsupported":[]}' }]);
+    const second = new FakeProvider([{ text: "not json" }, { text: "still not json" }]);
+    (second as { model: string }).model = "second-checker";
+    const s = new Session(ctx, { id: "t", channel: "web", now: () => "2026-12-14T09:00", model: modelStep(main, { verifier: first, secondVerifier: second }) });
+    const r = await s.customer("Your guy never showed up yesterday");
+    expect(r!.text).toMatch(/ask the boss to give you a call/); // rewritten on the first checker's flag
+    expect(second.seen).toHaveLength(1); // only asked about the flagged reply, not the clean rewrite
+  });
+  it("either mode: a claim either checker flags gets rewritten", async () => {
+    const ctx = await loadContext(new FixtureServiceM8Connector("fixtures/kestrel-lane"), pack);
+    const main = new FakeProvider(replies());
+    const first = new FakeProvider([{ text: '{"unsupported":[]}' }, { text: '{"unsupported":[]}' }]);
+    const second = new FakeProvider([{ text: '{"unsupported":[{"quote":"Someone will give you a ring shortly.","why":"no call arranged in the record"}]}' }, { text: '{"unsupported":[]}' }]);
+    (second as { model: string }).model = "second-checker";
+    const s = new Session(ctx, { id: "t", channel: "web", now: () => "2026-12-14T09:00", model: modelStep(main, { verifier: first, secondVerifier: second, secondVerifierMode: "either" }) });
+    const r = await s.customer("Your guy never showed up yesterday");
+    expect(r!.text).toMatch(/ask the boss to give you a call/);
+    expect(s.events.filter((e) => e.kind === "claim_check").map((e) => e.kind === "claim_check" && e.model)).toEqual(["fake-model", "second-checker", "fake-model", "second-checker"]);
+  });
+  it("the second checker sits out when it is the model that wrote the reply", async () => {
+    const ctx = await loadContext(new FixtureServiceM8Connector("fixtures/kestrel-lane"), pack);
+    const main = new FakeProvider([replies()[1]!]);
+    const first = new FakeProvider([{ text: '{"unsupported":[]}' }]);
+    const second = new FakeProvider([]);
+    const s = new Session(ctx, { id: "t", channel: "web", now: () => "2026-12-14T09:00", model: modelStep(main, { verifier: first, secondVerifier: second }) });
+    await s.customer("Your guy never showed up yesterday");
+    expect(second.seen).toHaveLength(0);
+  });
+});
+
+describe("system messages go through the same two-checker path (13 Dec: most wrong flags were on confirmations)", () => {
+  it("a confirmation message's flag is only acted on when the second checker agrees", async () => {
+    const { messageWriter } = await import("../src/engine/loop");
+    const ctx = await loadContext(new FixtureServiceM8Connector("fixtures/kestrel-lane"), pack);
+    const writer = new FakeProvider([{ text: "So that's Friday 18 Dec, 9am to 11am. Say the word and I'll lock it in." }]);
+    const first = new FakeProvider([{ text: '{"unsupported":[{"quote":"Say the word and I\'ll lock it in.","why":"claims booked"}]}' }]);
+    const second = new FakeProvider([{ text: '{"verdicts":[{"quote":"Say the word and I\'ll lock it in.","agree":false,"why":"an offer"}]}' }]);
+    (second as { model: string }).model = "second-checker";
+    const s = new Session(ctx, { id: "m", channel: "web", now: () => "2026-12-14T09:00" });
+    const text = await messageWriter(writer, { verifier: first, secondVerifier: second })(s, { purpose: "Ask for their yes to Friday 18 Dec, 9am to 11am.", must: [], fallback: "Friday 18 Dec, 9am to 11am?" });
+    expect(text).toMatch(/Say the word and I'll lock it in/);
+    expect(writer.seen).toHaveLength(1); // not rewritten
+    expect(second.seen).toHaveLength(1);
+  });
+});

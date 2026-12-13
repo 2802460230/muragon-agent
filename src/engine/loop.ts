@@ -2,20 +2,31 @@ import { toolJsonSchemas } from "../contracts/tools";
 import { checkReply, type Violation } from "./checker";
 import type { ChatMessage, Provider } from "./provider";
 import { ProviderError } from "./provider";
-import { systemPrompt } from "./prompt";
+import { systemPrompt, systemPromptV2 } from "./prompt";
+import { resolveStage } from "./stages";
+import type { ToolName } from "../contracts/tools";
 import { missingFrom } from "./brief";
 import { config, proceduresText } from "./config";
 import { feeAmount, money, visitFeeLine } from "./context";
 import { handbookSection, hoursText } from "./prompt";
 import type { ModelStep, Session, Writer } from "./session";
 import { plainText } from "./style";
-import { verifyClaims } from "./verifier";
+import { confirmFlags, verifyClaims } from "./verifier";
+import { answeredBy } from "./provider";
 import { reviewReply, type Review } from "./reviewer";
 import { phraseReply } from "./phrasing";
 
 export type LoopOptions = {
   /** A second model that checks every reply for claims the evidence doesn't support. */
   verifier?: Provider;
+  /** A second fact-checker. Skipped when it is the model that wrote the reply. */
+  secondVerifier?: Provider;
+  /**
+   * How the second checker is used. "confirm" (default): it only judges the first checker's flags, and a reply is sent
+   * back only when both agree (13 Dec: most live flags were wrong, so this is about precision). "either": both check
+   * every reply and a claim either one flags is treated as flagged.
+   */
+  secondVerifierMode?: "confirm" | "either";
   /** If the verifier can't be reached: true hands the conversation to a person, false sends the reply (rule checks still ran). */
   verifierFailClosed?: boolean;
   /**
@@ -53,7 +64,7 @@ export function modelStep(provider: Provider, opts: LoopOptions = {}): ModelStep
   return async (session) => {
     let h = histories.get(session);
     if (!h) {
-      const prompt = systemPrompt(session.ctx, session.state.channel, session.now(), await session.ctx.connector.listExamples());
+      const prompt = await promptFor(session);
       h = { messages: [{ role: "system", content: prompt }], synced: 0, prompt };
       histories.set(session, h);
     }
@@ -65,6 +76,7 @@ export function modelStep(provider: Provider, opts: LoopOptions = {}): ModelStep
     await showKnown(session, h);
     while (session.notes.length) h.messages.push({ role: "user", content: session.notes.shift()! });
 
+    const v2 = session.engine === "v2";
     let rewrites = 0;
     let reviewed = false;
     // The reply the reviewer sent back, and where the redo started: if the redo still fails the code checks after its
@@ -75,7 +87,9 @@ export function modelStep(provider: Provider, opts: LoopOptions = {}): ModelStep
     const failed = new Map<string, unknown>();
     let repeats = 0;
     for (let round = 1; round <= MAX_ROUNDS; round++) {
-      const completion = await completeWithRetry(provider, h.messages, session, round);
+      // v2: the tools this step can use, worked out again each round (a price or times found this turn opens the next step).
+      const view = v2 ? resolveStage(session.ctx, session.state) : undefined;
+      const completion = await completeWithRetry(provider, h.messages, session, round, view ? toolJsonSchemas.filter((t) => view.tools.has(t.function.name)) : toolJsonSchemas);
       if (!completion) return fallback(session, "The model could not be reached");
       const msg = completion.message;
 
@@ -105,6 +119,13 @@ export function modelStep(provider: Provider, opts: LoopOptions = {}): ModelStep
             });
             continue;
           }
+          if (view && !view.tools.has(call.function.name as ToolName)) {
+            // Hidden at this step: it can't be right yet. Say what the step is instead of running it.
+            const next = view.threads.filter((t) => t.focus).map((t) => t.next).join("; ") || "find out what they need";
+            session.emit({ kind: "error", where: "loop", message: `Tool not available at this step: ${call.function.name}`, recovered: true });
+            h.messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify({ error: "not_available_now", note: `${call.function.name} can't be used at this step. Next step: ${next}.` }) });
+            continue;
+          }
           const out = await session.callTool(call.function.name, args, call.id);
           if (!out.ok) failed.set(key, out.result);
           h.messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(out.result) });
@@ -116,8 +137,8 @@ export function modelStep(provider: Provider, opts: LoopOptions = {}): ModelStep
             return { endedBy: out.endTurn };
           }
         }
-        // Just identified who this is: show their record before the model replies.
-        if (session.state.customerId !== customerBefore) await showKnown(session, h);
+        // Just identified who this is: show their record before the model replies. v2: where things stand may have moved.
+        if (v2 || session.state.customerId !== customerBefore) await showKnown(session, h);
         continue;
       }
 
@@ -133,7 +154,7 @@ export function modelStep(provider: Provider, opts: LoopOptions = {}): ModelStep
         // Voice: the writer rewords it, and its version must pass the same code checks or the assistant's words are used.
         // It rewords the whole message, introduction included, so a first message doesn't read like a form letter
         // (it must keep saying it's the AI assistant; the code check makes sure it does).
-        const phrased = await phrase(session, own);
+        const phrased = v2 ? undefined : await phrase(session, own);
         if (phrased) {
           const candidate = withIntro(session, phrased);
           const v = codeChecks(session, h, candidate);
@@ -142,7 +163,9 @@ export function modelStep(provider: Provider, opts: LoopOptions = {}): ModelStep
         }
         // The fact-checker and the reviewer read the same final text side by side.
         const checkFacts = opts.verifier && !session.state.lowEffort && needsClaimCheck(text);
-        const doReview = opts.reviewer && !reviewed && !session.state.lowEffort && !session.state.emergency;
+        // v2 reviews after the conversation instead (design doc): a mid-turn second opinion can push a correct reply to
+        // change, and it costs a model call on every reply.
+        const doReview = !v2 && opts.reviewer && !reviewed && !session.state.lowEffort && !session.state.emergency;
         if (doReview) reviewed = true;
         const [claims, r] = await Promise.all([checkFacts ? claimCheck(session, text) : undefined, doReview ? reviewDraft(session, text) : undefined]);
         review = r;
@@ -226,7 +249,7 @@ export function modelStep(provider: Provider, opts: LoopOptions = {}): ModelStep
   /** Claims the fact-checker can't find support for, judged against the evidence and the RECORD. "closed": unavailable and set to fail closed. */
   async function claimCheck(session: Session, t: string): Promise<{ quote: string; why: string }[] | "closed"> {
     const customerTexts = session.transcript.filter((x) => x.from === "customer").map((x) => x.text);
-    const v = await verifyClaims(opts.verifier!, {
+    const input = {
       businessName: session.ctx.business.name,
       draft: t,
       evidence: [
@@ -238,10 +261,8 @@ export function modelStep(provider: Provider, opts: LoopOptions = {}): ModelStep
       customerSaid: customerTexts,
       assistantFacts: assistantFacts(session),
       record: session.record(),
-    });
-    session.emit({ kind: "claim_check", model: opts.verifier!.model, ok: v.ok, unsupported: v.ok ? v.unsupported.map((u) => u.quote) : [], ...(v.ok ? {} : { error: v.error }), costUsd: v.costUsd ?? 0, inputTokens: v.inputTokens ?? 0, outputTokens: v.outputTokens ?? 0 });
-    if (!v.ok) return opts.verifierFailClosed ? "closed" : [];
-    return v.unsupported.filter((x) => !isQuestion(x.quote));
+    };
+    return runClaimChecks(session, input, opts, provider);
   }
 
   /** The reviewer's verdict on the final text (with a quick first stage, the main reviewer only sees what it flagged). */
@@ -334,6 +355,42 @@ export function modelStep(provider: Provider, opts: LoopOptions = {}): ModelStep
   }
 }
 
+type ClaimInput = Parameters<typeof verifyClaims>[1];
+/**
+ * The fact-check for a reply or an engine message. One checker, or two: in "confirm" mode (the default) the second only
+ * judges the first's flags and a part is sent back only when both agree; in "either" mode both check everything and
+ * either one's flag counts. A checker never checks its own model's work: the second sits out when it wrote the reply.
+ * Questions assert nothing, so they're never flags.
+ */
+async function runClaimChecks(session: Session, input: ClaimInput, opts: LoopOptions, writer: Provider): Promise<{ quote: string; why: string }[] | "closed"> {
+  const second = opts.secondVerifier && opts.secondVerifier.model !== answeredBy(writer) ? opts.secondVerifier : undefined;
+  const emit = (model: string, v: Awaited<ReturnType<typeof verifyClaims>>) =>
+    session.emit({ kind: "claim_check", model, ok: v.ok, unsupported: v.ok ? v.unsupported.map((u) => u.quote) : [], ...(v.ok ? {} : { error: v.error }), costUsd: v.costUsd ?? 0, inputTokens: v.inputTokens ?? 0, outputTokens: v.outputTokens ?? 0 });
+  const clean = (flagged: { quote: string; why: string }[]) => flagged.filter((x, i) => !isQuestion(x.quote) && flagged.findIndex((y) => y.quote === x.quote) === i);
+  if (second && (opts.secondVerifierMode ?? "confirm") === "confirm") {
+    const v = await verifyClaims(opts.verifier!, input);
+    emit(opts.verifier!.model, v);
+    if (!v.ok) return opts.verifierFailClosed ? "closed" : [];
+    const flags = clean(v.unsupported);
+    if (!flags.length) return [];
+    const c = await confirmFlags(second, input, flags);
+    session.emit({ kind: "claim_check", model: second.model, confirming: true, ok: c.ok, unsupported: c.ok ? c.agreed.map((u) => u.quote) : flags.map((u) => u.quote), ...(c.ok ? {} : { error: c.error }), costUsd: c.ok ? (c.costUsd ?? 0) : 0, inputTokens: c.ok ? (c.inputTokens ?? 0) : 0, outputTokens: c.ok ? (c.outputTokens ?? 0) : 0 });
+    return c.ok ? c.agreed : flags;
+  }
+  const checkers = [opts.verifier!, ...(second ? [second] : [])];
+  const results = await Promise.all(checkers.map((c) => verifyClaims(c, input)));
+  results.forEach((v, i) => emit(checkers[i]!.model, v));
+  const ok = results.filter((v) => v.ok);
+  if (!ok.length) return opts.verifierFailClosed ? "closed" : [];
+  return clean(ok.flatMap((v) => (v.ok ? v.unsupported : [])));
+}
+
+/** The system prompt for this conversation's engine. */
+async function promptFor(session: Session): Promise<string> {
+  const make = session.engine === "v2" ? systemPromptV2 : systemPrompt;
+  return make(session.ctx, session.state.channel, session.now(), await session.ctx.connector.listExamples());
+}
+
 async function completeWithRetry(p: Provider, messages: ChatMessage[], session: Session, attempt: number, tools: typeof toolJsonSchemas | [] = toolJsonSchemas) {
   for (let i = 0; i <= RETRIES; i++) {
     session.emit({ kind: "model_request", attempt, messages: messages.map(toTrace), tools, params: { model: p.model, ...p.params } });
@@ -361,17 +418,27 @@ async function completeWithRetry(p: Provider, messages: ChatMessage[], session: 
   return undefined;
 }
 
-/** The first message always says it's an AI assistant; the code adds it so the model never forgets. */
+/**
+ * The first message always says it's an AI assistant; the code adds it so the model never forgets. The v2 prompt tells
+ * the model the system opens its first message, so it shouldn't introduce itself; if it does anyway, its own
+ * self-introduction is dropped so the opener isn't said twice (13 Dec: 5 of 30 v2 openers had it twice, all with a
+ * name or "Yep," in front: "Casey, it's the X assistant here.", "Yep, X here.").
+ */
 export function withIntro(session: Session, text: string): string {
   if (!session.ctx.guardrails.aiIntro) return text;
   if (!text || session.state.agentMessages > 0 || /\b(automated|AI)\b/i.test(text)) return text;
-  const intro = `Hi, it's the ${session.ctx.business.name} AI assistant here.`;
-  // Drop the model's own greeting and self-introduction so the opener isn't said twice.
-  const rest = text
-    .replace(/^(hi|hey|hello|g'?day)( there)?[,!.]?\s*/i, "")
-    .replace(/^(it'?s|this is|i'?m)\s+(the\s+)?[^.!?]{0,60}\b(assistant|team)\b( here)?[.!,]?\s*/i, "")
-    // "it's <business> here." after the intro already named the business (11 Dec: the opener named it twice)
-    .replace(new RegExp(`^(it'?s|this is)\\s+(the\\s+)?${session.ctx.business.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}( team)?( here)?[.!,]?\\s*`, "i"), "");
+  const business = session.ctx.business.name;
+  const intro = `Hi, it's the ${business} AI assistant here.`;
+  const name = business.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // A sentence that only says who's writing. It has to end there, so a sentence that goes on to say more is kept.
+  const asAssistant = /^(?:it'?s|this is|i'?m|you'?ve got)\s+(?:the\s+)?[^.!?]{0,60}\b(?:assistant|team)(?:\s+here)?\s*[.!,]\s*/i;
+  const asBusiness = new RegExp(`^(?:(?:it'?s|this is|you'?ve got)\\s+)?(?:the\\s+)?${name}(?:\\s+(?:team|office))?(?:\\s+here\\s*[.!,]|\\s*[.!])\\s*`, "i");
+  const selfIntro = (t: string) => asAssistant.exec(t)?.[0] ?? asBusiness.exec(t)?.[0];
+  let rest = text.replace(/^(hi|hey|hello|g'?day)( there)?[,!.]?\s*/i, "");
+  const lead = /^[A-Z][\w']*[,!]\s+/.exec(rest)?.[0]; // a name or "Yep," in front of it
+  if (lead && selfIntro(rest.slice(lead.length))) rest = rest.slice(lead.length);
+  const own = selfIntro(rest);
+  if (own) rest = rest.slice(own.length);
   return rest ? `${intro} ${rest}` : intro;
 }
 
@@ -382,7 +449,7 @@ export function withIntro(session: Session, text: string): string {
  */
 export function messageWriter(provider: Provider, opts: LoopOptions = {}): Writer {
   return async (session, brief) => {
-    const prompt = systemPrompt(session.ctx, session.state.channel, session.now(), await session.ctx.connector.listExamples());
+    const prompt = await promptFor(session);
     const known = await session.knownDetails();
     const messages: ChatMessage[] = [
       { role: "system", content: prompt },
@@ -414,22 +481,29 @@ export function messageWriter(provider: Provider, opts: LoopOptions = {}): Write
               agentTexts: session.transcript.filter((t) => t.from === "agent").map((t) => t.text),
               customerTexts: session.transcript.filter((t) => t.from === "customer").map((t) => t.text),
             }).filter((v) => !(brief.done && v.rule === "no_false_booking_claim")),
+            // Something already done is told, not asked about: a question in it is the first sign it asks for a yes
+            // again or sounds pending. Code catches it before the reviewer (which judges the same, and more) runs.
+            ...(brief.done && /\?/.test(text) ? [{ rule: "done_asks", detail: "This has already happened: tell them it's done without asking them anything" }] : []),
           ]
         : [{ rule: "empty_reply", detail: "The message was empty" }];
       if (!violations.length && opts.verifier && needsClaimCheck(text)) {
-        const v = await verifyClaims(opts.verifier, {
-          businessName: session.ctx.business.name,
-          draft: text,
-          evidence: [
-            ...(brief.done ? [`JUST DONE IN THE SYSTEM (this is the latest state and replaces anything older below): ${brief.purpose}`] : []),
-            `what this message is for: ${brief.purpose}`,
-            `facts for this message: ${brief.fallback}`, `what we know about this conversation: ${known}`, ...(await businessEvidence(session)), ...session.state.facts.evidence],
-          customerSaid: session.transcript.filter((t) => t.from === "customer").map((t) => t.text),
-          assistantFacts: assistantFacts(session),
-          record: session.record(),
-        });
-        session.emit({ kind: "claim_check", model: opts.verifier.model, ok: v.ok, unsupported: v.ok ? v.unsupported.map((u) => u.quote) : [], ...(v.ok ? {} : { error: v.error }), costUsd: v.costUsd ?? 0, inputTokens: v.inputTokens ?? 0, outputTokens: v.outputTokens ?? 0 });
-        if (v.ok) for (const u of v.unsupported.filter((x) => !isQuestion(x.quote))) violations.push({ rule: "no_unsupported_claim", detail: `"${u.quote}": ${u.why}` });
+        const flags = await runClaimChecks(
+          session,
+          {
+            businessName: session.ctx.business.name,
+            draft: text,
+            evidence: [
+              ...(brief.done ? [`JUST DONE IN THE SYSTEM (this is the latest state and replaces anything older below): ${brief.purpose}`] : []),
+              `what this message is for: ${brief.purpose}`,
+              `facts for this message: ${brief.fallback}`, `what we know about this conversation: ${known}`, ...(await businessEvidence(session)), ...session.state.facts.evidence],
+            customerSaid: session.transcript.filter((t) => t.from === "customer").map((t) => t.text),
+            assistantFacts: assistantFacts(session),
+            record: session.record(),
+          },
+          { ...opts, verifierFailClosed: false },
+          provider,
+        );
+        if (flags !== "closed") for (const u of flags) violations.push({ rule: "no_unsupported_claim", detail: `"${u.quote}": ${u.why}` });
       }
       // A message about something just done is read by the reviewer against its job and the RECORD: it has to say it's
       // done, not ask for a yes again or make it sound pending. (A model judges this, not a word list.)
@@ -445,7 +519,7 @@ export function messageWriter(provider: Provider, opts: LoopOptions = {}): Write
           record: session.record(),
           purpose: brief.purpose,
         });
-        session.emit({ kind: "reply_review", model: opts.reviewer.model, stage: "precise", ok: r.ok, ...(r.ok && r.problem ? { problem: r.problem } : {}), ...(r.ok && r.rejected ? { rejected: r.rejected } : {}), ...(!r.ok ? { error: r.error } : {}), costUsd: r.costUsd, inputTokens: r.inputTokens, outputTokens: r.outputTokens, latencyMs: Date.now() - started });
+        session.emit({ kind: "reply_review", model: opts.reviewer.model, stage: "precise", ok: r.ok, ...(r.ok && r.problem ? { problem: r.problem } : {}), ...(r.ok && r.rejected ? { rejected: r.rejected } : {}), ...(r.ok && r.host ? { host: r.host } : {}), ...(!r.ok ? { error: r.error } : {}), costUsd: r.costUsd, inputTokens: r.inputTokens, outputTokens: r.outputTokens, latencyMs: Date.now() - started });
         if (r.ok && r.problem) violations.push({ rule: "review", detail: r.problem });
       }
       session.emit({ kind: "output_check", attempt, passed: violations.length === 0, violations });

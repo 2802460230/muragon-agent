@@ -13,6 +13,8 @@ export type Completion = {
   usage: { inputTokens: number; outputTokens: number; cachedInputTokens: number };
   costUsd: number;
   latencyMs: number;
+  /** Which host served it, when the API says (OpenRouter does). */
+  host?: string;
 };
 
 export interface Provider {
@@ -62,6 +64,7 @@ export class OpenAICompatibleProvider implements Provider {
     const body = (await res.json()) as {
       choices: { message: { content: string | null; tool_calls?: ToolCall[] }; finish_reason: string }[];
       usage?: { prompt_tokens?: number; completion_tokens?: number; prompt_tokens_details?: { cached_tokens?: number }; cost?: number };
+      provider?: string;
     };
     const choice = body.choices[0];
     if (!choice) throw new ProviderError(0, "no choices in response");
@@ -77,6 +80,7 @@ export class OpenAICompatibleProvider implements Provider {
       usage: { inputTokens, outputTokens, cachedInputTokens },
       costUsd,
       latencyMs: Date.now() - started,
+      ...(typeof body.provider === "string" && body.provider ? { host: body.provider } : {}),
     };
   }
 }
@@ -119,15 +123,23 @@ export function providerFromEnv(env: NodeJS.ProcessEnv = process.env): OpenAICom
 
 /**
  * OpenRouter only: which hosts to use, in order (e.g. "groq,cerebras"), never hosts that keep or train on data.
- * Without it OpenRouter picks the cheapest host, which can be much slower.
+ * Without it OpenRouter picks the cheapest host, which can be much slower. `sort` ("latency" or "throughput") asks
+ * OpenRouter for the fastest no-training host it has measured instead: same model, different host.
  */
-function routing(baseUrl: string, hosts: string | undefined): Record<string, unknown> {
+function routing(baseUrl: string, hosts: string | undefined, sort?: string): Record<string, unknown> {
   // Other APIs (Groq direct, OpenAI) don't know this field and may reject the request.
   if (!/openrouter\.ai/i.test(baseUrl)) return {};
   // Customer messages never go to a host that keeps or trains on data, whichever model or host is used.
   // usage.include asks OpenRouter to report the actual charge, so costs are measured, not estimated.
   const order = (hosts ?? "").split(",").map((h) => h.trim()).filter(Boolean);
-  return { provider: { ...(order.length ? { order, allow_fallbacks: true } : {}), data_collection: "deny" }, usage: { include: true } };
+  const by = hostSort(sort);
+  return { provider: { ...(order.length ? { order, allow_fallbacks: true } : {}), ...(by ? { sort: by } : {}), data_collection: "deny" }, usage: { include: true } };
+}
+
+/** A *_SORT setting: "latency", "throughput" or "price"; anything else is ignored. */
+export function hostSort(v: string | undefined): "latency" | "throughput" | "price" | undefined {
+  const s = (v ?? "").trim().toLowerCase();
+  return s === "latency" || s === "throughput" || s === "price" ? s : undefined;
 }
 
 /**
@@ -171,7 +183,7 @@ export function verifierFromEnv(env: NodeJS.ProcessEnv = process.env): OpenAICom
     apiKey,
     model: env.VERIFIER_MODEL || "openai/gpt-oss-20b",
     price: { input: Number(env.VERIFIER_PRICE_INPUT ?? 0.17), output: Number(env.VERIFIER_PRICE_OUTPUT ?? 0.36), cachedDiscount: 0.5 },
-    params: { temperature: 0, response_format: { type: "json_object" }, reasoning_effort: env.VERIFIER_REASONING_EFFORT ?? "low", ...routing(baseUrl, hostsFor(env.VERIFIER_MODEL || "openai/gpt-oss-20b", env.VERIFIER_HOSTS, env)) },
+    params: { temperature: 0, response_format: { type: "json_object" }, reasoning_effort: env.VERIFIER_REASONING_EFFORT ?? "low", ...routing(baseUrl, hostsFor(env.VERIFIER_MODEL || "openai/gpt-oss-20b", env.VERIFIER_HOSTS, env), env.VERIFIER_SORT) },
   });
 }
 
@@ -195,7 +207,7 @@ export function judgeFromEnv(prefix: "REVIEWER" | "QUICK_REVIEWER" | "GRADER", e
     price: { input: Number(env[`${prefix}_PRICE_INPUT`] ?? 1), output: Number(env[`${prefix}_PRICE_OUTPUT`] ?? 3), cachedDiscount: 0.5 },
     // Reviewers sit in front of a customer reply, so they get a hard time limit; the grader only runs in tests.
     timeoutMs: Number(env[`${prefix}_TIMEOUT_MS`] ?? (prefix === "GRADER" ? 120_000 : prefix === "QUICK_REVIEWER" ? 4_000 : 8_000)),
-    params: { temperature: 0, ...(effort ? { reasoning_effort: effort } : {}), ...routing(baseUrl, hostsFor(model, env[`${prefix}_HOSTS`], env)) },
+    params: { temperature: 0, ...(effort ? { reasoning_effort: effort } : {}), ...routing(baseUrl, hostsFor(model, env[`${prefix}_HOSTS`], env), env[`${prefix}_SORT`]) },
   });
 }
 
@@ -239,4 +251,109 @@ export function providerFor(spec: string, env: NodeJS.ProcessEnv = process.env):
   const [model, effort] = spec.split("@");
   const own = /gpt-oss/i.test(model!);
   return providerFromEnv({ ...env, LLM_MODEL: model!, LLM_REASONING_EFFORT: effort ?? (own ? env.LLM_REASONING_EFFORT ?? "" : "") });
+}
+
+/**
+ * Two models for one seat: the primary answers unless it errors, times out or is rate-limited, then the fallback
+ * answers that same call. After two failures in a row the primary rests for a minute (the fallback goes first), then
+ * gets tried again. Errors that asking again can't fix (a bad request) are thrown, not passed to the fallback.
+ * `lastModel` says which model answered the latest call, so a checker never checks its own model's work.
+ */
+export class FailoverProvider implements Provider {
+  readonly name: string;
+  readonly model: string;
+  readonly params: Record<string, unknown>;
+  lastModel: string;
+  private failures = 0;
+  private restUntil = 0;
+
+  constructor(
+    readonly primary: Provider,
+    readonly fallback: Provider,
+    private opts: { restMs?: number; now?: () => number } = {},
+  ) {
+    this.name = primary.name;
+    this.model = primary.model;
+    this.params = primary.params;
+    this.lastModel = primary.model;
+  }
+
+  async complete(messages: ChatMessage[], tools: unknown[]): Promise<Completion> {
+    const now = this.opts.now ?? Date.now;
+    const order = now() < this.restUntil ? [this.fallback, this.primary] : [this.primary, this.fallback];
+    let last: unknown;
+    for (const p of order) {
+      try {
+        const c = await p.complete(messages, tools);
+        if (p === this.primary) this.failures = 0;
+        this.lastModel = p.model;
+        return c;
+      } catch (e) {
+        last = e;
+        if (e instanceof ProviderError && !e.retryable) throw e;
+        if (p === this.primary && ++this.failures >= 2) this.restUntil = now() + (this.opts.restMs ?? 60_000);
+      }
+    }
+    throw last instanceof ProviderError ? last : new ProviderError(0, String(last));
+  }
+}
+
+/** The fallback model for a seat: PREFIX_FALLBACK_MODEL ("off" for none). On OpenRouter it defaults to Claude Haiku 5.5. */
+export function withFallback<P extends OpenAICompatibleProvider>(primary: P, prefix: "LLM" | "VERIFIER" | "READER" | "REVIEWER", env: NodeJS.ProcessEnv = process.env): Provider {
+  const spec = env[`${prefix}_FALLBACK_MODEL`];
+  const base = env[`${prefix === "LLM" ? "LLM" : prefix}_BASE_URL`] ?? env.LLM_BASE_URL ?? "";
+  const model = spec ?? (/openrouter\.ai/i.test(base) ? "anthropic/claude-haiku-5.5" : "");
+  if (!model || model.toLowerCase() === "off" || model === primary.model) return primary;
+  const [id, effort] = model.split("@");
+  const fb = new OpenAICompatibleProvider({
+    name: primary.name,
+    baseUrl: base,
+    apiKey: env[`${prefix}_API_KEY`] ?? env.LLM_API_KEY ?? env.GROQ_API_KEY ?? "",
+    model: id!,
+    price: { input: 1, output: 5, cachedDiscount: 0.1 },
+    params: { ...primary.params, ...(effort ? { reasoning_effort: effort } : {}), ...routing(base, hostsFor(id!, undefined, env)) },
+  });
+  return new FailoverProvider(primary, fb);
+}
+
+/** The model that answered a seat's latest call (the fallback's, if it stepped in). */
+export const answeredBy = (p: Provider): string => (p instanceof FailoverProvider ? p.lastModel : p.model);
+
+/**
+ * A second fact-checker that runs beside the first (SECOND_VERIFIER_MODEL, e.g. anthropic/claude-haiku-5.5; unset or
+ * "off" for none). Different models miss different things (11 Dec checker comparison): either one can flag a claim.
+ */
+/**
+ * The yes-check model (CONFIRM_MODEL): decides whether a reply that isn't a plain "yes" agrees to the pending proposal.
+ * Unset, the fact-checker's model does it. 13 Dec live check: both gpt-oss-20b and qwen4-35b-a3b let no false yes
+ * through the gate; on its own Qwen had none either, 20b had 3 (on a time the code checks first).
+ */
+export function confirmerFromEnv(env: NodeJS.ProcessEnv = process.env): OpenAICompatibleProvider | undefined {
+  const model = env.CONFIRM_MODEL;
+  if (!model || model.toLowerCase() === "off") return undefined;
+  return verifierFromEnv({ ...env, VERIFIER_MODEL: model, VERIFIER_HOSTS: env.CONFIRM_HOSTS, VERIFIER_SORT: env.CONFIRM_SORT, VERIFIER_REASONING_EFFORT: env.CONFIRM_REASONING_EFFORT ?? "low" });
+}
+
+export function secondVerifierFromEnv(env: NodeJS.ProcessEnv = process.env): OpenAICompatibleProvider | undefined {
+  const model = env.SECOND_VERIFIER_MODEL;
+  if (!model || model.toLowerCase() === "off") return undefined;
+  return verifierFromEnv({ ...env, VERIFIER_MODEL: model, VERIFIER_HOSTS: env.SECOND_VERIFIER_HOSTS ?? "", VERIFIER_SORT: env.SECOND_VERIFIER_SORT, VERIFIER_REASONING_EFFORT: env.SECOND_VERIFIER_REASONING_EFFORT ?? "low" });
+}
+
+/**
+ * v2's per-message readers: the reader (READER_MODEL), the hazard check (HAZARD_MODEL) and the input check
+ * (INPUT_MODEL). On when ENGINE=v2 or READER_MODEL is set; any of them can be "off". Defaults are the 13 Dec live
+ * results: qwen4-35b-a3b reads (96.9% of details right, no false yes; gpt-oss-20b 94.3% and 3 false yeses), gpt-oss-20b
+ * checks hazards and input (no mistakes for either model; 20b is twice as fast). Same key, URL and JSON settings as the
+ * fact-checker; failures are non-fatal (the turn goes on without them).
+ */
+export function readersFromEnv(env: NodeJS.ProcessEnv = process.env): { reader?: Provider; hazardChecker?: Provider; inputChecker?: Provider } {
+  if (env.ENGINE !== "v2" && !env.READER_MODEL) return {};
+  const make = (prefix: "READER" | "HAZARD" | "INPUT", fallback: string) => {
+    const model = env[`${prefix}_MODEL`] || fallback;
+    if (model.toLowerCase() === "off") return undefined;
+    return verifierFromEnv({ ...env, VERIFIER_MODEL: model, VERIFIER_HOSTS: env[`${prefix}_HOSTS`], VERIFIER_SORT: env[`${prefix}_SORT`], VERIFIER_REASONING_EFFORT: env[`${prefix}_REASONING_EFFORT`] ?? "low" });
+  };
+  const reader = make("READER", "qwen/qwen4-35b-a3b"), hazardChecker = make("HAZARD", "openai/gpt-oss-20b"), inputChecker = make("INPUT", "openai/gpt-oss-20b");
+  return { ...(reader ? { reader } : {}), ...(hazardChecker ? { hazardChecker } : {}), ...(inputChecker ? { inputChecker } : {}) };
 }
