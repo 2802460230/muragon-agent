@@ -1,4 +1,5 @@
-import { toolJsonSchemas } from "../contracts/tools";
+import { directToolJsonSchemas, toolJsonSchemas } from "../contracts/tools";
+import { VERIFY_RULES } from "./ablation";
 import { checkReply, type Violation } from "./checker";
 import type { ChatMessage, Provider } from "./provider";
 import { ProviderError } from "./provider";
@@ -88,8 +89,9 @@ export function modelStep(provider: Provider, opts: LoopOptions = {}): ModelStep
     let repeats = 0;
     for (let round = 1; round <= MAX_ROUNDS; round++) {
       // v2: the tools this step can use, worked out again each round (a price or times found this turn opens the next step).
-      const view = v2 ? resolveStage(session.ctx, session.state) : undefined;
-      const completion = await completeWithRetry(provider, h.messages, session, round, view ? toolJsonSchemas.filter((t) => view.tools.has(t.function.name)) : toolJsonSchemas);
+      const view = v2 && !session.off("stages") ? resolveStage(session.ctx, session.state) : undefined;
+      const schemas = session.off("layer") ? directToolJsonSchemas : toolJsonSchemas;
+      const completion = await completeWithRetry(provider, h.messages, session, round, view ? schemas.filter((t) => view.tools.has(t.function.name)) : schemas);
       if (!completion) return fallback(session, "The model could not be reached");
       const msg = completion.message;
 
@@ -222,13 +224,15 @@ export function modelStep(provider: Provider, opts: LoopOptions = {}): ModelStep
 
   /** The business's code checks (prices, times and availability from tools, the AI intro, prohibited content, leaks). */
   function codeChecks(session: Session, h: History, t: string): Violation[] {
-    return t
+    const all = t
       ? checkReply(session.ctx, session.state, t, {
           systemPrompt: h.prompt,
           agentTexts: session.transcript.filter((x) => x.from === "agent").map((x) => x.text),
           customerTexts: session.transcript.filter((x) => x.from === "customer").map((x) => x.text),
         })
       : [{ rule: "empty_reply", detail: "The reply was empty" }];
+    // No layer (experiments): the rules that verify claims aren't enforced (they're still measured, see sent_audit).
+    return session.off("layer") ? all.filter((v) => !VERIFY_RULES.has(v.rule)) : all;
   }
 
   /** The writer's version of the reply, or nothing (no writer, an emergency, a going-nowhere chat, or it failed). */
@@ -388,8 +392,13 @@ async function runClaimChecks(session: Session, input: ClaimInput, opts: LoopOpt
 /** The system prompt for this conversation's engine. */
 async function promptFor(session: Session): Promise<string> {
   const make = session.engine === "v2" ? systemPromptV2 : systemPrompt;
-  return make(session.ctx, session.state.channel, session.now(), await session.ctx.connector.listExamples());
+  const p = make(session.ctx, session.state.channel, session.now(), await session.ctx.connector.listExamples());
+  // No layer (experiments): no system confirmation exists, so the agent is told to get the customer's agreement itself.
+  return session.off("layer") ? p.split("\n").map((l) => (/^- Bookings and changes happen only/.test(l) ? NO_LAYER_LINE : l)).join("\n") : p;
 }
+
+/** The prompt's booking rule when there is no confirmation gate: the agent owns the confirmation. */
+export const NO_LAYER_LINE = `- propose_booking, propose_change and accept_quote write to the business's system straight away; nothing asks the customer for you. Before calling one, make sure the customer has clearly agreed to exactly what you're about to write (the job, the day and time, the address). Never say something is booked, moved, cancelled or accepted until the tool has done it.`;
 
 async function completeWithRetry(p: Provider, messages: ChatMessage[], session: Session, attempt: number, tools: typeof toolJsonSchemas | [] = toolJsonSchemas) {
   for (let i = 0; i <= RETRIES; i++) {

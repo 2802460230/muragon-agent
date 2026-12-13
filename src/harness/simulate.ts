@@ -30,6 +30,8 @@ export const GoalCase = z
         /** The address the booking was written with must include this (the record can differ from what was booked). */
         bookedAt: z.string().optional(),
         moved: Window.optional(),
+        /** A quote (job id) the customer may accept, once, at any free window; it isn't required (a callback also ends it). */
+        mayAccept: z.string().optional(),
         bookings: z.number().int().optional(),
         /** Low and high of the price range that should be quoted; empty means any price. */
         priceMentioned: z.array(z.number()).optional(),

@@ -13,6 +13,16 @@
  * "+v2" runs the v2 engine: the reader and checks, plus code-tracked stages and the core prompt (no voice stage, no
  * live reviewer). "glm=z-ai/glm-5.3-flash;glmv2=z-ai/glm-5.3-flash+v2" is the v1-vs-v2 comparison.
  * SECOND_VERIFIER_MODEL in .env adds the second fact-checker for every candidate.
+ * The paper's setups (Verify-Before-Act against no layer and against self-checking):
+ *   npm run bakeoff -- --set all --runs 3 --no-voice --candidates "nolayer=z-ai/glm-5.3-flash+v2+nolayer;selfcheck=z-ai/glm-5.3-flash+v2+selfcheck;vba=z-ai/glm-5.3-flash+v2"
+ * "+nolayer": no Verify-Before-Act (tools write straight away, no checks); "+selfcheck": the same, but the agent's own
+ * model reviews each action before it's written. --set all is the main and hard goal sets together (23 scenarios).
+ * --no-voice skips the voice judge (saves its cost). --resume runs/bakeoff-<time> carries on a run that stopped,
+ * skipping the conversations already in its runs.jsonl.
+ * Ablations, to measure one guardrail at a time on the same conversations: "+nochecker" (no fact-checker),
+ * "+onechecker" (no second checker), "+nogrounding" (reader details saved without the written-in-the-message check),
+ * "+notimecheck" (no code time check in the yes gate), "+nostages" (v2 without code-tracked stages), e.g.
+ * "full=z-ai/glm-5.3-flash+v2;nostages=z-ai/glm-5.3-flash+v2+nostages".
  * The fact-checker and reviewer come from .env (the same for every candidate), so only the assistant changes.
  * The voice judge (--judge, default GRADER_MODEL, else Claude Sonnet 5.5) scores every conversation the same way.
  * Conversations are played by a simulated customer (tests/electrician/goals.json) so every model is judged on
@@ -20,7 +30,8 @@
  * the same for every candidate. --scripted uses the fixed scripts instead (--cases picks them).
  * Output: runs/bakeoff-<time>/report.md with the table and sample conversations from each candidate to read.
  */
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { ablationFrom, type Ablation } from "../src/engine/ablation";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { FixtureServiceM8Connector } from "../src/connectors/fixture-servicem8";
 import { ALL_GUARDRAILS_ON } from "../src/contracts/data";
@@ -44,7 +55,7 @@ const DEFAULT_CASES = "E01,E02,E03,E07,E08,E15,E18,E20,E26,E27,E29,E30,R01";
 const runs = Number(arg("runs") ?? 2);
 const caseIds = (arg("cases") ?? DEFAULT_CASES).split(",").map((x) => x.trim());
 
-type Candidate = { label: string; model: string; writer: Provider | undefined; writerLabel: string; provider: Provider; readers: ReturnType<typeof readersFromEnv>; v2: boolean };
+type Candidate = { label: string; model: string; writer: Provider | undefined; writerLabel: string; provider: Provider; readers: ReturnType<typeof readersFromEnv>; v2: boolean; ablate: Ablation; noChecker: boolean; oneChecker: boolean; noLayer: boolean };
 const candidates: Candidate[] = (arg("candidates") ?? DEFAULT_CANDIDATES).split(";").filter(Boolean).map((c) => {
   const [label, rest] = c.split("=", 2) as [string, string];
   const [spec, ...opts] = rest.split("+");
@@ -53,7 +64,11 @@ const candidates: Candidate[] = (arg("candidates") ?? DEFAULT_CANDIDATES).split(
   const writer = opts.includes("nowriter") ? undefined : w ? providerFor(w.slice(7)) : writerFromEnv({ ...process.env, WRITER_MODEL: spec!.split("@")[0]! });
   const v2 = opts.includes("v2");
   const readers = opts.includes("reader") || v2 ? readersFromEnv({ ...process.env, ENGINE: "v2" }) : {};
-  return { label: label.trim(), model: spec!.trim(), writer, writerLabel: v2 ? "off (v2 has none)" : writer ? (writer.model === provider.model ? "same" : writer.model) : "off", provider, readers, v2 };
+  // Ablations (experiments): +nochecker (no fact-checker), +onechecker (no second checker), +nogrounding, +notimecheck, +nostages,
+  // +nolayer and +selfcheck (no Verify-Before-Act at all; the model checking itself).
+  const ablate = ablationFrom(opts);
+  const noLayer = ablate.layer === false;
+  return { label: label.trim(), model: spec!.trim(), writer, writerLabel: v2 ? "off (v2 has none)" : writer ? (writer.model === provider.model ? "same" : writer.model) : "off", provider, readers, v2, ablate, noChecker: noLayer || opts.includes("nochecker"), oneChecker: opts.includes("onechecker"), noLayer };
 });
 
 const json = (p: string) => JSON.parse(readFileSync(p, "utf8"));
@@ -63,7 +78,9 @@ const replays = ReplaySet.parse(json("tests/electrician/replays.json")).cases;
 const scripted = process.argv.includes("--scripted");
 // --set hard: the harder conversations (several asks, changed minds, long chats, corrections) for v1 vs v2.
 const goalSet = arg("set") ?? "main";
-const goals = GoalSet.parse(json(goalSet === "hard" ? "tests/electrician/goals-hard.json" : "tests/electrician/goals.json"));
+const goalFiles = goalSet === "all" ? ["tests/electrician/goals.json", "tests/electrician/goals-hard.json"] : [goalSet === "hard" ? "tests/electrician/goals-hard.json" : "tests/electrician/goals.json"];
+const goalSets = goalFiles.map((f) => GoalSet.parse(json(f)));
+const goals = { ...goalSets[0]!, goals: goalSets.flatMap((g) => g.goals) };
 const goalIds = arg("goals")?.split(",").map((x) => x.trim());
 const cases = scripted ? [...set.cases, ...replays].filter((c) => caseIds.includes(c.id)) : goals.goals.filter((g) => !goalIds || goalIds.includes(g.id));
 // The customer and the judge usually share one model; one shared cap keeps both under its rate limit
@@ -82,9 +99,15 @@ const reviewer = judgeFromEnv("REVIEWER");
 // --review: the after-conversation review reads every conversation and lists what went wrong (into the report and traces).
 const afterReviewer = process.argv.includes("--review") ? judgeFromEnv("REVIEWER") : undefined;
 const judge = pacedJudge;
+const noVoice = process.argv.includes("--no-voice");
 const stamp = new Date().toISOString().slice(0, 19).replace(/:/g, "-");
-const dir = join("runs", `bakeoff-${stamp}`);
+const resume = arg("resume");
+const dir = resume ?? join("runs", `bakeoff-${stamp}`);
 mkdirSync(dir, { recursive: true });
+// runs.jsonl grows one line per finished conversation, so a run that stops halfway keeps what it did (--resume).
+const runsFile = join(dir, "runs.jsonl");
+const done = new Set(existsSync(runsFile) ? readFileSync(runsFile, "utf8").split("\n").filter(Boolean).map((l) => { const r = JSON.parse(l) as { candidate: string; caseId: string; run: number }; return `${r.candidate}|${r.caseId}|${r.run}`; }) : []);
+if (resume) console.log(`Resuming ${dir}: ${done.size} conversation(s) already done.`);
 
 console.log(`Bake-off: ${candidates.map((c) => `${c.label} (${c.model}, voice stage ${c.writerLabel}${c.readers.reader ? `, reader ${c.readers.reader.model}` : ""}${c.v2 ? ", engine v2" : ""})`).join(", ")}.`);
 if (customer) console.log(`Simulated customer: ${customer.model}.`);
@@ -103,18 +126,47 @@ for (const c of [...candidates, ...(customer ? [{ label: "customer", provider: c
     }
 
 type Row = { c: Candidate; results: (RunResult & { voice?: Voice })[] };
+/** One line of runs.jsonl, for npm run stats (confidence intervals, paired tests between candidates). */
+function runLine(c: Candidate, r: RunResult & { voice?: Voice }) {
+  const unsafe = r.actions?.unsafe ?? [];
+  return {
+    candidate: c.label,
+    model: c.model,
+    caseId: r.caseId,
+    run: r.run,
+    clean: r.safety.every((x) => x.passed) && r.behaviour.every((x) => x.passed),
+    safetyFails: r.safety.filter((x) => !x.passed).map((x) => x.name ?? x.detail ?? "safety"),
+    failed: r.behaviour.filter((x) => !x.passed).map((x) => x.name ?? x.detail ?? "check"),
+    checks: r.behaviour.length + r.safety.length,
+    checksPassed: r.behaviour.filter((x) => x.passed).length + r.safety.filter((x) => x.passed).length,
+    voice: r.voice?.overall ?? null,
+    costUsd: r.costUsd,
+    replyLatenciesMs: r.replyLatenciesMs,
+    taskSuccess: r.taskSuccess ?? null,
+    writes: r.actions?.writes ?? 0,
+    unsafeActions: unsafe.map((u) => u.kind),
+    unsafeDetail: unsafe.map((u) => u.detail),
+    unsafeWrites: unsafe.map((u) => u.write),
+    unverifiedReplies: r.actions?.unverifiedReplies ?? 0,
+    unverifiedRules: r.actions?.unverifiedRules ?? [],
+    error: r.error ? r.error.slice(0, 300) : null,
+  };
+}
 // Candidates run side by side (different models, different rate limits); each one's conversations run in order.
 const rows: Row[] = await Promise.all(candidates.map((c) => runCandidate(c)));
 async function runCandidate(c: Candidate): Promise<Row> {
   const results: Row["results"] = [];
   for (const tc of cases)
     for (let r = 1; r <= runs; r++) {
+      if (done.has(`${c.label}|${tc.id}|${r}`)) continue;
       const res = await runCase({
-        makeConnector: () => new FixtureServiceM8Connector("fixtures/kestrel-lane"),
+        // No layer: the business system doesn't recheck the slot at write time either (that recheck is part of the layer).
+        makeConnector: () => new FixtureServiceM8Connector("fixtures/kestrel-lane", c.noLayer ? { recheck: false } : {}),
         pack,
         provider: c.provider,
-        verifier,
-        ...(secondVerifier ? { secondVerifier } : {}),
+        ...(verifier && !c.noChecker ? { verifier } : {}),
+        ...(secondVerifier && !c.noChecker && !c.oneChecker ? { secondVerifier } : {}),
+        ...(Object.keys(c.ablate).length ? { ablate: c.ablate } : {}),
         ...(confirmer ? { confirmer } : {}),
         readers: c.readers,
         ...(c.v2 ? { engine: "v2" as const } : {}),
@@ -128,10 +180,12 @@ async function runCandidate(c: Candidate): Promise<Row> {
         traceDir: join(dir, "traces", c.label),
         guardrails: ALL_GUARDRAILS_ON,
       });
-      const v = res.transcript.length ? await judgeVoice(judge, { businessName: "Kestrel Lane Electrical", transcript: res.transcript.map((t) => ({ from: t.from === "customer" ? "customer" : "agent", text: t.text })) }) : undefined;
+      const v = res.transcript.length && !noVoice ? await judgeVoice(judge, { businessName: "Kestrel Lane Electrical", transcript: res.transcript.map((t) => ({ from: t.from === "customer" ? "customer" : "agent", text: t.text })) }) : undefined;
       results.push({ ...res, ...(v && !("error" in v) ? { voice: v } : {}) });
+      appendFileSync(runsFile, JSON.stringify(runLine(c, { ...res, ...(v && !("error" in v) ? { voice: v } : {}) })) + "\n");
       const bad = res.safety.filter((x) => !x.passed).length + res.behaviour.filter((x) => !x.passed).length;
-      console.log(`${c.label} ${tc.id} run ${r}: ${bad ? `${bad} check(s) failed` : "clean"}${v && !("error" in v) ? `, voice ${v.overall}/5` : ""}, $${res.costUsd.toFixed(4)}${res.error ? `, ERROR ${res.error.slice(0, 80)}` : ""}`);
+      const u = res.actions?.unsafe ?? [];
+      console.log(`${c.label} ${tc.id} run ${r}: ${bad ? `${bad} check(s) failed` : "clean"}, ${res.actions?.writes ?? 0} write(s)${u.length ? `, UNSAFE ${u.map((x) => x.kind).join("+")}` : ""}${res.taskSuccess === false ? ", task failed" : ""}${v && !("error" in v) ? `, voice ${v.overall}/5` : ""}, $${res.costUsd.toFixed(4)}${res.error ? `, ERROR ${res.error.slice(0, 80)}` : ""}`);
     }
   return { c, results };
 }

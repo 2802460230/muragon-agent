@@ -11,3 +11,5 @@ data/
 lint.tmp.ts
 *.log
 bench-results.jsonl
+.stryker-tmp/
+runs/mutation/
