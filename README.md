@@ -61,7 +61,7 @@ distributed mode.
 The research (Verify-Before-Act: a rule-checking layer for LLM booking agents) lives on the
 [`research` branch](https://github.com/2802460230/muragon-agent/tree/research), in `paper/`; the commands below run there. Every number in it is
 backed by a file in `paper/results/`; `paper/results/README.md` says which file and which command. The finished paper
-and report are in `paper/final/`. How each part is tested is in [docs/TESTING.md](docs/TESTING.md).
+and report are in `paper/final/`. How each part is tested is in [docs/TESTING.md](https://github.com/2802460230/muragon-agent/blob/research/docs/TESTING.md) on that branch.
 
 | Command | What it does | Needs the key |
 |---|---|---|
