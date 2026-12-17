@@ -60,7 +60,8 @@ export class FixtureServiceM8Connector implements Connector {
   readonly notices: StaffNotice[] = [];
   readonly optOuts = new Set<string>();
 
-  constructor(private dir: string) {}
+  /** recheck false (experiments, no-layer setup only): writes don't check the slot is still free, so double bookings go through. */
+  constructor(private dir: string, private opts: { recheck?: boolean } = {}) {}
 
   private json(path: string): unknown {
     return JSON.parse(readFileSync(join(this.dir, path), "utf8"));
@@ -196,6 +197,7 @@ export class FixtureServiceM8Connector implements Connector {
   }
 
   private async free(s: VisitSlot, ignoreVisit?: string) {
+    if (this.opts.recheck === false) return true;
     return !(await this.listBusy(s.windowStart, s.windowEnd)).some((x) => x.staffId === s.staffId && x.source.record !== `jobactivity/${ignoreVisit}`);
   }
 

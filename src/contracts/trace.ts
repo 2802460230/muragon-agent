@@ -197,6 +197,8 @@ export const TraceEvent = z.discriminatedUnion("kind", [
   /** The conversation has gone nowhere for a while, or hit the daily limit: replies get short, then stop. */
   event("conversation_flagged", { reason: z.enum(["no_progress", "daily_messages", "daily_spend"]), idleTurns: z.number(), mode: z.enum(["brief", "closed", "quiet"]) }),
   event("agent_reply", { messageId: z.string(), text: z.string(), source: z.enum(["model", "engine", "staff"]) }),
+  /** Measurement only (experiments): the claim-verifying code rules run on a reply as it was sent, whether or not they were enforced. */
+  event("sent_audit", { messageId: z.string(), violations: z.array(z.object({ rule: z.string(), detail: z.string() })) }),
   event("customer_linked", { customerId: z.string(), returning: z.boolean() }),
   event("staff_request", { requestId: z.string(), question: z.string() }),
   event("staff_answer", { requestId: z.string(), answeredBy: z.string(), scope: z.enum(["everyone", "customer"]), knowledgeId: z.string().optional() }),

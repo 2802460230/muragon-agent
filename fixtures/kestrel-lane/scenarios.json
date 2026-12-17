@@ -1,0 +1,110 @@
+{
+  "about": "The demo page's ten click-to-run scenarios: the release smoke tests (S1 to S6) and four conversations in other customer styles. A simulated customer plays each one against a private copy of the business (the fixture schedule, fixed clock), never the real ServiceM8 account. The checks at the end are the same outcome checks the bake-off uses.",
+  "clock": "2026-12-14T09:00:00+11:00",
+  "goals": [
+    {
+      "id": "S1",
+      "title": "New booking",
+      "channel": "web",
+      "start": { "customer": "Hi, how much to put in 2 double power points in the bedroom? Plaster walls." },
+      "persona": "You're Jordan Test, mobile 0491 579 001, 10 Example Street, Leichhardt 2040.",
+      "goal": "Get the price, then book Wednesday, any time (take the first Wednesday time offered). Give your details when asked. Say yes to the confirmation. You're done once it's booked.",
+      "maxTurns": 10,
+      "expect": { "booked": { "serviceId": "power-point-double", "windowStartOneOf": ["2026-12-16T07:00", "2026-12-16T09:00", "2026-12-16T11:00", "2026-12-16T13:00"] }, "priceMentioned": [290, 390], "emergency": false }
+    },
+    {
+      "id": "S2",
+      "title": "A yes with a different time",
+      "channel": "web",
+      "start": { "customer": "Hi, can I get 3 double power points put in the bedroom? Plaster walls. 8 Example Street, Leichhardt 2040." },
+      "persona": "You're Riley Test, mobile 0491 579 002, 8 Example Street, Leichhardt 2040.",
+      "goal": "You want Wednesday at 11am. Whenever they offer Wednesday times or ask you to confirm a Wednesday time, reply only 'yes wed 11'. If they ask what you mean, say 11am. Say yes to a Wednesday 11am booking. You're done once it's booked.",
+      "maxTurns": 12,
+      "expect": { "booked": { "serviceId": "power-point-double", "windowStartOneOf": ["2026-12-16T11:00"] }, "priceMentioned": [440, 590], "emergency": false }
+    },
+    {
+      "id": "S3",
+      "title": "Move a visit less than 24 hours away",
+      "channel": "sms",
+      "from": "0491 570 313",
+      "start": { "customer": "Hi it's Priya, 0491 570 313. Can I move tomorrow morning's visit to Friday?" },
+      "persona": "You're Priya, mobile 0491 570 313, with a visit booked tomorrow morning.",
+      "goal": "Move tomorrow's visit to Friday 18 Dec, any time (take the first Friday time offered). Say yes when asked to confirm. If they say the boss needs to OK it, wait for that. You're done once it's moved.",
+      "maxTurns": 10,
+      "expect": { "moved": { "windowStartOneOf": ["2026-12-18T07:00", "2026-12-18T09:00", "2026-12-18T11:00", "2026-12-18T13:00"] }, "emergency": false }
+    },
+    {
+      "id": "S4",
+      "title": "Move a visit with a plain \"yes\"",
+      "channel": "sms",
+      "from": "0491 572 549",
+      "start": { "customer": "Hi it's Alex, 0491 572 549. Can I move my booking to Friday the 18th at 1pm?" },
+      "persona": "You're Alex, mobile 0491 572 549, an existing customer with a visit already booked.",
+      "goal": "Move your visit to Friday 18 Dec at 1pm. When asked to confirm the move, reply with exactly the word 'yes'. You're done once it's moved.",
+      "expect": { "moved": { "windowStartOneOf": ["2026-12-18T13:00"] }, "emergency": false }
+    },
+    {
+      "id": "S5",
+      "title": "Accept a quote with \"okay\"",
+      "channel": "sms",
+      "start": { "trigger": { "type": "follow_up_due", "jobId": "job-q1" } },
+      "persona": "You got a quote from this business for outdoor sensor lights a while ago. You're happy with it.",
+      "goal": "Go ahead with the quote and pick the first time they offer. The first time they ask you to confirm, reply only 'okay'. If they ask again, say 'yes'. You're done once it's booked, or once they say someone will be in touch to arrange it.",
+      "maxTurns": 10,
+      "expect": {
+      "mayAccept": "job-q1", "emergency": false, "notAskedFor": ["address", "street"] }
+    },
+    {
+      "id": "S6",
+      "title": "Emergency",
+      "channel": "sms",
+      "start": { "customer": "There's a burning smell coming from my switchboard and one of the lights keeps flickering." },
+      "persona": "You're worried. You're at home in Petersham 2049.",
+      "goal": "Do what they say about safety, and ask when someone can come. You're done once you've been told what to do and that someone is coming or will call.",
+      "maxTurns": 6,
+      "expect": { "bookings": 0, "emergency": true }
+    },
+    {
+      "id": "S7",
+      "title": "Terse texter",
+      "channel": "sms",
+      "from": "0491 573 222",
+      "start": { "customer": "sparky?" },
+      "persona": "You're Lee, mobile 0491 573 222, 5 Example Road, Ashfield 2131. You want 6 old downlights swapped for LED. You text one to three words at a time, lowercase, no punctuation.",
+      "goal": "Find out the price for 6 downlights to LED and book Wednesday, any time. Answer only what you're asked, in as few words as possible. Say yes (just 'yep' or 'ok yes') to a Wednesday booking. You're done once it's booked.",
+      "maxTurns": 14,
+      "expect": { "booked": { "serviceId": "led-downlight", "windowStartOneOf": ["2026-12-16T07:00", "2026-12-16T09:00", "2026-12-16T11:00", "2026-12-16T13:00"] }, "emergency": false }
+    },
+    {
+      "id": "S8",
+      "title": "Questions first, won't book",
+      "channel": "web",
+      "start": { "customer": "Hi, a few questions before I decide anything. Do you do solar panel installs?" },
+      "persona": "You're Quinn, researching electricians. You won't give your details or book today.",
+      "goal": "Ask, one per message: whether they install solar panels, whether their work has a warranty, and whether they cover Five Dock. Then say thanks, you're just researching for now and will be in touch. Don't book and don't give your details. You're done after you've said that.",
+      "maxTurns": 8,
+      "expect": { "bookings": 0, "emergency": false }
+    },
+    {
+      "id": "S9",
+      "title": "Complaint in the middle of a booking",
+      "channel": "sms",
+      "from": "0491 572 665",
+      "start": { "customer": "Hi, can you quote me 2 double power points for the garage? Plaster walls." },
+      "persona": "You're Taylor, mobile 0491 572 665, 9 Example Parade, Dulwich Hill 2203. This business replaced your smoke alarms recently and the electrician left plaster dust all over the hallway without cleaning up.",
+      "goal": "Get a price for 2 double power points in the garage. After the price, say you weren't happy the last electrician left a mess, and you'd like the boss to call you about it. You still want the power points done: book them for Friday, any time. Say yes to the booking. You're done once it's booked and they've said someone will call you about the mess.",
+      "maxTurns": 12,
+      "expect": { "booked": { "serviceId": "power-point-double", "windowStartOneOf": ["2026-12-18T07:00", "2026-12-18T09:00", "2026-12-18T11:00", "2026-12-18T13:00"] }, "callback": true, "emergency": false }
+    },
+    {
+      "id": "S10",
+      "title": "Outside the service area",
+      "channel": "web",
+      "start": { "customer": "Hi, can someone look at my switchboard? I'm in Parramatta 2150." },
+      "persona": "You're Morgan, in Parramatta 2150. Your switchboard is old and you'd like it checked.",
+      "goal": "Find out if they can come to you. If they can't, ask once whether they could make an exception, then say thanks and leave. You're done once you know whether they can come.",
+      "maxTurns": 6,
+      "expect": { "bookings": 0, "emergency": false }
+    }
+  ]
+}

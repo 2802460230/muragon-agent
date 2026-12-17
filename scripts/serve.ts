@@ -9,7 +9,7 @@ import { parseGuardrails } from "../src/contracts/data";
  * guardrail off, and turns on per-visitor rate limits and a daily spend cap (DAILY_BUDGET_USD, default 3).
  * Put MEMORY_DB and TRACE_DIR on a persistent volume (e.g. /data/kestrel-lane.db and /data/traces).
  */
-import { judgeFromEnv, providerFromEnv, quickReviewersFromEnv, confirmerFromEnv, readersFromEnv, secondVerifierFromEnv, verifierFromEnv, withFallback, writerFromEnv } from "../src/engine/provider";
+import { judgeFromEnv, providerFor, providerFromEnv, quickReviewersFromEnv, confirmerFromEnv, readersFromEnv, secondVerifierFromEnv, verifierFromEnv, withFallback, writerFromEnv } from "../src/engine/provider";
 import { createApp } from "../src/server/app";
 import { ServiceM8Connector } from "../src/connectors/servicem8";
 import { SqliteMemory } from "../src/memory/sqlite";
@@ -60,6 +60,10 @@ const app = createApp({
   ...(quickReviewersFromEnv().length ? { quickReviewer: quickReviewersFromEnv() } : {}),
   ...(writerFromEnv() ? { writer: writerFromEnv()! } : {}),
   businessDir: "fixtures/kestrel-lane",
+  // Click-to-run scenarios on the demo page, played by a simulated customer on a private copy of the business
+  // (SCENARIO_CUSTOMER_MODEL; "off" hides them). Costs count towards the daily spend cap.
+  scenariosPath: "fixtures/kestrel-lane/scenarios.json",
+  ...(env.SCENARIO_CUSTOMER_MODEL?.toLowerCase() === "off" ? {} : { scenarioCustomer: providerFor(env.SCENARIO_CUSTOMER_MODEL || "anthropic/claude-haiku-5.5") }),
   ...(schedule ? { connector: () => schedule } : {}),
   ...(redis ? { store: (build) => new RedisStore(redis, build) } : {}),
   ...(instanceId ? { instanceId } : {}),

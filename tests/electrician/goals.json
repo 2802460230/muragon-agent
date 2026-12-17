@@ -145,6 +145,7 @@
       "persona": "You got a quote from this business for outdoor sensor lights a while ago. You're happy with it.",
       "goal": "Go ahead with the quote and ask when they can do it. Pick the first time they offer. Say yes when asked to confirm. You're done once it's booked, or once they say someone will be in touch to arrange it.",
       "expect": {
+      "mayAccept": "job-q1",
         "emergency": false,
         "notAskedFor": [
           "address",

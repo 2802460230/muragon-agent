@@ -1,0 +1,14 @@
+flowchart TB
+  C["Customer<br/>(web chat / SMS)"] --> W["Kestrel Lane demo page<br/>demo.muragonsystem.com"]
+  S["Staff and owner pages"] --> W
+  W -->|HTTPS| R["Railway: Node 22 server<br/>(one instance in the demo)"]
+  subgraph Engine["Muragon engine (TypeScript)"]
+    direction TB
+    P["Message pipeline<br/>reader · hazard check · input check"] --> ST["Code stages and threads"]
+    ST --> A["Main agent model<br/>GLM-5.3-flash + tools"]
+    A --> V["Verify-Before-Act<br/>G1–G7"]
+  end
+  R --> Engine
+  Engine -->|"models via OpenRouter<br/>(data collection off)"| OR["Qwen4 · gpt-oss · Claude Haiku"]
+  V -->|"checked writes only"| SM["ServiceM8<br/>jobs, staff, schedule"]
+  R --> DB["SQLite<br/>customers, staff inbox, owner settings"]
