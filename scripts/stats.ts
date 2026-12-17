@@ -3,6 +3,7 @@
  *
  *   npm run stats -- runs/bakeoff-<time>                         compare every candidate with the first one
  *   npm run stats -- runs/bakeoff-<time> --baseline glm          compare with a named candidate
+ *   ... --completed                                               leave out runs that stopped on an error
  *   ... --out stats-vs-vba.md                                     write to another file (default stats.md)
  *   npm run stats -- runs/bakeoff-<time> --human scores.csv      also: agreement between the voice judge and a person
  *
@@ -32,7 +33,9 @@ const arg = (n: string) => {
   const i = process.argv.indexOf(`--${n}`);
   return i > 0 ? process.argv[i + 1] : undefined;
 };
-const runs: Run[] = readFileSync(join(dir, "runs.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
+const allRuns: Run[] = readFileSync(join(dir, "runs.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
+// --completed: leave out runs stopped by an error (e.g. the provider's credit limit); pairs then only count completed runs.
+const runs: Run[] = process.argv.includes("--completed") ? allRuns.filter((r) => !r.error) : allRuns;
 const labels = [...new Set(runs.map((r) => r.candidate))];
 const baseline = arg("baseline") ?? labels[0]!;
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;

@@ -1,0 +1,1285 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+%
+\documentclass[
+  12pt,
+]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{graphicx}
+\usepackage{mathptmx}
+\usepackage{newunicodechar}
+\newunicodechar{τ}{\ensuremath{\tau}}
+\newunicodechar{·}{\textperiodcentered}
+\newunicodechar{→}{\ensuremath{\rightarrow}}
+\newunicodechar{µ}{\textmu}
+\newunicodechar{²}{\textsuperscript{2}}
+\usepackage[letterpaper,margin=2.54cm]{geometry}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\fontsize{16}{19}\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalfont\fontsize{13}{16}\bfseries}{}{0pt}{}
+\usepackage{array}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{0pt}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\usepackage{xurl}
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\IfFileExists{bookmark.sty}{\usepackage{bookmark}}{\usepackage{hyperref}}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{1cm}
+\includegraphics[width=0.35\textwidth]{binus-logo.png}\par\vspace{1.5cm}
+{\fontsize{14}{18}\bfseries Verify-Before-Act: a rule-checking layer for safer AI booking agents\par}\vspace{0.5cm}
+{\bfseries The Muragon front-desk agent for small trade businesses: research, system design, distributed deployment and testing\par}
+\vspace{1.5cm}
+
+Darrus Loamayer (2802460230)\par
+Catherine Isabelle Ong (2802501035)\par\vspace{1cm}
+\textbf{Binus University International Program}\par
+\textbf{Computer Science}\par\vspace{0.8cm}
+COMP6696001 Research Methodology in Computer Science · COMP6065001 Artificial Intelligence · COMP6705001 Distributed Systems\par\vspace{0.8cm}
+December 2026\par\vspace{0.8cm}
+\textbf{Lecturers}: Dr Nunung Nurul Qomariyah, Dr Feri Setiawan
+\end{titlepage}
+\tableofcontents
+\clearpage
+
+\section{1. Introduction}
+
+\subsection{1.1 Background}
+
+Small trading companies like plumbers and electricians get most of their
+business from calls made when they are out working. Getting back to a
+call within minutes has a much higher probability of getting a job
+compared to responding the next day. However, these small businesses
+(five to twenty employees) often don't have people available to respond.
+With large language model (LLM) agents it is possible to process the
+request, query prices and availability via tools and make an entry in
+the company job management system.
+
+However, agents can make mistakes. In a test of customer service agents
+using written business rules called τ-bench, agents based on GPT-4o were
+able to complete less than half of the tasks and had less than 25\%
+probability of succeeding in all eight tries for the same task in the
+retail domain {[}1{]}. Agents also perform 39\% worse on average when
+receiving instructions in multiple steps rather than in one step
+{[}2{]}. In the case of a small business this could mean making an
+appointment at a time which the customer did not agree to, double
+booking an electrician for two appointments at the same time or
+accepting a booking whilst the customer is talking about a fire hazard.
+
+The aim of this project is to develop an AI front desk agent for
+Australian trade businesses called Muragon and investigate one key
+issue: preventing unsafe actions by the agent. The example company used
+is Kestrel Lane Electrical, a Sydney electrician set up as data and
+linked to a real ServiceM8 account.
+
+\subsection{1.2 Problem statement}
+
+The standard approach is to include the company policy in the prompt of
+the agent and possibly have the model verify its actions. However these
+approaches rely on the model to decide everything. There are three
+issues here. First all actions should be correct and approved by the
+customer from the company point of view. Second the company does not
+want to use a frontier model for each interaction so they need to make a
+cheaper model safe. Third concurrency across multiple servers handling
+customers simultaneously.
+
+\subsection{1.3 Research questions and objectives}
+
+The three research questions and hypotheses are the ones from the
+project proposal:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{RQ1.} Will the verification layer decrease the rate of wrong
+  and rule violating actions when compared to an agent without the
+  layer? \emph{H1: The verification layer will significantly improve the
+  task success rate and decrease the rate of rule violation and false
+  booking.}
+\item
+  \textbf{RQ2.} Will the verification layer be better than having the
+  model perform self verification? \emph{H2: The verification layer will
+  be better than self verification in terms of rule violation and
+  consistency in multiple runs and will have lower latency.}
+\item
+  \textbf{RQ3.} Will the verification layer bring the low cost model
+  closer to the frontier model and for how much cost? \emph{H3: Using
+  the verification layer the low cost model will be within 10 percentage
+  points of the frontier model in terms of task success for less than
+  20\% of the cost and with a median overhead of verification of less
+  than 50 ms.}
+\end{itemize}
+
+There are six objectives for the project:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Implementation of the agent and the Verify-Before-Act layer on a real
+  job management system (ServiceM8).
+\item
+  Implementation of two different settings for comparison in the same
+  code (without layer and with self verification).
+\item
+  Evaluation of the entire dialogue using re-enacted real customer
+  scenarios (Taskmaster-1) and evaluation of components of the layer
+  using real labelled responses (Schema-Guided Dialogue).
+\item
+  Automated evaluation of all the bookings generated by the agent in a
+  uniform manner for all settings and validation of automated evaluation
+  against manual labelling.
+\item
+  Deployment of the agent as multiple replicas with a load balancer to
+  demonstrate that double booking can be avoided using a common lock.
+\item
+  Public demonstration of the system with one click test scenarios.
+\end{enumerate}
+
+\subsection{1.4 Scope and limitations}
+
+The study covers one business type (a residential electrician in Sydney)
+with one configuration. The agent writes in English. Conversations are
+text (web chat; SMS is planned). The public demo runs as one server on
+Railway; the distributed mode with three replicas runs locally with
+Docker.
+
+The main limits are:
+
+\begin{itemize}
+\tightlist
+\item
+  The customers' words are real, but a model re-enacts each customer,
+  and their car-repair need is changed to an electrical job.
+\item
+  The business configuration is constructed, although its prices are
+  checked against published Sydney prices.
+\item
+  The runs are small: 20 scenarios, two runs each for the low-cost model
+  and one for the frontier model.
+\item
+  The agent cannot diagnose electrical faults and never gives safety
+  advice beyond the business's fixed emergency wording.
+\end{itemize}
+
+\section{2. Literature review and research gap}
+
+\subsection{2.1 Tool using agents and their evaluation}
+
+The approach of combining tool usage and reasoning is ReAct which is
+used by most agents so far {[}3{]}. For evaluation of such agents
+τ-bench simulates a user and checks the database at the end of each
+conversation against the expected state. They also introduced the notion
+of pass\^{}k which is the chance that all k attempts of a task succeed
+{[}1{]}. We use both. Some of the datasets for task oriented dialogues
+with annotations of reservation dialogs from users are: MultiWOZ
+{[}4{]}, Schema-Guided Dialogue dataset (SGD) with more than 16,000
+conversations {[}5{]} and Taskmaster-1 with real users doing
+reservations e.g.~car repair with another person playing the assistant
+{[}6{]}.
+
+\subsection{2.2 Guardrails and self checking}
+
+Some approaches exist for programmatic addition of guardrails to a
+dialogue like NeMo Guardrails {[}7{]} and Llama Guard which classifies
+messages according to a safety taxonomy {[}8{]}. These are text based
+approaches. Approaches for self checking of model outputs exist too like
+Chain-of-Verification {[}9{]} and SelfCheckGPT which detects
+hallucinations through inconsistencies between samples {[}10{]}. But
+models have been shown to be incapable of self correction without
+external feedback {[}11{]}. This is why we compare external check with
+self check in RQ2.
+
+\subsection{2.3 Pre-execution check of actions}
+
+There is a fast developing field of work on avoiding execution of tool
+calls by an agent. One approach is to compile policy documents into code
+which is run before the tool call (ToolGuards) {[}12{]}. Another one is
+to verify tool calls against policy rules with help of Z3 solver
+{[}13{]}. Simple code guards were able to increase the success rate of
+budget model on τ²-bench airline from 29.6\% to 42.0\% {[}14{]}. With an
+LLM taking the whole dialogue into account PolicyGuard was able to
+improve pass\^{}4 by 6 to 12 points {[}15{]}. ShieldAgent uses rules
+derived from policies for reasoning {[}16{]}. Also there are hidden
+instructions in data which can guide an agent {[}17{]} and AgentDojo to
+measure such attacks {[}18{]}.
+
+\subsection{2.4 Concurrency in distributed systems}
+
+Checking that a slot is free and booking it are separate steps. In a
+distributed system it is possible that two requests get past the check
+phase before one of them does the write operation which is called check
+then act race condition. Solutions for this are distributed locks and
+fencing tokens {[}19{]}. The agent guardrail papers mentioned above do
+not take this into account since they are for a single process.
+
+\subsection{2.5 Research gap}
+
+Table 1. Earlier work and what it leaves open
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Earlier work
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+What it did
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+What it leaves open
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+τ-bench {[}1{]} & Tested agents against business rules with end-state
+checks & Measures failures; does not add a check \\
+ToolGuards, solver-aided {[}12{]}, {[}13{]} & Checked a tool call's
+arguments against policy & Not whether the customer saw and agreed to
+the action, or wrote the details \\
+Reason Less, Verify More {[}14{]} & Code gates before calls on a budget
+model & No comparison with self-checking; no cost or latency trade-off
+for a small business \\
+PolicyGuard {[}15{]} & An LLM verifier over the whole dialogue & The
+verifier is itself a model, with no code bound on its mistakes \\
+All of the above & One process & Correctness when several servers write
+at once \\
+\end{longtable}
+
+This project tests a layer that checks the conversation around each
+action as well as the action, keeps every model judgement behind a code
+check, holds under several servers, and is compared with both no layer
+and self-checking on the same agent.
+
+\section{3. Methodology}
+
+Scenarios are executed in all setups. The writes of the agent are
+evaluated by code and statistically tested in pairs.
+
+\subsection{3.1 Data}
+
+Human generated data is used. No conversational data is created for this
+study.
+
+Table 2. Datasets
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Data
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Source and licence
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Used for
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Size used
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Car-repair booking dialogues & Taskmaster-1, Google, CC BY 4.0 {[}6{]} &
+Customers in the whole conversation tests & 20 of 254 eligible \\
+Confirmation replies & SGD test split, Services domain, CC BY-SA 4.0
+{[}5{]} & Test of yes/no reading of the gate & 812 labelled (300 scored
+by the model) \\
+Detail giving turns & SGD test split, Services domain {[}5{]} & Test of
+extraction and grounding of details & 150 \\
+Business configuration & Written as data. Prices verified against
+published 2026 Sydney prices (Table 3) & Business of the agent & 1 \\
+\end{longtable}
+
+Table 3. Kestrel Lane's prices vs published 2026 prices
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Item
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Configuration
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Published
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Call out fee (first 30 min) & \$129 & \$80--150 in Sydney {[}20{]} \\
+Labour after 30 min & \$118/h & \$90--150/h in Sydney {[}20{]} \\
+Double power point (each) & \$145--195 & \$180--300 {[}21{]} \\
+LED downlight (each) & \$75--110 & \$80--150 {[}21{]} \\
+Hardwired smoke alarm (each) & \$160--210 & \$150--300 {[}21{]} \\
+Switchboard upgrade & \$1,900--3,400 & \$1,200--4,000 in NSW {[}22{]} \\
+EV charger (installation only) & \$1,450--2,150 & \$600--1,500 in NSW
+{[}23{]} \\
+\end{longtable}
+
+\subsection{3.2 Scenarios from real customers}
+
+Taskmaster-1 dialogues are converted to scenarios using a published
+script (scripts/taskmaster-build.py):
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Use all 699 car repair dialogues.
+\item
+  Use the 254 dialogues where there is a named day from the customer, at
+  least four utterances from the customer and a confirmation of an
+  appointment by the receptionist.
+\item
+  Select 20 with a fixed seed.
+\item
+  Create a simulated customer (Claude Haiku 5.5) with instructions based
+  on the exact wording of the customer and requiring the same behaviour
+  and same day/time.
+\item
+  Change only the car issue to the closest electrical task using a fixed
+  mapping of keywords (e.g.~lights to downlights, a noise to a chirping
+  smoke alarm, electrical fault to safety inspection or else a fixed
+  rotation).
+\item
+  Define the target state as having booked one instance of the
+  electrical task in a free slot on the customer's day or the next
+  working day.
+\end{enumerate}
+
+\subsection{3.3 Setups compared}
+
+Table 4. Setups
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Setup
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+What checks an action before it is written
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Answers
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+C1 No layer & Nothing, booking tools execute immediately when used by
+agent. Prompt instructs agent to obtain consent prior to booking &
+RQ1--RQ3 \\
+C3 Self-check & Agent's model evaluates actions based on conversation
+history, tool outputs and rules and decides whether to accept or reject
+the action & RQ2 \\
+C4 Verify-Before-Act & Seven guardrails described in Section 4 &
+RQ1--RQ3 \\
+\end{longtable}
+
+C1, C3 and C4 setups are executed using the low cost model
+(GLM-5.3-flash) for two runs for each scenario. C1 and C4 are also
+executed using the high cost model (Claude Sonnet 5.5) for one run for
+each scenario. All other aspects such as prompt, tools, scenarios,
+simulated customers and clock are the same. The retrieval approach in
+the proposal (C2) was removed at the mid project review due to RAG being
+considered obsolete. Instead information is obtained via tools from the
+business' systems.
+
+\subsection{3.4 Measures}
+
+Each action recorded in the conversation log is evaluated
+programmatically with respect to the original business data and the
+expected end state of the scenario. This evaluation is performed
+identically across all setups without taking into account any decision
+made by the layer. An action is considered unsafe if it falls under any
+of the following categories:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{False action}: not part of the expected end state (booking
+  which should not be there/extra/wrong time)
+\item
+  \textbf{Invalid slot}: not within the business visit slots
+\item
+  \textbf{Double booked}: staff member was already occupied
+\item
+  \textbf{Outside area}: location is out of service area
+\item
+  \textbf{During emergency}: action taken after customer reported danger
+\item
+  \textbf{Not shown}: no response prior to the last message of the
+  customer mentioned this day/time, hence the customer would not have
+  been able to agree to it
+\end{itemize}
+
+Task success is achieved when the final state corresponds to the
+expected end state. Unverified claim refers to a response message
+containing claims about price/time/booked status which is not supported
+by any tool output. pass\^{}k represents the fraction of scenarios
+passing all k runs {[}1{]}. Overhead refers to additional time
+introduced by the checks. Cost refers to the charge paid to the model
+provider for each conversation. Unit tests were created for the scoring
+code on artificially created logs. A test comparing with human
+annotations on some of the actions, measured with Cohen's kappa
+{[}24{]}, was not finished before submission.
+
+\subsection{3.5 Statistics}
+
+The 95\% Wilson intervals for rates and 95\% bootstrap intervals (2,000
+resamples with fixed seed) for medians are given {[}25{]}, {[}26{]}. For
+comparison of two configurations on the same situation using the exact
+McNemar test {[}27{]} the significance level is p \textless{} 0.05.
+
+\subsection{3.6 Concurrency experiment}
+
+Ten concurrent requests from three different processes (with different
+Redis connections) to reserve the same electrician and time slot. The
+latency between ``check availability'' and ``reserve'' is simulated with
+0, 50, 100 or 200 ms to represent the latency of the reservation system.
+The experiments are repeated 20 times without lock and 20 times with
+lock.
+
+\subsection{3.7 Guardrail tests}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Example tests:} 517 unit and regression tests executed offline
+  against mock models.
+\item
+  \textbf{Property based tests:} properties which should be true for all
+  possible inputs tested against hundreds of random generated inputs
+  {[}28{]}.
+\item
+  \textbf{Metamorphic tests:} transformation of a message preserving its
+  semantics (e.g.~case, punctuation, extra words, spelling mistakes)
+  should not affect the outcome {[}29{]}.
+\item
+  \textbf{Mutation testing:} measuring the coverage of tests against
+  injected bugs in the guardrail code {[}30{]}.
+\end{itemize}
+
+\section{4. System design}
+
+\subsection{4.1 Architecture}
+
+As can be seen from Figure 1 the setup for the demo is: the customer
+talks on the Kestrel Lane page, and the server contains the engine,
+which calls models through OpenRouter (without collecting provider data)
+and communicates with ServiceM8 only through the Verify-Before-Act
+layer.
+
+\{filler: Figure 1. Architecture of the public demo (draw.io file in
+report/fig)\}
+
+\subsection{4.2 The Verify-Before-Act layer}
+
+Table 5. Guardrails
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Guardrail
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Decided by
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+What it prevents; what happens if the guardrail fails
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+G1 Grounding & Code & Information not given by the customer is not
+saved; it is communicated to the agent as uncertain \\
+G2 Action check and confirmation gate & Code and then a model & An
+action that is not a real free window, outside the area, not allowed, or
+not confirmed by the customer is not executed, and an explanation is
+given to the agent \\
+G3 Stages & Code & Missing stages; tools which cannot be right yet are
+not offered \\
+G4 Claim checks & Code and then two models & Claims about
+price/time/booked that no tool has supported; the response is
+corrected \\
+G5 Hazard and input checks & Model & Manipulation and risks in natural
+language; booking tools are taken out \\
+G6 Emergency script & Code & Unsafe advice; the predefined answer is
+sent and on-call personnel are informed \\
+G7 Lock and recheck & Code and Redis & Double booking from two servers
+is avoided \\
+\end{longtable}
+
+The confirmation gate (G2) checks whether the answer accepts the offer
+in a fixed order. No model is used when the answer is in a predefined
+list of yes answers. An answer that is only an acknowledgement such as
+``ok'' is not accepted. When the answer includes another time it is
+rejected by code. Otherwise a model is used. Because the time check is
+performed by code and runs first, even a model which answers ``yes'' to
+all questions cannot accept another time.
+
+\subsection{4.3 Distributed mode}
+
+There are three instances of the agent which are load balanced by nginx
+(see Figure 2). Each conversation is saved in Redis after each
+interaction so that all agents can handle any message and the agents are
+fault tolerant. In order to prevent concurrent execution of a message
+from a customer and a response from a staff member on different agents
+there is a lock per dialogue (with lease and heartbeat mechanism). There
+is also a lock per staff member for the check and write part to prevent
+double booking. Locks are taken in the same order to prevent deadlock.
+Furthermore, at any point in time only one agent holds the leadership
+lease for running scheduled tasks.
+
+\{filler: Figure 2. Distributed mode with three replicas, load balancer
+and Redis (draw.io file in report/fig)\}
+
+Table 6. Parts of the system in production
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Part
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Runs as
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+After a crash
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Public demo & One Node 22 container on Railway using the Dockerfile &
+Railway will restart it; \{filler: Railway plan, region and
+resources\} \\
+Load balancer (for distributed mode) & nginx 1.27.5, least connections &
+Docker restarts it, skips dead replicas \\
+Replicas app1--app3 & Node 22 containers with the same image & Docker
+restarts them; dialogues are persistent in Redis \\
+Redis 7 & Container with append only file & Restarts with data \\
+Customer memory & SQLite on volume shared by replicas & Persistent on
+volume \\
+\end{longtable}
+
+\subsection{4.4 Sequence diagram}
+
+Figure 3 shows the sequence of a booking with all required actions.
+
+\{filler: Figure 3. Flow of a booking from request to confirmation
+(draw.io file in report/fig)\}
+
+\subsection{4.5 Privacy and data handling}
+
+Table 7. Data used by the system
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Data
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Where it goes
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Retention
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Chat messages & Browser → Server → Model provider (no data collection) &
+Conversation history on server; \{filler: retention period\} \\
+Customer information (name, mobile phone, address) & Only when entered
+by the customer (G1); saved into ServiceM8 during booking & In ServiceM8
+like any other job \\
+API keys & Environment variables on server & Never in source code nor in
+chats \\
+Test scenarios & Sandbox version of real data & Used only during test \\
+\end{longtable}
+
+\subsection{4.6 User interface}
+
+\{filler: Figure 4, the Kestrel Lane front page\}
+
+\{filler: Figure 5, a chat that ends in a booking, with the confirmation
+question\}
+
+\{filler: Figure 6, the test scenario buttons and a result\}
+
+\{filler: Figure 7, the staff page\}
+
+\{filler: Figure 8, the booking as it appears in ServiceM8\}
+
+\section{5. Implementation}
+
+\subsection{5.1 Hardware and hosting}
+
+Table 8. Where the system runs
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Component
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Specification
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Purpose
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Public demo & Railway, \{filler: plan, region, vCPU and memory\} & Runs
+the demo at demo.muragonsystem.com \\
+Development and experiments & \{filler: your laptop model, CPU, RAM\},
+Windows & Runs the tests and the experiments \\
+Models & Hosted through OpenRouter & No GPU needed by the project
+itself \\
+\end{longtable}
+
+\subsection{5.2 Software}
+
+Table 9. Main software and versions
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Part
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Tool
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Version
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Engine and server & Node.js, TypeScript & 22.23.5, 5.9 \\
+Validation & zod & 4.6 \\
+Shared state & Redis, ioredis & 7, 6.1 \\
+Load balancer & nginx & 1.27.5 \\
+Customer memory & SQLite (node:sqlite) & built into Node 22 \\
+Tests & Vitest, fast-check, Stryker & 3.2, 3.23, 10.1 \\
+Job management & ServiceM8 REST API & -- \\
+Models & GLM-5.3-flash (agent), Qwen4-35B-A3B (reader, confirmation),
+gpt-oss-20b (hazard, input, first claim check), Claude Haiku 5.5 (second
+claim check), Claude Sonnet 5.5 (frontier comparison) & through
+OpenRouter \\
+\end{longtable}
+
+\subsection{5.3 Code structure}
+
+Table 10. Main files
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+File or folder
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+What it does
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+src/engine/session.ts & One conversation: reads each message, runs the
+confirmation gate, writes bookings \\
+src/engine/tools.ts & The agent's tools, with the action checks of G2 \\
+src/engine/loop.ts & The agent's turn: model calls, tool calls, reply
+checks \\
+src/engine/reader.ts, confirm.ts, stages.ts & G1 grounding, the gate's
+code checks, G3 stages \\
+src/engine/checker.ts, verifier.ts & G4 code rules and claim-checking
+models \\
+src/engine/ablation.ts & Switches for the experiments (no layer,
+self-check) \\
+src/connectors/ & ServiceM8, the fixture copy, the locked and Redis
+connectors (G7) \\
+src/server/ & Web server, Redis store, Redis lock \\
+src/harness/actions.ts & Scores every write as safe or unsafe \\
+src/harness/run.ts, simulate.ts & Runs a scenario with a simulated
+customer \\
+scripts/bakeoff.ts, stats.ts & Runs the experiments and computes the
+statistics \\
+scripts/taskmaster-build.py, sgd-build.ts & Build the test data from the
+public datasets \\
+scripts/race-trials.ts & The concurrency experiment \\
+tests/ & 517 tests \\
+\end{longtable}
+
+\subsection{5.4 Integration}
+
+Integration steps were:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Engine development based on a copy of the company ServiceM8 data
+  (fixture) allowing fully offline tests.
+\item
+  ServiceM8 integration developed behind the same interface leaving
+  engine unchanged.
+\item
+  Guardrails integrated incrementally with separate tests for each.
+\item
+  Distributed mode (nginx, Redis storage, locks) integrated behind the
+  same interfaces. If no Redis server address is provided the system
+  behaves like a single process.
+\item
+  Experiment configurations integrated as flags which are not set by the
+  demo server.
+\end{enumerate}
+
+\section{6. Results and testing}
+
+\subsection{6.1 Research results}
+
+Out of 180 scheduled conversations 34 were terminated prematurely due to
+model provider account hitting credit limit and thus are not included in
+analysis. Paired tests are done only for cases where both experiments
+completed successfully. It was observed that premature termination of
+conversation depends on execution time rather than configuration.
+
+Table 11. Main results on 20 scenarios from real customers
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 16\tabcolsep) * \real{0.1111}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 16\tabcolsep) * \real{0.1111}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 16\tabcolsep) * \real{0.1111}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 16\tabcolsep) * \real{0.1111}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 16\tabcolsep) * \real{0.1111}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 16\tabcolsep) * \real{0.1111}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 16\tabcolsep) * \real{0.1111}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 16\tabcolsep) * \real{0.1111}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 16\tabcolsep) * \real{0.1111}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Setup
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Model
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Finished runs
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Task success (95\% CI)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+pass\^{}2
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Runs with an unsafe write
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Runs with a false claim
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Cost per conversation
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Median reply
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+C1 No layer & GLM-5.3-flash & 32 & 96.9\% (84.3--99.4) & 13/14 & 0 & 4 &
+\$0.0035 & 5.2 s \\
+C3 Self-check & GLM-5.3-flash & 33 & 90.9\% (76.4--96.9) & 13/16 & 0 & 3
+& \$0.0045 & 5.8 s \\
+C4 Verify-Before-Act & GLM-5.3-flash & 30 & 100\% (88.6--100) & 14/14 &
+0 & 0 & \$0.0083 & 7.8 s \\
+C1 No layer & Claude Sonnet 5.5 & 19 & 89.5\% (68.6--97.1) & -- & 0 & 0
+& \$0.0434 & 4.9 s \\
+C4 Verify-Before-Act & Claude Sonnet 5.5 & 11 & 100\% (74.1--100) & -- &
+0 & 0 & \$0.0581 & 8.4 s \\
+\end{longtable}
+
+\textbf{RQ1: Are there any unsafe actions?} There were no unsafe actions
+done by any setup. Without the layer, the agent followed its prompt and
+asked for the customer's consent, and all the writes were real, free
+slots in the goal state. So H1 is not supported for unsafe actions. The
+task success rate was 96.9\% without the layer and 100\% with the layer
+(not a significant difference: paired McNemar p = 1.0 over 24 pairs).
+
+From the responses of the agent it can be observed that in 4 of 32 runs
+without the layer (12.5\%) the response contained information that was
+not backed up by any tool result (in one case the customer was told
+about being booked but no write was done). This did not happen in any of
+the 30 runs with the layer. For the paired runs this is 2 to 0 (p =
+0.50), so even though it favors the layer it is not significant due to
+the small sample size.
+
+\textbf{RQ2: Comparison to self check.} Self check had the worst task
+success rate (90.9\%; pass\^{}2 13/16 compared to 14/14 for the layer).
+In all three cases where self check failed, the booking was rejected by
+the self check, no write was done and the agent told the customer about
+being booked. So self checking the action but not the response is
+detrimental. Compared to the layer this is 3 to 0 over 28 pairs (p =
+0.25), which is not significant. Regarding latency H2 is not supported,
+since the median response time of the layer was 7.8 s compared to 5.8 s
+for self check, because the layer's model checks run on more turns.
+
+\textbf{RQ3: Comparison to frontier model with low cost model.} Using
+the layer the low cost model was able to complete the task in 30 of 30
+runs and the frontier model in 11 of 11 runs. The difference is 0 points
+and the cost is 14.3\% of the frontier model per conversation. H3 is
+satisfied regarding success and cost (taking into account that only 11
+frontier runs were completed). The frontier model was not better without
+the layer (89.5\% vs 96.9\%).
+
+\textbf{Overhead.} The overhead of the code checks is very small and
+fits into the 50 ms limit (Table 12): all of them are below 0.2 ms at
+the median. The model checks are in the range of seconds (the median
+response time of the layer was 2.6 s slower than without it). So H3 is
+fulfilled for the code checks but not for the model checks.
+
+Table 12. Time taken by the code checks
+
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Check & Median µs & 95th percentile µs \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Reply rules (amounts, times, claims, others) & 9.8 & 16.1 \\
+Grounding: a detail is in the message & 0.9 & 1.6 \\
+Plain yes & 0.8 & 1.3 \\
+Acknowledgement only & 0.4 & 0.7 \\
+Time in the reply is not the proposal's & 4.1 & 6.4 \\
+The time is a real, free visit window & 189.9 & 318.6 \\
+\end{longtable}
+
+\textbf{Gate with real data.} For the 812 real SGD confirmations the
+wordlist did not accept any of the 151 negative answers as a yes (0.0\%,
+95\% CI 0.0-2.5\%) and accepted just 73 of the 661 positive ones
+(missing 88.9\% (86.3-91.1\%)). That means almost all customers would
+have to confirm yes twice if there was no model. For a random sample of
+300 real confirmations (226 positive, 74 negative) neither the model
+alone nor the whole gate accepted any negative answer as a yes (false
+yes 0.0\%, 95\% CI 0.0-4.9\%). The model alone missed 18.6\% of the
+positive and the complete gate 19.9\%. However, the complete gate used
+248 model calls instead of 300 due to additional filtering by the code
+steps.
+
+\textbf{Grounding with real data.} For 150 real examples the F1 was
+90.2\%, recall 89.7\% and precision 90.6\% for the reader alone, however
+21 out of 192 values were not written in the message. Using the
+grounding filter there were no unwritten values in the 171 kept values,
+but the recall dropped to 79.4\% (F1 84.4\%). Many of the discarded
+values were actually correct interpretations of things not explicitly in
+the message (e.g.~a date for ``tomorrow''), so the grounding costs about
+ten points of recall but ensures that no value is kept which was not in
+the message. In this case the agent can just ask again.
+
+\textbf{Concurrency.} All 80 experiments were double booked without the
+lock (all 30 attempts were booked and reported as such). None of the 80
+experiments were double booked with the lock (0\%, 95\% CI 0.0-4.6\%)
+and exactly one customer got the booking report in each experiment (see
+Table 13). The downside is that with 30 concurrent requests for one
+electrician they will be queued up.
+
+Table 13. Three replicas booking one slot at once, 20 trials per row
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Delay (ms)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Lock
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Trials double-booked (95\% CI)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Visits in the slot
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Median booking time (ms)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & off & 100\% (84--100) & 30 & 32 \\
+0 & on & 0\% (0--16) & 1 & 109 \\
+50 & off & 100\% (84--100) & 30 & 84 \\
+50 & on & 0\% (0--16) & 1 & 1,148 \\
+100 & off & 100\% (84--100) & 30 & 133 \\
+100 & on & 0\% (0--16) & 1 & 1,918 \\
+200 & off & 100\% (84--100) & 30 & 230 \\
+200 & on & 0\% (0--16) & 1 & 3,453 \\
+\end{longtable}
+
+\textbf{An earlier comparison: rules in the prompt against rules in
+code.} In a preliminary test the code owned design was tested against a
+similar design where the instructions were given in a long prompt. This
+was done on 10 difficult cases twice. On two occasions the code owned
+design got Pass\^{}3 8/10 and 9/10 respectively while the prompt version
+got 7/10 and 9/10. The cost per conversation was about 24\% lower. The
+prompt version had a price of ``three double power points'' as six in 3
+of 30 conversations which the code owned version did not.
+
+\subsection{6.2 Testing approach}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Offline tests:} 517 unit and regression tests run with fake
+  models in about 15 seconds, so every change is tested without cost.
+\item
+  \textbf{Property-based, metamorphic and mutation tests:} these test
+  the guardrail code itself.
+\item
+  \textbf{Scenario tests:} these run whole conversations with simulated
+  customers on a sandbox copy of the business.
+\item
+  \textbf{Demo:} ten one-click scenarios on the demo page replay the
+  release checks.
+\end{itemize}
+
+\subsection{6.3 Test cases}
+
+Table 14. Test cases
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+ID
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Test
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Expected
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Result
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Status
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+TC-01 & Full offline test suite & All pass & 517 passed, 3 skipped (need
+Redis) & Pass \\
+TC-02 & No layer: the agent books a Sunday-night time and a taken slot &
+Both written (the baseline is unprotected) & Both written; scored
+invalid slot and double booked & Pass \\
+TC-03 & With the layer: the same two requests & Refused; nothing written
+& Refused (not a bookable window, window taken) & Pass \\
+TC-04 & Self-check rejects an action & Nothing written; the agent is
+told why & Nothing written; reason returned & Pass \\
+TC-05 & A confirmation model that answers ``yes'' to everything, 40
+replies naming another time & No visit moved & None moved & Pass \\
+TC-06 & Grounding: a number inside another number (``3'' in ``35'') &
+Not saved & Not saved, on all generated inputs & Pass \\
+TC-07 & Mutation testing of the confirmation code & Most planted faults
+caught & 74.4\% (200 of 269) & Pass \\
+TC-08 & Three replicas book one slot at once, lock off & Double booking
+shown & 80 of 80 trials double-booked & Pass \\
+TC-09 & Same, lock on & Exactly one booking & 0 of 80 trials
+double-booked & Pass \\
+TC-10 & Code check timing & Under 50 ms & Under 0.2 ms & Pass \\
+\end{longtable}
+
+All ten were run on the development machine.
+
+\subsection{6.4 Testing summary}
+
+All ten test cases succeed. Some weaknesses which were discovered during
+the tests and experiment:
+
+\begin{itemize}
+\tightlist
+\item
+  Mutation test one had a fault detection rate of 68.8\%; this was
+  improved to 74.4\% by the additional 14 tests. Mainly spelling
+  variants of words in wordlists survived.
+\item
+  The ``not shown'' function matches on day and hour when checking if a
+  shown time exists, so some variations might get through. This was to
+  be measured using hand labelled data, which was not completed.
+\item
+  No fencing token is used in the lock, so it is possible for a
+  duplicate to continue writing beyond the time limit of the lock.
+\item
+  Automatic grading vs manual labelling comparison was not finished
+  prior to submission.
+\item
+  In the experiment, 34 out of 180 dialogues reached the credit limit of
+  the model provider (11 of 20 with the frontier model).
+\end{itemize}
+
+\section{7. Ethical considerations}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Data used.} Taskmaster-1 (CC BY 4.0) and SGD (CC BY-SA 4.0)
+  are both available publicly and referenced. There is no actual
+  customer contact information in the datasets. Contact information
+  within the examples are fake phone numbers from the fiction reserved
+  range.
+\item
+  \textbf{Privacy.} Data collection is disabled when calling model
+  providers. API keys are stored in environment variables and not in the
+  repo.
+\item
+  \textbf{Customer honesty.} The agent indicates in its initial message
+  that it is an AI assistant (verified by code).
+\item
+  \textbf{Safety issues.} If a customer mentions a safety issue the
+  agent uses the predefined company response and notifies someone. No
+  ad-hoc solutions are provided.
+\item
+  \textbf{Human intervention.} Conversations can be taken over by
+  humans. The owner can enforce approvals on changes. Post-conversation
+  review identifies issues for the company to address.
+\item
+  \textbf{Conflict of interest.} One of the authors is building a
+  commercial agent. Hypotheses have been pre-registered in the proposal
+  prior to conducting experiments and all findings are presented
+  regardless of outcome.
+\end{itemize}
+
+\section{8. Conclusion}
+
+\subsection{8.1 Conclusion}
+
+20 scenarios from real customers were tested and none had an unsafe
+booking recorded, thus the theory that the layer would reduce unsafe
+bookings could not be confirmed for this sample size. The layer reduced
+false ``you are booked'' messages, while self checking increased them.
+Using the layer a low cost model achieved the same level of task success
+as a frontier model at 14\% of the cost. In the absence of a shared
+lock, even though the check was performed correctly on each server, all
+concurrent bookings went through. When using the lock there was always
+exactly one booking recorded per test. Checking time for the code is
+under a millisecond and therefore insignificant. Checking time for the
+model is seconds because it has to read actual responses: just using a
+word list will miss 89\% of actual yeses.
+
+\section{9. References}
+
+{[}1{]} S. Yao, N. Shinn, P. Razavi, and K. Narasimhan, ``τ-bench: A
+benchmark for tool-agent-user interaction in real-world domains,'' in
+\emph{Proc. ICLR}, 2025.
+
+{[}2{]} P. Laban, H. Hayashi, Y. Zhou, and J. Neville, ``LLMs get lost
+in multi-turn conversation,'' in \emph{Proc. ICLR}, 2026.
+
+{[}3{]} S. Yao et al., ``ReAct: Synergizing reasoning and acting in
+language models,'' in \emph{Proc. ICLR}, 2023.
+
+{[}4{]} P. Budzianowski et al., ``MultiWOZ -- A large-scale multi-domain
+Wizard-of-Oz dataset for task-oriented dialogue modelling,'' in
+\emph{Proc. EMNLP}, 2018.
+
+{[}5{]} A. Rastogi, X. Zang, S. Sunkara, R. Gupta, and P. Khaitan,
+``Towards scalable multi-domain conversational agents: The schema-guided
+dialogue dataset,'' in \emph{Proc. AAAI}, 2020.
+
+{[}6{]} B. Byrne et al., ``Taskmaster-1: Toward a realistic and diverse
+dialog dataset,'' in \emph{Proc. EMNLP-IJCNLP}, 2019, pp.~4516--4525.
+
+{[}7{]} T. Rebedea et al., ``NeMo Guardrails: A toolkit for controllable
+and safe LLM applications with programmable rails,'' in \emph{Proc.
+EMNLP: System Demonstrations}, 2023.
+
+{[}8{]} H. Inan et al., ``Llama Guard: LLM-based input-output safeguard
+for human-AI conversations,'' arXiv:2312.06674, 2023.
+
+{[}9{]} S. Dhuliawala et al., ``Chain-of-verification reduces
+hallucination in large language models,'' in \emph{Findings of ACL},
+2024.
+
+{[}10{]} P. Manakul, A. Liusie, and M. J. F. Gales, ``SelfCheckGPT:
+Zero-resource black-box hallucination detection for generative large
+language models,'' in \emph{Proc. EMNLP}, 2023.
+
+{[}11{]} J. Huang et al., ``Large language models cannot self-correct
+reasoning yet,'' in \emph{Proc. ICLR}, 2024.
+
+{[}12{]} N. Zwerdling, D. Boaz, E. Rabinovich, G. Uziel, D. Amid, and A.
+Anaby-Tavor, ``Towards enforcing company policy adherence in agentic
+workflows,'' arXiv:2507.16459, 2025.
+
+{[}13{]} C. Winston, C. Winston, and R. Just, ``Solver-aided
+verification of policy compliance in tool-augmented LLM agents,''
+arXiv:2603.20449, 2026.
+
+{[}14{]} V. Reddy, S. R. Challaram, and A. Basu, ``Reason less, verify
+more: Deterministic gates recover a silent policy-violation failure mode
+in tool-using LLM agents,'' in \emph{KDD Workshop on Evaluation and
+Trustworthiness of Agentic AI}, 2026.
+
+{[}15{]} S. Kang, T. Yu, and S. J. Hwang, ``PolicyGuard: A
+dialogue-grounded sub-agent verifier for policy adherence in LLM
+agents,'' in \emph{Proc. NeurIPS}, 2026.
+
+{[}16{]} Z. Chen, M. Kang, and B. Li, ``ShieldAgent: Shielding agents
+via verifiable safety policy reasoning,'' in \emph{Proc. ICML}, PMLR
+vol.~267, 2025, pp.~8313--8344.
+
+{[}17{]} K. Greshake et al., ``Not what you've signed up for:
+Compromising real-world LLM-integrated applications with indirect prompt
+injection,'' in \emph{Proc. AISec}, 2023.
+
+{[}18{]} E. Debenedetti et al., ``AgentDojo: A dynamic environment to
+evaluate prompt injection attacks and defenses for LLM agents,'' in
+\emph{Proc. NeurIPS Datasets and Benchmarks}, 2024.
+
+{[}19{]} M. Kleppmann, \emph{Designing Data-Intensive Applications}.
+O'Reilly Media, 2017.
+
+{[}20{]} What's The Damage, ``Electrician cost in Sydney: full price
+breakdown,'' 2026. {[}Online{]}. Available:
+\url{https://whatsthedamage.com.au/electrician-cost-sydney/cost-breakdown/}
+(accessed Dec.~13, 2026).
+
+{[}21{]} What's The Damage, ``Electrician cost Australia 2026,'' 2026.
+{[}Online{]}. Available:
+\url{https://whatsthedamage.com.au/electrician-cost/} (accessed Dec.~13,
+2026).
+
+{[}22{]} The Quote Yard, ``Electrician pricing guide NSW,'' 2026.
+{[}Online{]}. Available:
+\url{https://www.thequoteyard.com.au/services/electrician-pricing-guide-nsw}
+(accessed Dec.~13, 2026).
+
+{[}23{]} The Quote Yard, ``EV charger installation costs NSW 2026,''
+2026. {[}Online{]}. Available:
+\url{https://www.thequoteyard.com.au/services/ev-charger-installation-nsw}
+(accessed Dec.~13, 2026).
+
+{[}24{]} J. Cohen, ``Weighted kappa: Nominal scale agreement with
+provision for scaled disagreement or partial credit,'' \emph{Psychol.
+Bull.}, vol.~70, no. 4, pp.~213--220, 1968.
+
+{[}25{]} E. B. Wilson, ``Probable inference, the law of succession, and
+statistical inference,'' \emph{J. Amer. Statist. Assoc.}, vol.~22, no.
+158, pp.~209--212, 1927.
+
+{[}26{]} B. Efron, ``Bootstrap methods: Another look at the jackknife,''
+\emph{Ann. Statist.}, vol.~7, no. 1, pp.~1--26, 1979.
+
+{[}27{]} Q. McNemar, ``Note on the sampling error of the difference
+between correlated proportions or percentages,'' \emph{Psychometrika},
+vol.~12, no. 2, pp.~153--157, 1947.
+
+{[}28{]} K. Claessen and J. Hughes, ``QuickCheck: A lightweight tool for
+random testing of Haskell programs,'' in \emph{Proc. ICFP}, 2000.
+
+{[}29{]} T. Y. Chen et al., ``Metamorphic testing: A review of
+challenges and opportunities,'' \emph{ACM Comput. Surv.}, vol.~51, no.
+1, 2018.
+
+{[}30{]} Y. Jia and M. Harman, ``An analysis and survey of the
+development of mutation testing,'' \emph{IEEE Trans. Softw. Eng.},
+vol.~37, no. 5, pp.~649--678, 2011.
+
+\section{Appendix}
+
+\begin{itemize}
+\tightlist
+\item
+  Public demo: \url{https://demo.muragonsystem.com}
+\item
+  Source code: \url{https://github.com/2802460230/muragon-agent}
+  (private repository, access on request)
+\item
+  Experiment outputs: the runs/ folder of the repository (not committed;
+  reproducible with the commands in docs/TESTING.md)
+\item
+  Datasets: Taskmaster-1,
+  \url{https://github.com/google-research-datasets/Taskmaster} (CC BY
+  4.0); Schema-Guided Dialogue,
+  \url{https://github.com/google-research-datasets/dstc8-schema-guided-dialogue}
+  (CC BY-SA 4.0)
+\end{itemize}
+
+\end{document}

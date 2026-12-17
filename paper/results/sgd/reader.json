@@ -1,0 +1,2649 @@
+{
+ "qwen/qwen4-35b-a3b": [
+  {
+   "it": {
+    "id": "5_00068:2",
+    "service": "Services_4",
+    "previous": "Sure, any particular therapist of preference?",
+    "message": "A Psychologist would be fine.",
+    "gold": {
+     "type": "Psychologist"
+    }
+   },
+   "raw": {
+    "type": "Psychologist"
+   },
+   "saved": {
+    "type": "Psychologist"
+   }
+  },
+  {
+   "it": {
+    "id": "5_00068:4",
+    "service": "Services_4",
+    "previous": "And which area are you looking at?",
+    "message": "Something in Mountain View will suffice.",
+    "gold": {
+     "city": "Mountain View"
+    }
+   },
+   "raw": {
+    "city": "Mountain View"
+   },
+   "saved": {
+    "city": "Mountain View"
+   }
+  },
+  {
+   "it": {
+    "id": "5_00070:2",
+    "service": "Services_4",
+    "previous": "What type of therapist?",
+    "message": "I want to see a psychologist in SFO.",
+    "gold": {
+     "city": "SFO",
+     "type": "Psychologist"
+    }
+   },
+   "raw": {
+    "type": "Psychologist",
+    "city": "SFO"
+   },
+   "saved": {
+    "type": "Psychologist",
+    "city": "SFO"
+   }
+  },
+  {
+   "it": {
+    "id": "5_00073:0",
+    "service": "Services_4",
+    "previous": "",
+    "message": "I need to find a psychiatrist.",
+    "gold": {
+     "type": "Psychiatrist"
+    }
+   },
+   "raw": {
+    "type": "Psychiatrist"
+   },
+   "saved": {
+    "type": "Psychiatrist"
+   }
+  },
+  {
+   "it": {
+    "id": "5_00076:2",
+    "service": "Services_4",
+    "previous": "What type of therapist do you want me to search for?",
+    "message": "I am looking for a Family Therapist.",
+    "gold": {
+     "type": "Family Counselor"
+    }
+   },
+   "raw": {
+    "type": "Family Counselor"
+   },
+   "saved": {}
+  },
+  {
+   "it": {
+    "id": "5_00076:4",
+    "service": "Services_4",
+    "previous": "What is your preferred city?",
+    "message": "I am looking for a Psychologist in Lafayette.",
+    "gold": {
+     "city": "Lafayette",
+     "type": "Psychologist"
+    }
+   },
+   "raw": {
+    "city": "Lafayette",
+    "type": "Psychologist"
+   },
+   "saved": {
+    "city": "Lafayette",
+    "type": "Psychologist"
+   }
+  },
+  {
+   "it": {
+    "id": "5_00078:2",
+    "service": "Services_4",
+    "previous": "Sure, what type of therapist are you wanting to find. Some therapists classify themselves as a family counselor, or psychologist, or there are other types.",
+    "message": "I am looking for a psychologist. I work in Corte Madera, so anywhere near there will work for me.",
+    "gold": {
+     "city": "Corte Madera",
+     "type": "Psychologist"
+    }
+   },
+   "raw": {
+    "type": "Psychologist",
+    "city": "Corte Madera"
+   },
+   "saved": {
+    "type": "Psychologist",
+    "city": "Corte Madera"
+   }
+  },
+  {
+   "it": {
+    "id": "5_00082:0",
+    "service": "Services_4",
+    "previous": "",
+    "message": "Can you please help me find a Psychologist in San Jose?",
+    "gold": {
+     "city": "San Jose",
+     "type": "Psychologist"
+    }
+   },
+   "raw": {
+    "city": "San Jose",
+    "type": "Psychologist"
+   },
+   "saved": {
+    "city": "San Jose",
+    "type": "Psychologist"
+   }
+  },
+  {
+   "it": {
+    "id": "5_00084:0",
+    "service": "Services_4",
+    "previous": "",
+    "message": "I am looking for a Family therapist?",
+    "gold": {
+     "type": "Family Counselor"
+    }
+   },
+   "raw": {
+    "type": "Family Counselor"
+   },
+   "saved": {}
+  },
+  {
+   "it": {
+    "id": "5_00085:4",
+    "service": "Services_4",
+    "previous": "What type of therapist would you like me to search for?",
+    "message": "I am looking for a Psychologist.",
+    "gold": {
+     "type": "Psychologist"
+    }
+   },
+   "raw": {
+    "type": "Psychologist"
+   },
+   "saved": {
+    "type": "Psychologist"
+   }
+  },
+  {
+   "it": {
+    "id": "5_00086:4",
+    "service": "Services_4",
+    "previous": "You may consider Bacheler Janet, a Psychologist located in Campbell.",
+    "message": "Are there other therapists you can suggest? I am looking for a Family Counselor.",
+    "gold": {
+     "type": "Family Counselor"
+    }
+   },
+   "raw": {
+    "type": "Family Counselor"
+   },
+   "saved": {
+    "type": "Family Counselor"
+   }
+  },
+  {
+   "it": {
+    "id": "5_00092:6",
+    "service": "Services_4",
+    "previous": "The search yielded 9 therapist that might interest you. Would you like to see Becker Hubert J. , a Psychologist in Redwood City?",
+    "message": "Please continue searching for other therapists. Find a Psychiatrist in Santa Rosa.",
+    "gold": {
+     "city": "Santa Rosa",
+     "type": "Psychiatrist"
+    }
+   },
+   "raw": {
+    "city": "Santa Rosa",
+    "type": "Psychiatrist"
+   },
+   "saved": {
+    "city": "Santa Rosa",
+    "type": "Psychiatrist"
+   }
+  },
+  {
+   "it": {
+    "id": "5_00097:4",
+    "service": "Services_4",
+    "previous": "In which city do you prefer?",
+    "message": "In San Jose.",
+    "gold": {
+     "city": "San Jose"
+    }
+   },
+   "raw": {
+    "city": "San Jose"
+   },
+   "saved": {
+    "city": "San Jose"
+   }
+  },
+  {
+   "it": {
+    "id": "5_00099:0",
+    "service": "Services_4",
+    "previous": "",
+    "message": "Please help me find a Family Counselor therapist in Menlo Park.",
+    "gold": {
+     "city": "Menlo Park",
+     "type": "Family Counselor"
+    }
+   },
+   "raw": {
+    "city": "Menlo Park",
+    "type": "Family Counselor"
+   },
+   "saved": {
+    "city": "Menlo Park",
+    "type": "Family Counselor"
+   }
+  },
+  {
+   "it": {
+    "id": "5_00101:2",
+    "service": "Services_4",
+    "previous": "Do you have any particular city in your mind to search for the Therapist?",
+    "message": "I want to search someone in Redwood City.",
+    "gold": {
+     "city": "Redwood City"
+    }
+   },
+   "raw": {
+    "city": "Redwood City"
+   },
+   "saved": {
+    "city": "Redwood City"
+   }
+  },
+  {
+   "it": {
+    "id": "5_00103:0",
+    "service": "Services_4",
+    "previous": "",
+    "message": "Could you look up a therapist for me? I require a Psychologist in Oakland.",
+    "gold": {
+     "city": "Oakland",
+     "type": "Psychologist"
+    }
+   },
+   "raw": {
+    "city": "Oakland",
+    "type": "Psychologist"
+   },
+   "saved": {
+    "city": "Oakland",
+    "type": "Psychologist"
+   }
+  },
+  {
+   "it": {
+    "id": "5_00104:6",
+    "service": "Services_4",
+    "previous": "They are located at 45 Quail Ct # 102, and can be reached at 925-876-4708.",
+    "message": "Okay, thanks. Could you also look for a a Family Counselor?",
+    "gold": {
+     "type": "Family Counselor"
+    }
+   },
+   "raw": {
+    "type": "Family Counselor"
+   },
+   "saved": {
+    "type": "Family Counselor"
+   }
+  },
+  {
+   "it": {
+    "id": "5_00111:6",
+    "service": "Services_4",
+    "previous": "Please confirm: booking an appointment with Ellsworth Elizabeth on March 10th at 3:30 pm.",
+    "message": "No, can you make the appointment for the 11th of March?",
+    "gold": {
+     "appointment_date": "11th of March"
+    }
+   },
+   "raw": {
+    "appointment_date": "11th of March"
+   },
+   "saved": {
+    "appointment_date": "11th of March"
+   }
+  },
+  {
+   "it": {
+    "id": "5_00112:0",
+    "service": "Services_4",
+    "previous": "",
+    "message": "I want to find a therapist. I need a psychologist.",
+    "gold": {
+     "type": "Psychologist"
+    }
+   },
+   "raw": {
+    "type": "Psychologist"
+   },
+   "saved": {
+    "type": "Psychologist"
+   }
+  },
+  {
+   "it": {
+    "id": "5_00112:4",
+    "service": "Services_4",
+    "previous": "I found 4 therapists. Dunlap Peter T. is a psychologist in Petaluma.",
+    "message": "Are there any other therapists? I want to find a psychiatrist in San Jose.",
+    "gold": {
+     "city": "San Jose",
+     "type": "Psychiatrist"
+    }
+   },
+   "raw": {
+    "city": "San Jose",
+    "type": "Psychiatrist"
+   },
+   "saved": {
+    "city": "San Jose",
+    "type": "Psychiatrist"
+   }
+  },
+  {
+   "it": {
+    "id": "5_00113:2",
+    "service": "Services_4",
+    "previous": "Where should they be located?",
+    "message": "They should be in Lafayette.",
+    "gold": {
+     "city": "Lafayette"
+    }
+   },
+   "raw": {
+    "city": "Lafayette"
+   },
+   "saved": {
+    "city": "Lafayette"
+   }
+  },
+  {
+   "it": {
+    "id": "5_00113:14",
+    "service": "Services_4",
+    "previous": "And what date is that for?",
+    "message": "it's for March 13th.",
+    "gold": {
+     "appointment_date": "March 13th"
+    }
+   },
+   "raw": {
+    "appointment_date": "March 13th"
+   },
+   "saved": {
+    "appointment_date": "March 13th"
+   }
+  },
+  {
+   "it": {
+    "id": "5_00115:12",
+    "service": "Services_4",
+    "previous": "What is the best time and date for the appointment?",
+    "message": "Please make me an appointment for 12:30 in the afternoon on March 11th.",
+    "gold": {
+     "appointment_date": "March 11th",
+     "appointment_time": "12:30 in the afternoon"
+    }
+   },
+   "raw": {
+    "appointment_time": "12:30 in the afternoon",
+    "appointment_date": "March 11th"
+   },
+   "saved": {
+    "appointment_time": "12:30 in the afternoon",
+    "appointment_date": "March 11th"
+   }
+  },
+  {
+   "it": {
+    "id": "5_00116:2",
+    "service": "Services_4",
+    "previous": "Do you need a Psychiatrist or a Psychologist?",
+    "message": "I am looking for a Psychologist in particular",
+    "gold": {
+     "type": "Psychologist"
+    }
+   },
+   "raw": {
+    "type": "Psychologist"
+   },
+   "saved": {
+    "type": "Psychologist"
+   }
+  },
+  {
+   "it": {
+    "id": "5_00120:2",
+    "service": "Services_4",
+    "previous": "Will you be needing a psychiatrist or a family counselor?",
+    "message": "I would like to see a psychiatrist.",
+    "gold": {
+     "type": "Psychiatrist"
+    }
+   },
+   "raw": {
+    "type": "Psychiatrist"
+   },
+   "saved": {
+    "type": "Psychiatrist"
+   }
+  },
+  {
+   "it": {
+    "id": "5_00121:6",
+    "service": "Services_4",
+    "previous": "They are located at 7200 Bancroft Ave # 125C.",
+    "message": "Great. Make an appointment for 11:30.",
+    "gold": {
+     "appointment_time": "11:30"
+    }
+   },
+   "raw": {
+    "appointment_time": "11:30"
+   },
+   "saved": {
+    "appointment_time": "11:30"
+   }
+  },
+  {
+   "it": {
+    "id": "5_00122:12",
+    "service": "Services_4",
+    "previous": "Please confirm to book an appointment with Rachelle Coate on March 10th at 11:30 am.",
+    "message": "Please change the time to 12:45 and book accordingly.",
+    "gold": {
+     "appointment_time": "12:45"
+    }
+   },
+   "raw": {
+    "appointment_time": "12:45"
+   },
+   "saved": {
+    "appointment_time": "12:45"
+   }
+  },
+  {
+   "it": {
+    "id": "5_00123:4",
+    "service": "Services_4",
+    "previous": "There is a psychiatrist called Dillon Charles R in Novato.",
+    "message": "Actually could you find me a Family Counselor in Fremont?",
+    "gold": {
+     "city": "Fremont",
+     "type": "Family Counselor"
+    }
+   },
+   "raw": {
+    "type": "Family Counselor",
+    "city": "Fremont"
+   },
+   "saved": {
+    "type": "Family Counselor",
+    "city": "Fremont"
+   }
+  },
+  {
+   "it": {
+    "id": "5_00125:6",
+    "service": "Services_4",
+    "previous": "You want to buy an appointment ?",
+    "message": "Yes I would like to be at five pm on Tuesday next week.",
+    "gold": {
+     "appointment_date": "Tuesday next week",
+     "appointment_time": "five pm"
+    }
+   },
+   "raw": {
+    "appointment_time": "five pm",
+    "appointment_date": "Tuesday next week"
+   },
+   "saved": {
+    "appointment_time": "five pm",
+    "appointment_date": "Tuesday next week"
+   }
+  },
+  {
+   "it": {
+    "id": "5_00127:14",
+    "service": "Services_4",
+    "previous": "For what date and time?",
+    "message": "I'm free on the 13th at around six in the evening",
+    "gold": {
+     "appointment_date": "the 13th",
+     "appointment_time": "six in the evening"
+    }
+   },
+   "raw": {
+    "appointment_date": "13th",
+    "appointment_time": "around six in the evening"
+   },
+   "saved": {
+    "appointment_date": "13th",
+    "appointment_time": "around six in the evening"
+   }
+  },
+  {
+   "it": {
+    "id": "5_00127:18",
+    "service": "Services_4",
+    "previous": "Sorry I couldn't book that one, can I try another time?",
+    "message": "Try doing it but in the afternoon 12 pm",
+    "gold": {
+     "appointment_time": "afternoon 12"
+    }
+   },
+   "raw": {
+    "appointment_time": "12 pm"
+   },
+   "saved": {
+    "appointment_time": "12 pm"
+   }
+  },
+  {
+   "it": {
+    "id": "6_00000:2",
+    "service": "Services_4",
+    "previous": "Sure, what kind of therapist?",
+    "message": "I need a family therapist.",
+    "gold": {
+     "type": "Family Counselor"
+    }
+   },
+   "raw": {
+    "type": "Family Counselor"
+   },
+   "saved": {}
+  },
+  {
+   "it": {
+    "id": "6_00001:10",
+    "service": "Services_4",
+    "previous": "Which date and time would you like to make the appointment for?",
+    "message": "I would like to make an appointment for the 2nd of this month for 2 pm.",
+    "gold": {
+     "appointment_date": "2nd of this month",
+     "appointment_time": "2 pm"
+    }
+   },
+   "raw": {
+    "appointment_date": "the 2nd of this month",
+    "appointment_time": "2 pm"
+   },
+   "saved": {
+    "appointment_date": "the 2nd of this month",
+    "appointment_time": "2 pm"
+   }
+  },
+  {
+   "it": {
+    "id": "6_00008:2",
+    "service": "Services_4",
+    "previous": "What city shall I look in?",
+    "message": "I need to locate a psychologist in Portola Valley.",
+    "gold": {
+     "city": "Portola Valley",
+     "type": "Psychologist"
+    }
+   },
+   "raw": {
+    "city": "Portola Valley",
+    "type": "Psychologist"
+   },
+   "saved": {
+    "city": "Portola Valley",
+    "type": "Psychologist"
+   }
+  },
+  {
+   "it": {
+    "id": "6_00012:2",
+    "service": "Services_4",
+    "previous": "Sure thing, in what city?",
+    "message": "Let's find one in Lafayette",
+    "gold": {
+     "city": "Lafayette"
+    }
+   },
+   "raw": {
+    "city": "Lafayette"
+   },
+   "saved": {
+    "city": "Lafayette"
+   }
+  },
+  {
+   "it": {
+    "id": "6_00012:4",
+    "service": "Services_4",
+    "previous": "OK, what kind? Do you need a Psychiatrist? Or perhaps a Family Counselor?",
+    "message": "I actually need a Psychologist",
+    "gold": {
+     "type": "Psychologist"
+    }
+   },
+   "raw": {
+    "type": "Psychologist"
+   },
+   "saved": {
+    "type": "Psychologist"
+   }
+  },
+  {
+   "it": {
+    "id": "6_00013:10",
+    "service": "Services_4",
+    "previous": "Can you please provide the preferred date and time for appointment?",
+    "message": "I'm looking for something on March 6th. Preferable something around 5:30 in the evening when I'm off from work.",
+    "gold": {
+     "appointment_date": "March 6th",
+     "appointment_time": "5:30 in the evening"
+    }
+   },
+   "raw": {
+    "appointment_date": "March 6th",
+    "appointment_time": "5:30 in the evening"
+   },
+   "saved": {
+    "appointment_date": "March 6th",
+    "appointment_time": "5:30 in the evening"
+   }
+  },
+  {
+   "it": {
+    "id": "6_00017:6",
+    "service": "Services_4",
+    "previous": "What date and time would you like for it?",
+    "message": "I'd like it for today for 11:30 in the morning.",
+    "gold": {
+     "appointment_date": "today",
+     "appointment_time": "11:30 in the morning"
+    }
+   },
+   "raw": {
+    "appointment_date": "today",
+    "appointment_time": "11:30 in the morning"
+   },
+   "saved": {
+    "appointment_date": "today",
+    "appointment_time": "11:30 in the morning"
+   }
+  },
+  {
+   "it": {
+    "id": "6_00018:0",
+    "service": "Services_4",
+    "previous": "",
+    "message": "I really need to see a therapist. Please find one in Sebastopol.",
+    "gold": {
+     "city": "Sebastopol"
+    }
+   },
+   "raw": {
+    "city": "Sebastopol"
+   },
+   "saved": {
+    "city": "Sebastopol"
+   }
+  },
+  {
+   "it": {
+    "id": "6_00023:0",
+    "service": "Services_1",
+    "previous": "",
+    "message": "I am interested in find a unisex salon in Alameda.",
+    "gold": {
+     "city": "Alameda",
+     "is_unisex": "True"
+    }
+   },
+   "raw": {
+    "is_unisex": "True",
+    "city": "Alameda"
+   },
+   "saved": {
+    "city": "Alameda"
+   }
+  },
+  {
+   "it": {
+    "id": "6_00032:0",
+    "service": "Services_1",
+    "previous": "",
+    "message": "I need to find a unisex salon in SFO please.",
+    "gold": {
+     "city": "SFO",
+     "is_unisex": "True"
+    }
+   },
+   "raw": {
+    "is_unisex": "True",
+    "city": "SFO"
+   },
+   "saved": {
+    "city": "SFO"
+   }
+  },
+  {
+   "it": {
+    "id": "6_00034:2",
+    "service": "Services_1",
+    "previous": "I can help with that. In which city would you like me to search?",
+    "message": "Find me something in San Fran.",
+    "gold": {
+     "city": "San Fran"
+    }
+   },
+   "raw": {
+    "city": "San Fran"
+   },
+   "saved": {
+    "city": "San Fran"
+   }
+  },
+  {
+   "it": {
+    "id": "6_00040:2",
+    "service": "Services_1",
+    "previous": "In which city?",
+    "message": "I'm looking for something in Oakland.",
+    "gold": {
+     "city": "Oakland"
+    }
+   },
+   "raw": {
+    "city": "Oakland"
+   },
+   "saved": {
+    "city": "Oakland"
+   }
+  },
+  {
+   "it": {
+    "id": "6_00040:4",
+    "service": "Services_1",
+    "previous": "There are 10 options. 17 Jewels Salon is located in Oakland.",
+    "message": "Are there any other options in Gilroy?",
+    "gold": {
+     "city": "Gilroy"
+    }
+   },
+   "raw": {},
+   "saved": {}
+  },
+  {
+   "it": {
+    "id": "6_00042:4",
+    "service": "Services_1",
+    "previous": "You have 10 salon choices in this area. A nice one is Aya Salon & spa located in Berkeley.",
+    "message": "Thank you, but please look for a unisex salon.",
+    "gold": {
+     "is_unisex": "True"
+    }
+   },
+   "raw": {
+    "is_unisex": "True"
+   },
+   "saved": {}
+  },
+  {
+   "it": {
+    "id": "6_00047:0",
+    "service": "Services_1",
+    "previous": "",
+    "message": "Are there any salon in Rohnert Park.",
+    "gold": {
+     "city": "Rohnert Park"
+    }
+   },
+   "raw": {
+    "city": "Rohnert Park"
+   },
+   "saved": {
+    "city": "Rohnert Park"
+   }
+  },
+  {
+   "it": {
+    "id": "6_00048:2",
+    "service": "Services_1",
+    "previous": "A salon in what city please?",
+    "message": "Somewhere in SFO would be great.",
+    "gold": {
+     "city": "SFO"
+    }
+   },
+   "raw": {
+    "city": "Somewhere in SFO"
+   },
+   "saved": {
+    "city": "Somewhere in SFO"
+   }
+  },
+  {
+   "it": {
+    "id": "6_00056:0",
+    "service": "Services_1",
+    "previous": "",
+    "message": "Can you find me a unisex salon to go to",
+    "gold": {
+     "is_unisex": "True"
+    }
+   },
+   "raw": {
+    "is_unisex": "True"
+   },
+   "saved": {}
+  },
+  {
+   "it": {
+    "id": "6_00057:4",
+    "service": "Services_1",
+    "previous": "I've found 10 Salons in Palo Alto. How about the 18/8 Fine Men's Salons - Palo Alto?",
+    "message": "No, I've heard of that place and don't like it. Can you find me a unisex salon in Sunnyvale?",
+    "gold": {
+     "city": "Sunnyvale",
+     "is_unisex": "True"
+    }
+   },
+   "raw": {
+    "city": "Sunnyvale",
+    "is_unisex": "True"
+   },
+   "saved": {
+    "city": "Sunnyvale"
+   }
+  },
+  {
+   "it": {
+    "id": "6_00062:4",
+    "service": "Services_1",
+    "previous": "What about a nice Salon named Blow Dry Bar at Walnut Creek?",
+    "message": "Search for something else which should be Unisex.",
+    "gold": {
+     "is_unisex": "True"
+    }
+   },
+   "raw": {
+    "is_unisex": "True"
+   },
+   "saved": {}
+  },
+  {
+   "it": {
+    "id": "6_00063:2",
+    "service": "Services_1",
+    "previous": "I'd be happy to help. May I suggest 1512 Barber Shop in San Francisco?",
+    "message": "I'd like to find a unisex salon located in Walnut Creek.",
+    "gold": {
+     "city": "Walnut Creek",
+     "is_unisex": "True"
+    }
+   },
+   "raw": {
+    "is_unisex": "True",
+    "city": "Walnut Creek"
+   },
+   "saved": {
+    "city": "Walnut Creek"
+   }
+  },
+  {
+   "it": {
+    "id": "6_00066:8",
+    "service": "Services_1",
+    "previous": "You wish to visit Best Coast Cuts on March 7th at 6:30 pm, is that correct?",
+    "message": "Actually set the appointment to afternoon 1.",
+    "gold": {
+     "appointment_time": "afternoon 1"
+    }
+   },
+   "raw": {
+    "appointment_time": "1 pm"
+   },
+   "saved": {}
+  },
+  {
+   "it": {
+    "id": "6_00067:2",
+    "service": "Services_1",
+    "previous": "Sure. Any particular city I should search in?",
+    "message": "Please find a salon in Berkeley.",
+    "gold": {
+     "city": "Berkeley"
+    }
+   },
+   "raw": {
+    "city": "Berkeley"
+   },
+   "saved": {
+    "city": "Berkeley"
+   }
+  },
+  {
+   "it": {
+    "id": "6_00069:6",
+    "service": "Services_1",
+    "previous": "The average rating is 4.3.",
+    "message": "Would you find me a different alon? How about a unisex one?",
+    "gold": {
+     "is_unisex": "True"
+    }
+   },
+   "raw": {},
+   "saved": {}
+  },
+  {
+   "it": {
+    "id": "6_00090:2",
+    "service": "Services_1",
+    "previous": "Sure. What city should I search in?",
+    "message": "I'd like a salon in Santa Rosa.",
+    "gold": {
+     "city": "Santa Rosa"
+    }
+   },
+   "raw": {
+    "city": "Santa Rosa"
+   },
+   "saved": {
+    "city": "Santa Rosa"
+   }
+  },
+  {
+   "it": {
+    "id": "6_00090:12",
+    "service": "Services_1",
+    "previous": "What date should I try for?",
+    "message": "Try to schedule the appointment for March 7th at 12 pm.",
+    "gold": {
+     "appointment_time": "12 pm",
+     "appointment_date": "March 7th"
+    }
+   },
+   "raw": {
+    "appointment_date": "March 7th",
+    "appointment_time": "12 pm"
+   },
+   "saved": {
+    "appointment_date": "March 7th",
+    "appointment_time": "12 pm"
+   }
+  },
+  {
+   "it": {
+    "id": "6_00096:6",
+    "service": "Services_1",
+    "previous": "Yes. It is a unisex salon. They can be reached directly at 925-297-5127.",
+    "message": "Great. Please book an appointment for the 14th of March in the evening 4:45.",
+    "gold": {
+     "appointment_time": "evening 4:45",
+     "appointment_date": "14th of March"
+    }
+   },
+   "raw": {
+    "appointment_date": "14th of March",
+    "appointment_time": "4:45"
+   },
+   "saved": {
+    "appointment_date": "14th of March",
+    "appointment_time": "4:45"
+   }
+  },
+  {
+   "it": {
+    "id": "6_00098:8",
+    "service": "Services_1",
+    "previous": "At what time you prefer to be?",
+    "message": "At afternoon 3:15 will be very good.",
+    "gold": {
+     "appointment_time": "afternoon 3:15"
+    }
+   },
+   "raw": {
+    "appointment_time": "3:15"
+   },
+   "saved": {
+    "appointment_time": "3:15"
+   }
+  },
+  {
+   "it": {
+    "id": "6_00104:0",
+    "service": "Services_1",
+    "previous": "",
+    "message": "Find me a unisex salon in Healdsburg.",
+    "gold": {
+     "city": "Healdsburg",
+     "is_unisex": "True"
+    }
+   },
+   "raw": {
+    "city": "Healdsburg",
+    "is_unisex": "True"
+   },
+   "saved": {
+    "city": "Healdsburg"
+   }
+  },
+  {
+   "it": {
+    "id": "6_00106:2",
+    "service": "Services_1",
+    "previous": "In which city?",
+    "message": "preferable one in Windsor.",
+    "gold": {
+     "city": "Windsor"
+    }
+   },
+   "raw": {
+    "city": "Windsor"
+   },
+   "saved": {
+    "city": "Windsor"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00061:0",
+    "service": "Services_4",
+    "previous": "",
+    "message": "Could you find me a family counselor",
+    "gold": {
+     "type": "Family Counselor"
+    }
+   },
+   "raw": {
+    "type": "Family Counselor"
+   },
+   "saved": {
+    "type": "Family Counselor"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00062:8",
+    "service": "Services_4",
+    "previous": "The average temperature should be 87 degrees Fahrenheit with a 7 percent chance of rain.",
+    "message": "Okay. I want to book an appointment with the therapist that you found. Make it for evening 5:30.",
+    "gold": {
+     "appointment_time": "evening 5:30"
+    }
+   },
+   "raw": {
+    "appointment_time": "5:30"
+   },
+   "saved": {
+    "appointment_time": "5:30"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00065:14",
+    "service": "Services_4",
+    "previous": "Which is your preferred time?",
+    "message": "The appointment time is 14:30.",
+    "gold": {
+     "appointment_time": "14:30"
+    }
+   },
+   "raw": {
+    "appointment_time": "14:30"
+   },
+   "saved": {
+    "appointment_time": "14:30"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00066:18",
+    "service": "Services_4",
+    "previous": "Please confirm that you'd like to book a 10:45 am. March 3rd appointment with Alissa Scanlin Psyd.",
+    "message": "No, sorry I've just realized I'll not be done with a prior engagement. Please make the appointment time morning 11:30.",
+    "gold": {
+     "appointment_time": "morning 11:30"
+    }
+   },
+   "raw": {
+    "appointment_time": "11:30"
+   },
+   "saved": {
+    "appointment_time": "11:30"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00067:6",
+    "service": "Services_4",
+    "previous": "The first one of 3 that I found matching that criteria is a Psychiatrist by the name of Dr. Kalpana I. Nathan, located in Menlo Park.",
+    "message": "What about a Psychologist instead?",
+    "gold": {
+     "type": "Psychologist"
+    }
+   },
+   "raw": {
+    "type": "Psychologist"
+   },
+   "saved": {
+    "type": "Psychologist"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00069:10",
+    "service": "Services_4",
+    "previous": "Yes. You'd like to see Barskyex Bryna G on March 13th at 11:15 am. Is that correct?",
+    "message": "I'm sorry. Can you make that for 11:30 in the morning?",
+    "gold": {
+     "appointment_time": "11:30 in the morning"
+    }
+   },
+   "raw": {
+    "appointment_time": "11:30 in the morning"
+   },
+   "saved": {
+    "appointment_time": "11:30 in the morning"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00072:2",
+    "service": "Services_4",
+    "previous": "What specialist you are looking for, Psychiatrist or a Family Counselor?",
+    "message": "I am looking for a Psychologist.",
+    "gold": {
+     "type": "Psychologist"
+    }
+   },
+   "raw": {
+    "type": "Psychologist"
+   },
+   "saved": {
+    "type": "Psychologist"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00075:2",
+    "service": "Services_4",
+    "previous": "What location are you looking for one in?",
+    "message": "I want one in Walnut Creek.",
+    "gold": {
+     "city": "Walnut Creek"
+    }
+   },
+   "raw": {
+    "city": "Walnut Creek"
+   },
+   "saved": {
+    "city": "Walnut Creek"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00076:8",
+    "service": "Services_4",
+    "previous": "Do you need any other assistance?",
+    "message": "Yes, could you get me an appointment with the therapist at 5:15 in the evening on that day?",
+    "gold": {
+     "appointment_time": "5:15 in the evening"
+    }
+   },
+   "raw": {
+    "appointment_time": "5:15 in the evening"
+   },
+   "saved": {
+    "appointment_time": "5:15 in the evening"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00080:0",
+    "service": "Services_4",
+    "previous": "",
+    "message": "I want to meet a Therapist especially a Family Counselor will be perfect. Please find someone in Gilroy.",
+    "gold": {
+     "city": "Gilroy",
+     "type": "Family Counselor"
+    }
+   },
+   "raw": {
+    "type": "Family Counselor",
+    "city": "Gilroy"
+   },
+   "saved": {
+    "type": "Family Counselor",
+    "city": "Gilroy"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00081:0",
+    "service": "Services_4",
+    "previous": "",
+    "message": "Assistant, help me find a therapist in Gilroy. Specifically, I'm looking for a Psychiatrist.",
+    "gold": {
+     "city": "Gilroy",
+     "type": "Psychiatrist"
+    }
+   },
+   "raw": {
+    "city": "Gilroy",
+    "type": "Psychiatrist"
+   },
+   "saved": {
+    "city": "Gilroy",
+    "type": "Psychiatrist"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00082:8",
+    "service": "Services_4",
+    "previous": "24 percent of Humidity and wind speed is will be 11 miles per hour in average. Hope this information useful to you.",
+    "message": "Thanks for the information. Now I need your help to book an appointment with the Therapist that I have selected before. And I need to meet them at 2:15 in the afternoon.",
+    "gold": {
+     "appointment_time": "2:15 in the afternoon"
+    }
+   },
+   "raw": {
+    "appointment_time": "2:15 in the afternoon"
+   },
+   "saved": {
+    "appointment_time": "2:15 in the afternoon"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00085:8",
+    "service": "Services_4",
+    "previous": "That was the only one that met your requirements. What else could I do for you?",
+    "message": "I need you to search again, for a Psychologist please.",
+    "gold": {
+     "type": "Psychologist"
+    }
+   },
+   "raw": {
+    "type": "Psychologist"
+   },
+   "saved": {
+    "type": "Psychologist"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00085:18",
+    "service": "Services_4",
+    "previous": "They are forecasting 6 miles an hour average wind speed.",
+    "message": "I am ready to schedule that visit now with the therapist we decided on. I would like to schedule my visit for 14:45 please.",
+    "gold": {
+     "appointment_time": "14:45"
+    }
+   },
+   "raw": {
+    "appointment_time": "14:45"
+   },
+   "saved": {
+    "appointment_time": "14:45"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00093:0",
+    "service": "Services_4",
+    "previous": "",
+    "message": "Can you please find me a therapist which is a Psychologist, that is located in San Rafael?",
+    "gold": {
+     "city": "San Rafael",
+     "type": "Psychologist"
+    }
+   },
+   "raw": {
+    "type": "Psychologist",
+    "city": "San Rafael"
+   },
+   "saved": {
+    "type": "Psychologist",
+    "city": "San Rafael"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00094:4",
+    "service": "Services_4",
+    "previous": "Can you tell me the kind of therapist you are interested in?",
+    "message": "Specifically I am interested in a Family Counselor.",
+    "gold": {
+     "type": "Family Counselor"
+    }
+   },
+   "raw": {
+    "type": "Family Counselor"
+   },
+   "saved": {
+    "type": "Family Counselor"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00096:2",
+    "service": "Services_4",
+    "previous": "Sure, do you need a Family Counselor or a Psychologist?",
+    "message": "I need a Psychologist please",
+    "gold": {
+     "type": "Psychologist"
+    }
+   },
+   "raw": {
+    "type": "Psychologist"
+   },
+   "saved": {
+    "type": "Psychologist"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00096:10",
+    "service": "Services_4",
+    "previous": "Sorry I couldn't book that date and time, can I try another one?",
+    "message": "Yeah, try for half past 2 in the afternoon?",
+    "gold": {
+     "appointment_time": "half past 2 in the afternoon"
+    }
+   },
+   "raw": {
+    "appointment_time": "half past 2 in the afternoon"
+   },
+   "saved": {
+    "appointment_time": "half past 2 in the afternoon"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00102:6",
+    "service": "Services_4",
+    "previous": "Would you like to make your appointment for March 1st and on which date?",
+    "message": "March 1st is good. Can you make it for 6 pm.",
+    "gold": {
+     "appointment_time": "6 pm"
+    }
+   },
+   "raw": {
+    "appointment_date": "March 1st",
+    "appointment_time": "6 pm"
+   },
+   "saved": {
+    "appointment_date": "March 1st",
+    "appointment_time": "6 pm"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00107:14",
+    "service": "Services_4",
+    "previous": "You need an appointment?",
+    "message": "Yes I would like to be at five in the evening and if is possible in 12th of this month.",
+    "gold": {
+     "appointment_time": "five in the evening",
+     "appointment_date": "12th of this month"
+    }
+   },
+   "raw": {
+    "appointment_time": "five in the evening",
+    "appointment_date": "12th of this month"
+   },
+   "saved": {
+    "appointment_time": "five in the evening",
+    "appointment_date": "12th of this month"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00111:22",
+    "service": "Services_1",
+    "previous": "What time do you want the appointment to be?",
+    "message": "I would like to have the appointment at quarter to 3 in the afternoon.",
+    "gold": {
+     "appointment_time": "quarter to 3 in the afternoon"
+    }
+   },
+   "raw": {
+    "appointment_time": "quarter to 3 in the afternoon"
+   },
+   "saved": {
+    "appointment_time": "quarter to 3 in the afternoon"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00111:24",
+    "service": "Services_1",
+    "previous": "Okay, confirm these details: The hair stylist is 18|8 Fine Men's Salons - Lafayette and you want an appointment on March 9th at 2:45 pm.",
+    "message": "No, I would like the appointment to be at quarter to 2 in the afternoon.",
+    "gold": {
+     "appointment_time": "quarter to 2 in the afternoon"
+    }
+   },
+   "raw": {
+    "appointment_time": "quarter to 2 in the afternoon"
+   },
+   "saved": {
+    "appointment_time": "quarter to 2 in the afternoon"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00114:12",
+    "service": "Services_4",
+    "previous": "What time do you want the appointment?",
+    "message": "Evening 5:45 would work best.",
+    "gold": {
+     "appointment_time": "Evening 5:45"
+    }
+   },
+   "raw": {
+    "appointment_time": "Evening 5:45"
+   },
+   "saved": {
+    "appointment_time": "Evening 5:45"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00115:16",
+    "service": "Services_4",
+    "previous": "I'm sorry there was an error and I couldn't make the appointment. Is there anything else I can assist with?",
+    "message": "Please try for eleven am instead.",
+    "gold": {
+     "appointment_time": "eleven am"
+    }
+   },
+   "raw": {
+    "appointment_time": "eleven am"
+   },
+   "saved": {
+    "appointment_time": "eleven am"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00117:0",
+    "service": "Services_1",
+    "previous": "",
+    "message": "I want to find a salon to get my hair done. Can you search for a unisex salon in San Jose?",
+    "gold": {
+     "city": "San Jose",
+     "is_unisex": "True"
+    }
+   },
+   "raw": {
+    "is_unisex": "True",
+    "city": "San Jose"
+   },
+   "saved": {
+    "city": "San Jose"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00117:10",
+    "service": "Services_4",
+    "previous": "What type of therapist are you looking for, for example, a Psychiatrist, a Family Counselor, or another type?",
+    "message": "I want to look for a Psychologist.",
+    "gold": {
+     "type": "Psychologist"
+    }
+   },
+   "raw": {
+    "type": "Psychologist"
+   },
+   "saved": {
+    "type": "Psychologist"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00118:12",
+    "service": "Services_4",
+    "previous": "Shall I make an appointment?",
+    "message": "Yes. Please. I need it in ten in the morning.",
+    "gold": {
+     "appointment_time": "ten in the morning"
+    }
+   },
+   "raw": {
+    "appointment_time": "ten in the morning"
+   },
+   "saved": {
+    "appointment_time": "ten in the morning"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00119:12",
+    "service": "Services_4",
+    "previous": "What time do you want it for?",
+    "message": "I want it for 12:30 in the afternoon.",
+    "gold": {
+     "appointment_time": "12:30 in the afternoon"
+    }
+   },
+   "raw": {
+    "appointment_time": "12:30 in the afternoon"
+   },
+   "saved": {
+    "appointment_time": "12:30 in the afternoon"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00119:14",
+    "service": "Services_4",
+    "previous": "What date do you want it on?",
+    "message": "Can you check if the 13th of March is open?",
+    "gold": {
+     "appointment_date": "13th of March"
+    }
+   },
+   "raw": {
+    "appointment_date": "13th of March"
+   },
+   "saved": {
+    "appointment_date": "13th of March"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00121:18",
+    "service": "Services_4",
+    "previous": "There are 2 in Los Gatos. Larkin Matt is a good Psychiatrist.",
+    "message": "Okay, can you make me an appointment in the afternoon 1:30?",
+    "gold": {
+     "appointment_time": "afternoon 1:30"
+    }
+   },
+   "raw": {
+    "appointment_time": "1:30"
+   },
+   "saved": {
+    "appointment_time": "1:30"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00122:0",
+    "service": "Services_1",
+    "previous": "",
+    "message": "I'd like to find a unisex salon in SF.",
+    "gold": {
+     "city": "SF",
+     "is_unisex": "True"
+    }
+   },
+   "raw": {
+    "is_unisex": "True",
+    "city": "SF"
+   },
+   "saved": {
+    "city": "SF"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00122:16",
+    "service": "Services_4",
+    "previous": "For which date would you like the appointment?",
+    "message": "Can you make it on the 14th?",
+    "gold": {
+     "appointment_date": "the 14th"
+    }
+   },
+   "raw": {
+    "appointment_date": "the 14th"
+   },
+   "saved": {
+    "appointment_date": "the 14th"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00122:18",
+    "service": "Services_4",
+    "previous": "Please confirm you're booking an appointment for Perez Linda M on March 14th at 9:45 am.",
+    "message": "No, can you actually make an appointment for March 7th at 12:45?",
+    "gold": {
+     "appointment_time": "12:45",
+     "appointment_date": "March 7th"
+    }
+   },
+   "raw": {
+    "appointment_date": "March 7th",
+    "appointment_time": "12:45"
+   },
+   "saved": {
+    "appointment_date": "March 7th",
+    "appointment_time": "12:45"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00123:6",
+    "service": "Services_4",
+    "previous": "Need me to book your appointment?",
+    "message": "Not yet. Ca you also find a psychiatrist in Belmont?",
+    "gold": {
+     "city": "Belmont",
+     "type": "Psychiatrist"
+    }
+   },
+   "raw": {
+    "type": "Psychiatrist",
+    "city": "Belmont"
+   },
+   "saved": {
+    "type": "Psychiatrist",
+    "city": "Belmont"
+   }
+  },
+  {
+   "it": {
+    "id": "15_00124:28",
+    "service": "Services_1",
+    "previous": "Kindly ensure that, on March 13th, the appointment is booked with the hair stylist 1512 Barber Shop at 1:30 pm.",
+    "message": "Nope. I wish to have an appointment at 11:45 am.",
+    "gold": {
+     "appointment_time": "11:45 am"
+    }
+   },
+   "raw": {
+    "appointment_time": "11:45 am"
+   },
+   "saved": {
+    "appointment_time": "11:45 am"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00001:6",
+    "service": "Services_1",
+    "previous": "No, it is not.",
+    "message": "Are there any alternatives in SFO?",
+    "gold": {
+     "city": "SFO"
+    }
+   },
+   "raw": {
+    "city": "SFO"
+   },
+   "saved": {
+    "city": "SFO"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00002:0",
+    "service": "Services_1",
+    "previous": "",
+    "message": "I have to set my hair style in new way for that I want to search for a Salon. Can you find an Unisex Salon in San Jose?",
+    "gold": {
+     "city": "San Jose",
+     "is_unisex": "True"
+    }
+   },
+   "raw": {
+    "city": "San Jose",
+    "is_unisex": "True"
+   },
+   "saved": {
+    "city": "San Jose"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00002:10",
+    "service": "Services_4",
+    "previous": "What about Beautique Salon in San Jose. I think you can visit there.",
+    "message": "That's nice, I will go to this one. Thanks. Please find me a Therapist in that area. I want to meet a Psychologist.",
+    "gold": {
+     "type": "Psychologist"
+    }
+   },
+   "raw": {
+    "type": "Psychologist"
+   },
+   "saved": {
+    "type": "Psychologist"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00002:16",
+    "service": "Services_4",
+    "previous": "On which date?",
+    "message": "Book it on next Tuesday.",
+    "gold": {
+     "appointment_date": "next Tuesday"
+    }
+   },
+   "raw": {
+    "appointment_date": "next Tuesday"
+   },
+   "saved": {
+    "appointment_date": "next Tuesday"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00003:2",
+    "service": "Services_1",
+    "previous": "In which city do you need the salon?",
+    "message": "I wish to visit a salon in Concord.",
+    "gold": {
+     "city": "Concord"
+    }
+   },
+   "raw": {
+    "city": "Concord"
+   },
+   "saved": {
+    "city": "Concord"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00008:2",
+    "service": "Services_1",
+    "previous": "Yes, Where do you want to search for the Salon? Is there any particular place to search for?",
+    "message": "Yes, find the one in San Jose.",
+    "gold": {
+     "city": "San Jose"
+    }
+   },
+   "raw": {
+    "city": "San Jose"
+   },
+   "saved": {
+    "city": "San Jose"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00008:8",
+    "service": "Services_4",
+    "previous": "Let me know your required type of Therapist to search for and also confirm to search for the same in San Jose.",
+    "message": "That is okay and I need to meet a Psychologist.",
+    "gold": {
+     "type": "Psychologist"
+    }
+   },
+   "raw": {
+    "type": "Psychologist"
+   },
+   "saved": {
+    "type": "Psychologist"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00012:4",
+    "service": "Services_4",
+    "previous": "There is 1512 Barber shop that is located in San Francisco.",
+    "message": "I would like to find a therapist psychologist in SFO.",
+    "gold": {
+     "city": "SFO",
+     "type": "Psychologist"
+    }
+   },
+   "raw": {
+    "type": "Psychologist",
+    "city": "SFO"
+   },
+   "saved": {
+    "type": "Psychologist",
+    "city": "SFO"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00013:26",
+    "service": "Services_1",
+    "previous": "What time would you like the appointment?",
+    "message": "I would like the appointment at 12:45 in the afternoon.",
+    "gold": {
+     "appointment_time": "12:45 in the afternoon"
+    }
+   },
+   "raw": {
+    "appointment_time": "12:45 in the afternoon"
+   },
+   "saved": {
+    "appointment_time": "12:45 in the afternoon"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00013:28",
+    "service": "Services_1",
+    "previous": "Please confirm details that the name of the stylist is Cool Tops for 12:45 pm on March 6th.",
+    "message": "No, I'd like an appointment at 4:30 in the evening.",
+    "gold": {
+     "appointment_time": "4:30 in the evening"
+    }
+   },
+   "raw": {
+    "appointment_time": "4:30 in the evening"
+   },
+   "saved": {
+    "appointment_time": "4:30 in the evening"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00014:6",
+    "service": "Services_4",
+    "previous": "Your search yielded 7 Pleasant Hill based therapists that might interest you. Would you like to see Aguilar Churchill Spence, a Family Counselor?",
+    "message": "You know what, I'll be doing some business in San Jose later that day. Let's search for therapists in there instead.",
+    "gold": {
+     "city": "San Jose"
+    }
+   },
+   "raw": {
+    "city": "San Jose"
+   },
+   "saved": {
+    "city": "San Jose"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00016:0",
+    "service": "Services_1",
+    "previous": "",
+    "message": "Find me a unisex salon in Petaluma as soon as possible.",
+    "gold": {
+     "city": "Petaluma",
+     "is_unisex": "True"
+    }
+   },
+   "raw": {
+    "is_unisex": "True",
+    "city": "Petaluma"
+   },
+   "saved": {
+    "city": "Petaluma"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00016:2",
+    "service": "Services_4",
+    "previous": "I've found 7 salons you might like. How about Dukes and Dolls Salon in Petaluma?",
+    "message": "Sounds good, I just needed the name. Find me a Psychiatrist in Petaluma as well.",
+    "gold": {
+     "city": "Petaluma",
+     "type": "Psychiatrist"
+    }
+   },
+   "raw": {
+    "city": "Petaluma",
+    "type": "Psychiatrist"
+   },
+   "saved": {
+    "city": "Petaluma",
+    "type": "Psychiatrist"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00016:16",
+    "service": "Services_1",
+    "previous": "Yes, I can. At what point would you like your appointment.",
+    "message": "Make it for the evening 5 about.",
+    "gold": {
+     "appointment_time": "evening 5"
+    }
+   },
+   "raw": {
+    "appointment_time": "evening 5 about"
+   },
+   "saved": {
+    "appointment_time": "evening 5 about"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00018:2",
+    "service": "Services_1",
+    "previous": "What city would you like me ot look?",
+    "message": "Find me a salon in Oakland.",
+    "gold": {
+     "city": "Oakland"
+    }
+   },
+   "raw": {
+    "city": "Oakland"
+   },
+   "saved": {
+    "city": "Oakland"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00018:20",
+    "service": "Services_4",
+    "previous": "What date would you like the appointment on?",
+    "message": "Could you make it 4th of March",
+    "gold": {
+     "appointment_date": "4th of March"
+    }
+   },
+   "raw": {
+    "appointment_date": "4th of March"
+   },
+   "saved": {
+    "appointment_date": "4th of March"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00020:2",
+    "service": "Services_1",
+    "previous": "Where should I look for one?",
+    "message": "Look in San Jose.",
+    "gold": {
+     "city": "San Jose"
+    }
+   },
+   "raw": {
+    "city": "San Jose"
+   },
+   "saved": {
+    "city": "San Jose"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00020:8",
+    "service": "Services_4",
+    "previous": "Barskyex Bryna G. is a psychologist in San Jose.",
+    "message": "I'd like an appointment for 13:30 on the 3rd of March.",
+    "gold": {
+     "appointment_time": "13:30",
+     "appointment_date": "3rd of March"
+    }
+   },
+   "raw": {
+    "appointment_date": "3rd of March",
+    "appointment_time": "13:30"
+   },
+   "saved": {
+    "appointment_date": "3rd of March",
+    "appointment_time": "13:30"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00022:0",
+    "service": "Services_1",
+    "previous": "",
+    "message": "I want to find a salon in SFO please.",
+    "gold": {
+     "city": "SFO"
+    }
+   },
+   "raw": {
+    "city": "SFO"
+   },
+   "saved": {
+    "city": "SFO"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00023:16",
+    "service": "Services_1",
+    "previous": "ok, no problem. what time are you available?",
+    "message": "I would like to schedule for 16:30 if possible.",
+    "gold": {
+     "appointment_time": "16:30"
+    }
+   },
+   "raw": {
+    "appointment_time": "16:30"
+   },
+   "saved": {
+    "appointment_time": "16:30"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00024:14",
+    "service": "Services_4",
+    "previous": "Okay. Just tell me the date and time that works best for you.",
+    "message": "Make the appointment for the 12th of March at around a quarter past 5 in the evening.",
+    "gold": {
+     "appointment_time": "quarter past 5 in the evening",
+     "appointment_date": "12th of March"
+    }
+   },
+   "raw": {
+    "appointment_date": "12th of March",
+    "appointment_time": "around a quarter past 5 in the evening"
+   },
+   "saved": {
+    "appointment_date": "12th of March",
+    "appointment_time": "around a quarter past 5 in the evening"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00024:24",
+    "service": "Services_1",
+    "previous": "No problem. What time would you like to make your appointment?",
+    "message": "Make it for sometime in the morning 9:45. Thanks.",
+    "gold": {
+     "appointment_time": "morning 9:45"
+    }
+   },
+   "raw": {
+    "appointment_time": "9:45"
+   },
+   "saved": {
+    "appointment_time": "9:45"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00025:14",
+    "service": "Services_1",
+    "previous": "What time do you want me to book the appointment?",
+    "message": "Book the appointment at 6 o'clock in the evening.",
+    "gold": {
+     "appointment_time": "6 o'clock in the evening"
+    }
+   },
+   "raw": {
+    "appointment_time": "6"
+   },
+   "saved": {
+    "appointment_time": "6"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00029:22",
+    "service": "Services_1",
+    "previous": "what time would you like to go",
+    "message": "please book it at quarter to 6 in the evening",
+    "gold": {
+     "appointment_time": "quarter to 6 in the evening"
+    }
+   },
+   "raw": {
+    "appointment_time": "quarter to 6 in the evening"
+   },
+   "saved": {
+    "appointment_time": "quarter to 6 in the evening"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00030:16",
+    "service": "Services_4",
+    "previous": "On what date please?",
+    "message": "Could you try for the 1st of March?",
+    "gold": {
+     "appointment_date": "1st of March"
+    }
+   },
+   "raw": {
+    "appointment_date": "1st of March"
+   },
+   "saved": {
+    "appointment_date": "1st of March"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00031:2",
+    "service": "Services_1",
+    "previous": "In which city you want to be?",
+    "message": "In SF would be nice.",
+    "gold": {
+     "city": "SF"
+    }
+   },
+   "raw": {
+    "city": "SF"
+   },
+   "saved": {
+    "city": "SF"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00033:8",
+    "service": "Services_4",
+    "previous": "Shall I help with something else?",
+    "message": "I would like to find a SFO therapist.",
+    "gold": {
+     "city": "SFO"
+    }
+   },
+   "raw": {
+    "city": "SFO"
+   },
+   "saved": {
+    "city": "SFO"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00034:12",
+    "service": "Services_4",
+    "previous": "Sure. What day would you like that appointment for?",
+    "message": "I would like an appointment for the 3rd of March.",
+    "gold": {
+     "appointment_date": "3rd of March"
+    }
+   },
+   "raw": {
+    "appointment_date": "3rd of March"
+   },
+   "saved": {
+    "appointment_date": "3rd of March"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00037:18",
+    "service": "Services_4",
+    "previous": "Confirming an appointment with Andreotti Daniel on March 5th at 1 pm.",
+    "message": "Sorry, change that to the afternoon 3:30 please.",
+    "gold": {
+     "appointment_time": "afternoon 3:30"
+    }
+   },
+   "raw": {
+    "appointment_time": "3:30"
+   },
+   "saved": {
+    "appointment_time": "3:30"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00039:2",
+    "service": "Services_1",
+    "previous": "What city would you like to search in?",
+    "message": "I want to look for a salon in SF, please.",
+    "gold": {
+     "city": "SF"
+    }
+   },
+   "raw": {
+    "city": "SF"
+   },
+   "saved": {
+    "city": "SF"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00040:22",
+    "service": "Services_4",
+    "previous": "Would you like me to book an appointment for that therapist?",
+    "message": "Yes, I do. I would like to make an appointment for 12:15 pm on the 4th of this month.",
+    "gold": {
+     "appointment_time": "12:15 pm",
+     "appointment_date": "4th of this month"
+    }
+   },
+   "raw": {
+    "appointment_time": "12:15 pm",
+    "appointment_date": "the 4th of this month"
+   },
+   "saved": {
+    "appointment_time": "12:15 pm",
+    "appointment_date": "the 4th of this month"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00043:14",
+    "service": "Services_1",
+    "previous": "You appointment is confirmed with an e-mail following. The phone number is 650-723-8659.",
+    "message": "I want to make appointment at the salon, too at quarter to 6 in the evening.",
+    "gold": {
+     "appointment_time": "quarter to 6 in the evening"
+    }
+   },
+   "raw": {
+    "appointment_time": "quarter to 6 in the evening"
+   },
+   "saved": {
+    "appointment_time": "quarter to 6 in the evening"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00044:0",
+    "service": "Services_1",
+    "previous": "",
+    "message": "Hi I need to get my hair done, please fine me a salon in Mill Valley.",
+    "gold": {
+     "city": "Mill Valley"
+    }
+   },
+   "raw": {
+    "city": "Mill Valley"
+   },
+   "saved": {
+    "city": "Mill Valley"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00044:26",
+    "service": "Services_1",
+    "previous": "What time would you like me to book the appointment for?",
+    "message": "I'd like the appointment to be for 11:45 am.",
+    "gold": {
+     "appointment_time": "11:45 am"
+    }
+   },
+   "raw": {
+    "appointment_time": "11:45 am"
+   },
+   "saved": {
+    "appointment_time": "11:45 am"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00045:12",
+    "service": "Services_4",
+    "previous": "Would you like to visit a family counselor or a psychologist?",
+    "message": "I actually would like to visit a psychiatrist.",
+    "gold": {
+     "type": "Psychiatrist"
+    }
+   },
+   "raw": {
+    "type": "Psychiatrist"
+   },
+   "saved": {
+    "type": "Psychiatrist"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00045:26",
+    "service": "Services_4",
+    "previous": "Have I got the details right? You'd like to visit Sunnyvale Psychiatry on March 13th at 11 am.",
+    "message": "I'm sorry. Can you make that for the 9th at 3:45 in the afternoon.",
+    "gold": {
+     "appointment_time": "3:45 in the afternoon",
+     "appointment_date": "the 9th"
+    }
+   },
+   "raw": {
+    "appointment_date": "the 9th",
+    "appointment_time": "3:45 in the afternoon"
+   },
+   "saved": {
+    "appointment_date": "the 9th",
+    "appointment_time": "3:45 in the afternoon"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00047:12",
+    "service": "Services_4",
+    "previous": "There is a Psychologist in Cupertino that may work for your needs. They are called Center for Learning.",
+    "message": "That works. I want to go ahead and schedule a visit for 4:15 pm.",
+    "gold": {
+     "appointment_time": "4:15 pm"
+    }
+   },
+   "raw": {
+    "appointment_time": "4:15 pm"
+   },
+   "saved": {
+    "appointment_time": "4:15 pm"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00047:14",
+    "service": "Services_4",
+    "previous": "Sure, and om what date at 4:15 pm?",
+    "message": "I would like to go in on the 12th of this month if they have availability.",
+    "gold": {
+     "appointment_date": "12th of this month"
+    }
+   },
+   "raw": {
+    "appointment_date": "12th of this month"
+   },
+   "saved": {
+    "appointment_date": "12th of this month"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00048:10",
+    "service": "Services_4",
+    "previous": "Do you need a Family Counselor, a Psychiatrist or some other type of therapist?",
+    "message": "I want a Psychologist.",
+    "gold": {
+     "type": "Psychologist"
+    }
+   },
+   "raw": {
+    "type": "Psychologist"
+   },
+   "saved": {
+    "type": "Psychologist"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00049:22",
+    "service": "Services_1",
+    "previous": "Can you please confirm that you want to book an appointment with Atelier Salon Willow Glen salon on March 9th at 6:30 pm?",
+    "message": "That is not right, because I want the appointment to be for 11 in the morning.",
+    "gold": {
+     "appointment_time": "11 in the morning"
+    }
+   },
+   "raw": {
+    "appointment_time": "11 in the morning"
+   },
+   "saved": {
+    "appointment_time": "11 in the morning"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00097:0",
+    "service": "Services_1",
+    "previous": "",
+    "message": "Could you help me find a salon in Campbell and preferably one that services both men and women?",
+    "gold": {
+     "city": "Campbell",
+     "is_unisex": "True"
+    }
+   },
+   "raw": {
+    "city": "Campbell"
+   },
+   "saved": {
+    "city": "Campbell"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00098:0",
+    "service": "Services_1",
+    "previous": "",
+    "message": "Can you locate me a unisex salon please?",
+    "gold": {
+     "is_unisex": "True"
+    }
+   },
+   "raw": {
+    "is_unisex": "True"
+   },
+   "saved": {}
+  },
+  {
+   "it": {
+    "id": "16_00101:2",
+    "service": "Services_1",
+    "previous": "What city would you like to look in?",
+    "message": "I'd like to find something in Sunnyvale.",
+    "gold": {
+     "city": "Sunnyvale"
+    }
+   },
+   "raw": {
+    "city": "Sunnyvale"
+   },
+   "saved": {
+    "city": "Sunnyvale"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00105:2",
+    "service": "Services_1",
+    "previous": "What city should I search for salons in?",
+    "message": "Please look for salons in Menlo Park.",
+    "gold": {
+     "city": "Menlo Park"
+    }
+   },
+   "raw": {
+    "city": "Menlo Park"
+   },
+   "saved": {
+    "city": "Menlo Park"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00106:2",
+    "service": "Services_1",
+    "previous": "Do you have a specific city I should search?",
+    "message": "Yes, please search in San Jose.",
+    "gold": {
+     "city": "San Jose"
+    }
+   },
+   "raw": {
+    "city": "San Jose"
+   },
+   "saved": {
+    "city": "San Jose"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00117:0",
+    "service": "Services_1",
+    "previous": "",
+    "message": "I am interested in finding a salon in Walnut Creek, and for the salon to be a unisex one.",
+    "gold": {
+     "city": "Walnut Creek",
+     "is_unisex": "True"
+    }
+   },
+   "raw": {
+    "city": "Walnut Creek",
+    "is_unisex": "True"
+   },
+   "saved": {
+    "city": "Walnut Creek"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00125:0",
+    "service": "Services_1",
+    "previous": "",
+    "message": "I would like to go to the salon. Please find me a salon in San Fran.",
+    "gold": {
+     "city": "San Fran"
+    }
+   },
+   "raw": {
+    "city": "San Fran"
+   },
+   "saved": {
+    "city": "San Fran"
+   }
+  },
+  {
+   "it": {
+    "id": "16_00125:2",
+    "service": "Services_1",
+    "previous": "I found 10 salons in San Francisco, including 1512 Barber Shop.",
+    "message": "I would really rather go to a unisex salon. Try looking in Cupertino.",
+    "gold": {
+     "city": "Cupertino",
+     "is_unisex": "True"
+    }
+   },
+   "raw": {
+    "is_unisex": "True",
+    "city": "Cupertino"
+   },
+   "saved": {
+    "city": "Cupertino"
+   }
+  },
+  {
+   "it": {
+    "id": "17_00007:0",
+    "service": "Services_1",
+    "previous": "",
+    "message": "Can you locate me a salon in Alameda?",
+    "gold": {
+     "city": "Alameda"
+    }
+   },
+   "raw": {
+    "city": "Alameda"
+   },
+   "saved": {
+    "city": "Alameda"
+   }
+  },
+  {
+   "it": {
+    "id": "17_00011:2",
+    "service": "Services_1",
+    "previous": "What city should I check?",
+    "message": "Find a salon in Mill Valley.",
+    "gold": {
+     "city": "Mill Valley"
+    }
+   },
+   "raw": {
+    "city": "Mill Valley"
+   },
+   "saved": {
+    "city": "Mill Valley"
+   }
+  },
+  {
+   "it": {
+    "id": "17_00012:0",
+    "service": "Services_1",
+    "previous": "",
+    "message": "I need a unisex salon in SF can you find me one please?",
+    "gold": {
+     "city": "SF",
+     "is_unisex": "True"
+    }
+   },
+   "raw": {
+    "is_unisex": "True",
+    "city": "SF"
+   },
+   "saved": {
+    "city": "SF"
+   }
+  },
+  {
+   "it": {
+    "id": "17_00014:2",
+    "service": "Services_1",
+    "previous": "Any particular city I should search in?",
+    "message": "Please find me a unisex salon in Dublin. My friend would like to go there too.",
+    "gold": {
+     "city": "Dublin",
+     "is_unisex": "True"
+    }
+   },
+   "raw": {
+    "is_unisex": "True",
+    "city": "Dublin"
+   },
+   "saved": {
+    "city": "Dublin"
+   }
+  },
+  {
+   "it": {
+    "id": "17_00016:2",
+    "service": "Services_1",
+    "previous": "What city shall I look in?",
+    "message": "Search for a salon in SF.",
+    "gold": {
+     "city": "SF"
+    }
+   },
+   "raw": {
+    "city": "SF"
+   },
+   "saved": {
+    "city": "SF"
+   }
+  },
+  {
+   "it": {
+    "id": "17_00018:2",
+    "service": "Services_1",
+    "previous": "Which city should I look for the salon?",
+    "message": "The salon I am looking for should be in Sunnyvale.",
+    "gold": {
+     "city": "Sunnyvale"
+    }
+   },
+   "raw": {
+    "city": "Sunnyvale"
+   },
+   "saved": {
+    "city": "Sunnyvale"
+   }
+  },
+  {
+   "it": {
+    "id": "17_00022:2",
+    "service": "Services_1",
+    "previous": "Sure, what city would you like to search in?",
+    "message": "I would like to go to a salon in Oakland.",
+    "gold": {
+     "city": "Oakland"
+    }
+   },
+   "raw": {
+    "city": "Oakland"
+   },
+   "saved": {
+    "city": "Oakland"
+   }
+  }
+ ]
+}
