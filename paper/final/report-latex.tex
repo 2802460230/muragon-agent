@@ -1097,19 +1097,20 @@ Median booking time (ms)
 200 & on & 0\% (0--16) & 1 & 3,453 \\
 \end{longtable}
 
-\textbf{Why the waiting grows.} With the lock, n simultaneous requests
-for one staff member are served one at a time. If one check and write
-takes t, the k-th request waits about (k − 1)t, so the median waits
-about (n/2)t. With n = 30 and t ≈ 230 ms at 200 ms delay this predicts
-15 × 230 ≈ 3.45 s, which matches the measured 3,453 ms; at 100 ms it
-predicts 15 × 133 ≈ 2.0 s against 1,918 ms measured. In normal use a
-staff member rarely has more than one booking in flight, so the cost is
-a single uncontended lock round trip.
+\textbf{Why the wait is long.} When using the lock there will be n
+simultaneous requests for the same person handled one at a time. So if a
+read/write operation takes t then the k-th request will have to wait
+approximately (k − 1)t and hence the median will wait approximately
+(n/2)t. For n=30 and t≈230 ms for 200 ms delay this gives 15 × 230 ≈3.45
+s which agrees with the observed value of 3,453 ms. Similarly for 100 ms
+it gives 15 × 133 ≈2.0 s compared with 1,918 ms observed. Normally there
+is at most one reservation in progress for a person at a time, so this
+will just be an uncontended lock round trip.
 
-\textbf{Fault tolerance.} Catherine ran a failover test on a MacBook Pro
-(Docker Desktop, three replicas, nginx, Redis, and a mock model replying
-in 300 ms): five customers chatted for 30 s while replica app2 was
-killed at 8 s and restarted at 18 s.
+\textbf{Failover testing.} Catherine performed a failover test using a
+MacBook Pro (Docker Desktop with three replicas, nginx, redis and a mock
+model with response time of 300 ms). Five customers were chatting for 30
+s when app2 was killed at 8 s and restarted at 18 s.
 
 Table 15. Killing a replica during live traffic
 
@@ -1159,34 +1160,37 @@ Errors & 0 & 0 & \\
 Replies per replica & 1,225 & about 660 each & evenly balanced \\
 \end{longtable}
 
-Throughput grew 1.62× rather than 3× because all replicas shared one
-laptop's CPU, one Redis and one mock model server. By Amdahl's law,
-speed-up S = 1 / ((1 − p) + p/N); with S = 1.62 and N = 3 this gives p ≈
-0.57, so about 57\% of the work ran in parallel and the rest was the
-shared parts. On separate machines with a replicated Redis the parallel
-share would be higher.
+The improvement in throughput was 1.62× instead of 3× since all replicas
+were running on the same computer (CPU), same redis and same mock model
+server. According to Amdahl's law the speed up S = 1/((1−p)+p/N) where p
+is the fraction of the computation that can be done in parallel. For
+S=1.62 and N=3 we get p≈0.57 i.e., about 57\% of the computation was
+done in parallel. If they were run on different computers with
+replicated redis the fraction would be larger.
 
-\textbf{An earlier comparison: rules in the prompt against rules in
-code.} In a preliminary test the code owned design was tested against a
-similar design where the instructions were given in a long prompt. This
-was done on 10 difficult cases twice. On two occasions the code owned
-design got Pass\^{}3 8/10 and 9/10 respectively while the prompt version
-got 7/10 and 9/10. The cost per conversation was about 24\% lower. The
-prompt version had a price of ``three double power points'' as six in 3
-of 30 conversations which the code owned version did not.
+\textbf{Previous experiment comparing rules in prompt vs rules in code.}
+A first experiment was done comparing the code owned design with a
+similar design but with rules specified in a long prompt. This was done
+on 10 hard cases twice. On two occasions the code owned design got
+Pass\^{}3 8/10 and 9/10 respectively whereas the prompt based design got
+7/10 and 9/10. The cost per conversation was about 24\% lower. The
+prompt based design had a price of ``three double power points'' as six
+in 3 of 30 conversations which the code owned design did not.
 
-\textbf{Comparison with earlier work.} The closest study, Reddy et
-al.~{[}14{]}, raised a budget model's success on τ²-bench airline from
-29.6\% to 42.0\% with code gates, and PolicyGuard {[}15{]} added 6 to 12
-points of pass\^{}4. Our base agent already succeeded in 96.9\% of
-everyday bookings, so at most three points could be gained, and the
-numbers are not directly comparable because the benchmark, domain and
-data differ. What this project adds is what those studies do not
-measure: errors in the agent's replies, correctness across several
-servers, and a comparison with self-checking in the same agent. The two
-new findings are that on everyday bookings the risk is in what the agent
-says rather than what it writes, and that self-checking only the action
-can make the reply worse than no check at all.
+\textbf{Comparison with previous work.} The most related paper is Reddy
+et al.~{[}14{]} who used code gates to improve the success rate of a
+budget model on τ²-bench airline from 29.6\% to 42.0\%. Another relevant
+work is PolicyGuard {[}15{]} which improves pass\^{}4 by 6 to 12 points.
+Since our base agent already works correctly in 96.9\% of the daily
+bookings at most three points can be improved and these results are not
+directly comparable due to differences in benchmark, domain and data.
+The contribution of this work is to provide information which is not
+covered by these papers namely errors in the responses of the agent,
+multi-server correctness and comparison with self checking within the
+same agent. Two novel results are that for daily bookings the error is
+more likely to be in the response of the agent than in the action and
+that self checking only the action can lead to worse responses than no
+checking.
 
 \subsection{6.2 Testing approach}
 
@@ -1314,56 +1318,31 @@ the tests and experiment:
   regardless of outcome.
 \end{itemize}
 
-\section{8. Team contributions}
+\section{8. Conclusion}
 
-Both members worked on the project from the proposal to the final
-presentation, through one shared GitHub repository
-(\url{https://github.com/2802460230/muragon-agent}), whose history shows
-commits from both.
+\subsection{8.1 Conclusion}
 
-\begin{itemize}
-\tightlist
-\item
-  \textbf{Darrus Loamayer:} the agent and the Verify-Before-Act layer,
-  the distributed mode, the experiments and the statistics, and the
-  paper.
-\item
-  \textbf{Catherine Isabelle Ong:} the research proposal and research
-  questions, the failover and scalability measurements of the
-  distributed mode, and the presentation. \{filler: anything else
-  Catherine led, e.g.~literature review sections\}
-\end{itemize}
+None of the 20 scenarios from real customers showed an unsafe booking so
+the theory about reduction in unsafe bookings with the layer could not
+be proven on this small sample. The effect of reducing false ``you are
+booked'' messages was seen with the layer and increasing with self
+checking. A low cost model gave same task success as a frontier model at
+14\% of the cost when using the layer. Without a shared lock although
+the check was done properly on each server all concurrent bookings
+succeeded. There was always one booking per test when using the lock.
+Checking time for the code is under a millisecond hence insignificant.
+Checking time for the model is seconds due to having to read real
+responses: just a wordlist will fail to catch 89\% of real yeses. The
+system continued to respond when one replica was killed (130 of 130
+messages) with three replicas and gave 1.62 times throughput of one
+replica. The difference with current guardrails is that the layer also
+checks what the agent says to the customer and works correctly across
+replicas. Future work: more tests to get significant differences
+including harder scenarios, different businesses (if possible with
+partners and real conversations), ablation study turning off one
+guardrail at a time, fencing tokens for the lock.
 
-Work was split by branch: the main branch holds the deployed agent, and
-the research branch holds the experiment setups, scoring and results;
-changes reached the main branch only after review.
-
-\section{9. Conclusion}
-
-\subsection{9.1 Conclusion}
-
-20 scenarios from real customers were tested and none had an unsafe
-booking recorded, thus the theory that the layer would reduce unsafe
-bookings could not be confirmed for this sample size. The layer reduced
-false ``you are booked'' messages, while self checking increased them.
-Using the layer a low cost model achieved the same level of task success
-as a frontier model at 14\% of the cost. In the absence of a shared
-lock, even though the check was performed correctly on each server, all
-concurrent bookings went through. When using the lock there was always
-exactly one booking recorded per test. Checking time for the code is
-under a millisecond and therefore insignificant. Checking time for the
-model is seconds because it has to read actual responses: just using a
-word list will miss 89\% of actual yeses. With three replicas the system
-kept answering when one was killed (130 of 130 messages) and served 1.62
-times the throughput of one replica. Compared with existing guardrails,
-the layer's contribution is that it also checks what the agent tells the
-customer and stays correct across replicas. Future work: real
-conversations from partner businesses (if allowed), other kinds of
-business, harder scenarios and more runs so the differences can reach
-significance, an ablation switching off one guardrail at a time, and
-fencing tokens for the lock.
-
-\section{10. References}
+\section{9. References}
 
 {[}1{]} S. Yao, N. Shinn, P. Razavi, and K. Narasimhan, ``τ-bench: A
 benchmark for tool-agent-user interaction in real-world domains,'' in
