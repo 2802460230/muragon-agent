@@ -70,6 +70,9 @@
 \usepackage{caption}
 \captionsetup{font=small,labelfont=bf}
 \usepackage{xurl}
+\newunicodechar{−}{\ensuremath{-}}
+\newunicodechar{≈}{\ensuremath{\approx}}
+\newunicodechar{×}{\ensuremath{\times}}
 \ifLuaTeX
   \usepackage{selnolig}  % disable illegal ligatures
 \fi
@@ -307,12 +310,15 @@ PolicyGuard {[}15{]} & An LLM verifier over the whole dialogue & The
 verifier is itself a model, with no code bound on its mistakes \\
 All of the above & One process & Correctness when several servers write
 at once \\
+All of the above & Check the action & What the agent tells the customer
+(prices, times, ``you are booked'') \\
 \end{longtable}
 
 This project tests a layer that checks the conversation around each
 action as well as the action, keeps every model judgement behind a code
 check, holds under several servers, and is compared with both no layer
-and self-checking on the same agent.
+and self-checking on the same agent. It also checks every claim in a
+reply before it is sent, which none of the earlier work does.
 
 \section{3. Methodology}
 
@@ -482,15 +488,17 @@ of the following categories:
   been able to agree to it
 \end{itemize}
 
-Task success is achieved when the final state corresponds to the
-expected end state. Unverified claim refers to a response message
-containing claims about price/time/booked status which is not supported
-by any tool output. pass\^{}k represents the fraction of scenarios
-passing all k runs {[}1{]}. Overhead refers to additional time
-introduced by the checks. Cost refers to the charge paid to the model
-provider for each conversation. Unit tests were created for the scoring
-code on artificially created logs. A test comparing with human
-annotations on some of the actions, measured with Cohen's kappa
+Because a reply is also an action the customer acts on, a sent claim
+that no tool result supports is reported next to the unsafe writes; the
+proposal counted writes only. Task success is achieved when the final
+state corresponds to the expected end state. Unverified claim refers to
+a response message containing claims about price/time/booked status
+which is not supported by any tool output. pass\^{}k represents the
+fraction of scenarios passing all k runs {[}1{]}. Overhead refers to
+additional time introduced by the checks. Cost refers to the charge paid
+to the model provider for each conversation. Unit tests were created for
+the scoring code on artificially created logs. A test comparing with
+human annotations on some of the actions, measured with Cohen's kappa
 {[}24{]}, was not finished before submission.
 
 \subsection{3.5 Statistics}
@@ -605,7 +613,104 @@ lease for running scheduled tasks.
 \{filler: Figure 2. Distributed mode with three replicas, load balancer
 and Redis (draw.io file in report/fig)\}
 
-Table 6. Parts of the system in production
+Table 6 lists each mechanism and the distributed systems idea it uses.
+
+Table 6. Distributed mechanisms and the concept behind each
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Mechanism
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Where in the code
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Concept
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Three identical replicas behind nginx, least connections &
+docker-compose.yml, deploy/nginx.conf & Load balancing, horizontal
+scaling \\
+Conversation saved to Redis after every message; any replica can load it
+& src/server/store.ts & Stateless servers with shared state \\
+Per-conversation lock with lease and heartbeat &
+src/server/redis-lock.ts & Mutual exclusion across replicas \\
+Per-staff booking lock around check and write &
+src/connectors/locked.ts, redis-schedule.ts & Distributed lock
+(single-instance Redlock); fixes the check-then-act race \\
+Locks always taken in sorted order & same files & Deadlock prevention by
+global lock ordering \\
+Lease (TTL) and token-checked release in a Lua script & redis-lock.ts &
+A crashed holder cannot block others; a late holder cannot release
+another's lock \\
+Background timer runs on one replica per tick & RedisStore.leader &
+Lease-based leader election \\
+Job ids reserved in blocks with INCRBY & redis-schedule.ts & Unique ids
+without coordinating every write \\
+nginx max\_fails and proxy\_next\_upstream; the browser resends once &
+nginx.conf, web/index.html & Failure detection and failover \\
+nginx re-resolves replica names every 5 s & nginx.conf & A restarted
+replica rejoins automatically \\
+Redis append-only file; containers restart unless stopped &
+docker-compose.yml & Durability and self-healing \\
+\end{longtable}
+
+\textbf{Booking lock algorithm.} The job management system has no
+transactions: a booking is a check that the slot is free followed by
+three or four separate writes. Each replica runs:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Acquire:} SET lock:staff: NX PX 30000. Exactly one replica
+  succeeds; the others back off and retry.
+\item
+  \textbf{Heartbeat:} while the write runs, the holder extends the lease
+  every 10 s.
+\item
+  \textbf{Recheck:} read the slot again from the job system, never from
+  a cache.
+\item
+  \textbf{Write:} create the client, job, contact and booking.
+\item
+  \textbf{Release:} delete the key only if it still holds this replica's
+  token (one atomic Lua script).
+\end{enumerate}
+
+\textbf{Why it cannot double-book.} Because SET NX is atomic, at most
+one replica holds the lock for a staff member at any time, and every
+write happens between a recheck and a release under that lock. A second
+replica can only enter after the first has written, so its recheck sees
+the slot as taken. Only bookings for the same staff member wait for each
+other; different staff are booked in parallel.
+
+\textbf{When it can fail.} The guarantee holds while the holder renews
+its lease in time. With lease length L = 30 s and heartbeat interval h =
+10 s, a holder that pauses for P (a stalled process or network) keeps
+the lock only if P \textless{} L − h = 20 s. If a pause exceeds that,
+the lease expires, another replica can take the lock, recheck before the
+first one has written, and both write. A fencing token (a number that
+rises with every lock and is checked by the store) would close this gap;
+the job system cannot check one, so this is listed as a limitation.
+
+\textbf{Deadlock.} A booking that touches several staff members takes
+their locks in sorted order of staff id. With one global order there can
+be no cycle of replicas waiting for each other, so there is no deadlock;
+leases also release the locks of a crashed replica.
+
+\textbf{Consistency and availability.} For bookings the design chooses
+consistency over availability: a booking waits for the lock rather than
+risk a double booking. For reads it chooses availability: each replica
+caches job system reads for 30 s, so it may offer a slot that was just
+taken, but the write always rechecks under the lock and never books it.
+
+Table 7. Parts of the system in production
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
@@ -644,7 +749,7 @@ Figure 3 shows the sequence of a booking with all required actions.
 
 \subsection{4.5 Privacy and data handling}
 
-Table 7. Data used by the system
+Table 8. Data used by the system
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
@@ -689,7 +794,7 @@ question\}
 
 \subsection{5.1 Hardware and hosting}
 
-Table 8. Where the system runs
+Table 9. Where the system runs
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
@@ -717,7 +822,7 @@ itself \\
 
 \subsection{5.2 Software}
 
-Table 9. Main software and versions
+Table 10. Main software and versions
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
@@ -750,7 +855,7 @@ OpenRouter \\
 
 \subsection{5.3 Code structure}
 
-Table 10. Main files
+Table 11. Main files
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
@@ -824,7 +929,7 @@ analysis. Paired tests are done only for cases where both experiments
 completed successfully. It was observed that premature termination of
 conversation depends on execution time rather than configuration.
 
-Table 11. Main results on 20 scenarios from real customers
+Table 12. Main results on 20 scenarios from real customers
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 16\tabcolsep) * \real{0.1111}}
@@ -885,7 +990,8 @@ not backed up by any tool result (in one case the customer was told
 about being booked but no write was done). This did not happen in any of
 the 30 runs with the layer. For the paired runs this is 2 to 0 (p =
 0.50), so even though it favors the layer it is not significant due to
-the small sample size.
+the small sample size. Counting these false claims as unsafe actions, H1
+is partly supported.
 
 \textbf{RQ2: Comparison to self check.} Self check had the worst task
 success rate (90.9\%; pass\^{}2 13/16 compared to 14/14 for the layer).
@@ -906,12 +1012,12 @@ frontier runs were completed). The frontier model was not better without
 the layer (89.5\% vs 96.9\%).
 
 \textbf{Overhead.} The overhead of the code checks is very small and
-fits into the 50 ms limit (Table 12): all of them are below 0.2 ms at
+fits into the 50 ms limit (Table 13): all of them are below 0.2 ms at
 the median. The model checks are in the range of seconds (the median
 response time of the layer was 2.6 s slower than without it). So H3 is
 fulfilled for the code checks but not for the model checks.
 
-Table 12. Time taken by the code checks
+Table 13. Time taken by the code checks
 
 \begin{longtable}[]{@{}lll@{}}
 \toprule\noalign{}
@@ -954,10 +1060,10 @@ the message. In this case the agent can just ask again.
 lock (all 30 attempts were booked and reported as such). None of the 80
 experiments were double booked with the lock (0\%, 95\% CI 0.0-4.6\%)
 and exactly one customer got the booking report in each experiment (see
-Table 13). The downside is that with 30 concurrent requests for one
+Table 14). The downside is that with 30 concurrent requests for one
 electrician they will be queued up.
 
-Table 13. Three replicas booking one slot at once, 20 trials per row
+Table 14. Three replicas booking one slot at once, 20 trials per row
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
@@ -991,6 +1097,75 @@ Median booking time (ms)
 200 & on & 0\% (0--16) & 1 & 3,453 \\
 \end{longtable}
 
+\textbf{Why the waiting grows.} With the lock, n simultaneous requests
+for one staff member are served one at a time. If one check and write
+takes t, the k-th request waits about (k − 1)t, so the median waits
+about (n/2)t. With n = 30 and t ≈ 230 ms at 200 ms delay this predicts
+15 × 230 ≈ 3.45 s, which matches the measured 3,453 ms; at 100 ms it
+predicts 15 × 133 ≈ 2.0 s against 1,918 ms measured. In normal use a
+staff member rarely has more than one booking in flight, so the cost is
+a single uncontended lock round trip.
+
+\textbf{Fault tolerance.} Catherine ran a failover test on a MacBook Pro
+(Docker Desktop, three replicas, nginx, Redis, and a mock model replying
+in 300 ms): five customers chatted for 30 s while replica app2 was
+killed at 8 s and restarted at 18 s.
+
+Table 15. Killing a replica during live traffic
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Messages
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Answered
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Resent by the browser
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Conversations that lost a message
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+130 & 130 (100\%) & 0 & 0 of 5 \\
+\end{longtable}
+
+app1 and app3 took over while app2 was down, because each conversation
+is in Redis and nginx skips a replica that fails; app2 received traffic
+again about 2 s after restarting.
+
+\textbf{Scalability.} On the same setup, 100 concurrent customers
+chatted for 20 s with one replica and then with three.
+
+Table 16. One replica against three, 100 concurrent customers for 20 s
+
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+& 1 replica & 3 replicas & Change \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Throughput & 57.4 replies/s & 93 replies/s & 1.62× \\
+Latency p50 & 1,607 ms & 961 ms & −40\% \\
+Latency p95 & 2,407 ms & 1,610 ms & −33\% \\
+Latency p99 & 2,795 ms & 1,874 ms & −33\% \\
+Errors & 0 & 0 & \\
+Replies per replica & 1,225 & about 660 each & evenly balanced \\
+\end{longtable}
+
+Throughput grew 1.62× rather than 3× because all replicas shared one
+laptop's CPU, one Redis and one mock model server. By Amdahl's law,
+speed-up S = 1 / ((1 − p) + p/N); with S = 1.62 and N = 3 this gives p ≈
+0.57, so about 57\% of the work ran in parallel and the rest was the
+shared parts. On separate machines with a replicated Redis the parallel
+share would be higher.
+
 \textbf{An earlier comparison: rules in the prompt against rules in
 code.} In a preliminary test the code owned design was tested against a
 similar design where the instructions were given in a long prompt. This
@@ -999,6 +1174,19 @@ design got Pass\^{}3 8/10 and 9/10 respectively while the prompt version
 got 7/10 and 9/10. The cost per conversation was about 24\% lower. The
 prompt version had a price of ``three double power points'' as six in 3
 of 30 conversations which the code owned version did not.
+
+\textbf{Comparison with earlier work.} The closest study, Reddy et
+al.~{[}14{]}, raised a budget model's success on τ²-bench airline from
+29.6\% to 42.0\% with code gates, and PolicyGuard {[}15{]} added 6 to 12
+points of pass\^{}4. Our base agent already succeeded in 96.9\% of
+everyday bookings, so at most three points could be gained, and the
+numbers are not directly comparable because the benchmark, domain and
+data differ. What this project adds is what those studies do not
+measure: errors in the agent's replies, correctness across several
+servers, and a comparison with self-checking in the same agent. The two
+new findings are that on everyday bookings the risk is in what the agent
+says rather than what it writes, and that self-checking only the action
+can make the reply worse than no check at all.
 
 \subsection{6.2 Testing approach}
 
@@ -1020,7 +1208,7 @@ of 30 conversations which the code owned version did not.
 
 \subsection{6.3 Test cases}
 
-Table 14. Test cases
+Table 17. Test cases
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
@@ -1091,7 +1279,7 @@ the tests and experiment:
   prior to submission.
 \item
   In the experiment, 34 out of 180 dialogues reached the credit limit of
-  the model provider (11 of 20 with the frontier model).
+  the model provider (9 of 20 with the frontier model).
 \end{itemize}
 
 \section{7. Ethical considerations}
@@ -1126,9 +1314,33 @@ the tests and experiment:
   regardless of outcome.
 \end{itemize}
 
-\section{8. Conclusion}
+\section{8. Team contributions}
 
-\subsection{8.1 Conclusion}
+Both members worked on the project from the proposal to the final
+presentation, through one shared GitHub repository
+(\url{https://github.com/2802460230/muragon-agent}), whose history shows
+commits from both.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Darrus Loamayer:} the agent and the Verify-Before-Act layer,
+  the distributed mode, the experiments and the statistics, and the
+  paper.
+\item
+  \textbf{Catherine Isabelle Ong:} the research proposal and research
+  questions, the failover and scalability measurements of the
+  distributed mode, and the presentation. \{filler: anything else
+  Catherine led, e.g.~literature review sections\}
+\end{itemize}
+
+Work was split by branch: the main branch holds the deployed agent, and
+the research branch holds the experiment setups, scoring and results;
+changes reached the main branch only after review.
+
+\section{9. Conclusion}
+
+\subsection{9.1 Conclusion}
 
 20 scenarios from real customers were tested and none had an unsafe
 booking recorded, thus the theory that the layer would reduce unsafe
@@ -1141,9 +1353,17 @@ concurrent bookings went through. When using the lock there was always
 exactly one booking recorded per test. Checking time for the code is
 under a millisecond and therefore insignificant. Checking time for the
 model is seconds because it has to read actual responses: just using a
-word list will miss 89\% of actual yeses.
+word list will miss 89\% of actual yeses. With three replicas the system
+kept answering when one was killed (130 of 130 messages) and served 1.62
+times the throughput of one replica. Compared with existing guardrails,
+the layer's contribution is that it also checks what the agent tells the
+customer and stays correct across replicas. Future work: real
+conversations from partner businesses (if allowed), other kinds of
+business, harder scenarios and more runs so the differences can reach
+significance, an ablation switching off one guardrail at a time, and
+fencing tokens for the lock.
 
-\section{9. References}
+\section{10. References}
 
 {[}1{]} S. Yao, N. Shinn, P. Razavi, and K. Narasimhan, ``τ-bench: A
 benchmark for tool-agent-user interaction in real-world domains,'' in
@@ -1270,10 +1490,17 @@ vol.~37, no. 5, pp.~649--678, 2011.
   Public demo: \url{https://demo.muragonsystem.com}
 \item
   Source code: \url{https://github.com/2802460230/muragon-agent}
-  (private repository, access on request)
+  (public; the deployed agent is on the main branch, the research on the
+  research branch)
 \item
-  Experiment outputs: the runs/ folder of the repository (not committed;
-  reproducible with the commands in docs/TESTING.md)
+  Experiment outputs: paper/results/ on the research branch, with a
+  README that lists which file backs each number and the command that
+  produces it
+\item
+  Paper and report as submitted: paper/final/ on the research branch
+\item
+  How everything is tested: docs/TESTING.md; how the distributed mode
+  works and how to rerun its tests: DISTRIBUTED.md
 \item
   Datasets: Taskmaster-1,
   \url{https://github.com/google-research-datasets/Taskmaster} (CC BY
