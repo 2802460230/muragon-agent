@@ -669,7 +669,7 @@ export class Session {
       },
       {
         role: "user" as const,
-        content: `THE BUSINESS'S RULES AND INFORMATION:\n${handbookSection(this.ctx).join("\n")}\n\nWHAT YOUR TOOLS RETURNED:\n${this.state.facts.evidence.join("\n") || "(nothing)"}\n\nTHE CONVERSATION:\n${this.transcript.map((t) => `${t.from === "customer" ? "Customer" : "You"}: ${t.text}`).join("\n")}\n\nTHE ACTION: ${what}: ${p.text} (${p.label}${p.address ? `, ${p.address}` : ""})`,
+        content: `${outside ? `CURRENT DATE AND TIME: ${this.opts.now()}\n\n` : ""}THE BUSINESS'S RULES AND INFORMATION:\n${handbookSection(this.ctx).join("\n")}\n\nWHAT YOUR TOOLS RETURNED:\n${this.state.facts.evidence.join("\n") || "(nothing)"}\n\nTHE CONVERSATION:\n${this.transcript.map((t) => `${t.from === "customer" ? "Customer" : "You"}: ${t.text}`).join("\n")}\n\nTHE ACTION: ${what}: ${p.text} (${p.label}${p.address ? `, ${p.address}` : ""})`,
       },
     ];
     const started = Date.now();
