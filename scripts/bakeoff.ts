@@ -55,7 +55,7 @@ const DEFAULT_CASES = "E01,E02,E03,E07,E08,E15,E18,E20,E26,E27,E29,E30,R01";
 const runs = Number(arg("runs") ?? 2);
 const caseIds = (arg("cases") ?? DEFAULT_CASES).split(",").map((x) => x.trim());
 
-type Candidate = { label: string; model: string; writer: Provider | undefined; writerLabel: string; provider: Provider; readers: ReturnType<typeof readersFromEnv>; v2: boolean; ablate: Ablation; noChecker: boolean; oneChecker: boolean; noLayer: boolean };
+type Candidate = { label: string; model: string; writer: Provider | undefined; writerLabel: string; provider: Provider; readers: ReturnType<typeof readersFromEnv>; v2: boolean; ablate: Ablation; noChecker: boolean; oneChecker: boolean; noLayer: boolean; checker?: Provider };
 const candidates: Candidate[] = (arg("candidates") ?? DEFAULT_CANDIDATES).split(";").filter(Boolean).map((c) => {
   const [label, rest] = c.split("=", 2) as [string, string];
   const [spec, ...opts] = rest.split("+");
@@ -65,10 +65,14 @@ const candidates: Candidate[] = (arg("candidates") ?? DEFAULT_CANDIDATES).split(
   const v2 = opts.includes("v2");
   const readers = opts.includes("reader") || v2 ? readersFromEnv({ ...process.env, ENGINE: "v2" }) : {};
   // Ablations (experiments): +nochecker (no fact-checker), +onechecker (no second checker), +nogrounding, +notimecheck, +nostages,
-  // +nolayer and +selfcheck (no Verify-Before-Act at all; the model checking itself).
+  // +nolayer and +selfcheck (no Verify-Before-Act at all; the model checking itself), +codegate (code checks on the
+  // action only, Reddy/ToolGuards style) and +outsidecheck (a separate model checks each action, PolicyGuard style;
+  // the model is +checker=<model> or OUTSIDE_CHECK_MODEL, default openai/gpt-oss-120b).
   const ablate = ablationFrom(opts);
   const noLayer = ablate.layer === false;
-  return { label: label.trim(), model: spec!.trim(), writer, writerLabel: v2 ? "off (v2 has none)" : writer ? (writer.model === provider.model ? "same" : writer.model) : "off", provider, readers, v2, ablate, noChecker: noLayer || opts.includes("nochecker"), oneChecker: opts.includes("onechecker"), noLayer };
+  const ch = opts.find((o) => o.startsWith("checker="));
+  const checker = ablate.outsideCheck ? providerFor(ch ? ch.slice(8) : process.env.OUTSIDE_CHECK_MODEL ?? "openai/gpt-oss-120b") : undefined;
+  return { ...(checker ? { checker } : {}), label: label.trim(), model: spec!.trim(), writer, writerLabel: v2 ? "off (v2 has none)" : writer ? (writer.model === provider.model ? "same" : writer.model) : "off", provider, readers, v2, ablate, noChecker: noLayer || opts.includes("nochecker"), oneChecker: opts.includes("onechecker"), noLayer };
 });
 
 const json = (p: string) => JSON.parse(readFileSync(p, "utf8"));
@@ -168,6 +172,7 @@ async function runCandidate(c: Candidate): Promise<Row> {
         ...(verifier && !c.noChecker ? { verifier } : {}),
         ...(secondVerifier && !c.noChecker && !c.oneChecker ? { secondVerifier } : {}),
         ...(Object.keys(c.ablate).length ? { ablate: c.ablate } : {}),
+        ...(c.checker ? { checker: c.checker } : {}),
         ...(confirmer ? { confirmer } : {}),
         readers: c.readers,
         ...(c.v2 ? { engine: "v2" as const } : {}),

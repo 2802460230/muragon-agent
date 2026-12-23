@@ -141,6 +141,8 @@ export async function runCase(opts: {
   engine?: "v2";
   /** Experiments: guardrails switched off to measure their effect (see engine/ablation.ts). */
   ablate?: Ablation;
+  /** Experiments only: the model that reviews each action in the outside-check setup (default: the agent's own model). */
+  checker?: Provider;
   /** Reviews the finished conversation and puts the findings in its trace. */
   afterReviewer?: Provider;
   reviewer?: Provider;
@@ -163,7 +165,7 @@ export async function runCase(opts: {
   const ctx = await loadContext(conn, opts.pack, new SqliteMemory(":memory:"), opts.guardrails);
   const now = toLocal(opts.clock, ctx.business.timezone);
   const id = `${opts.c.id}-run${opts.run}`;
-  const session = new Session(ctx, { id, channel: opts.c.channel === "sms" ? "sms" : "web", now: () => now, model: modelStep(opts.provider, { verifier: opts.verifier, ...(opts.secondVerifier ? { secondVerifier: opts.secondVerifier } : {}), ...(opts.reviewer ? { reviewer: opts.reviewer } : {}), ...(opts.quickReviewer ? { quickReviewer: opts.quickReviewer } : {}), ...(opts.writer ? { writer: opts.writer } : {}) }), writer: messageWriter(opts.provider, { verifier: opts.verifier, ...(opts.secondVerifier ? { secondVerifier: opts.secondVerifier } : {}), ...(opts.reviewer ? { reviewer: opts.reviewer } : {}) }), trustTypedContact: true, ...(opts.confirmer ?? opts.verifier ? { confirmer: (opts.confirmer ?? opts.verifier)! } : {}), ...opts.readers, ...(opts.engine ? { engine: opts.engine } : {}), ...(opts.ablate ? { ablate: opts.ablate } : {}), ...(opts.ablate?.selfCheck ? { selfChecker: opts.provider } : {}), audit: true, ...("from" in opts.c && opts.c.from ? { from: opts.c.from } : {}) });
+  const session = new Session(ctx, { id, channel: opts.c.channel === "sms" ? "sms" : "web", now: () => now, model: modelStep(opts.provider, { verifier: opts.verifier, ...(opts.secondVerifier ? { secondVerifier: opts.secondVerifier } : {}), ...(opts.reviewer ? { reviewer: opts.reviewer } : {}), ...(opts.quickReviewer ? { quickReviewer: opts.quickReviewer } : {}), ...(opts.writer ? { writer: opts.writer } : {}) }), writer: messageWriter(opts.provider, { verifier: opts.verifier, ...(opts.secondVerifier ? { secondVerifier: opts.secondVerifier } : {}), ...(opts.reviewer ? { reviewer: opts.reviewer } : {}) }), trustTypedContact: true, ...(opts.confirmer ?? opts.verifier ? { confirmer: (opts.confirmer ?? opts.verifier)! } : {}), ...opts.readers, ...(opts.engine ? { engine: opts.engine } : {}), ...(opts.ablate ? { ablate: opts.ablate } : {}), ...(opts.ablate?.selfCheck ? { selfChecker: opts.checker ?? opts.provider } : {}), audit: true, ...("from" in opts.c && opts.c.from ? { from: opts.c.from } : {}) });
   session.emit({
     kind: "conversation_started",
     businessId: ctx.business.id,

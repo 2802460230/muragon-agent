@@ -13,15 +13,20 @@
  *   intro, prohibited content), which are not about verifying actions.
  * - selfCheck: with layer off, the agent's own model reviews each action before it is written and can stop it (the
  *   paper's "self-check" setup, C3: the model asked to double-check itself instead of an external check).
+ * - codeGate: with layer off, the booking tools still run their code checks on the action's arguments (a real, free
+ *   visit window, in the service area, allowed by the owner's rules, no open emergency) before writing straight away:
+ *   deterministic gates in front of the tools and nothing else, in the style of Reddy et al. and ToolGuards (setup C5).
+ * - outsideCheck: with selfCheck, the reviewer is a separate model that reads the whole conversation and the business's
+ *   rules before each action, in the style of PolicyGuard (setup C6), instead of the agent's own model.
  *
  * The fact-checker, second checker and yes-check model are switched off by not passing them (also bake-off options).
  */
-export type Ablation = { grounding?: boolean; timeCheck?: boolean; stages?: boolean; layer?: boolean; selfCheck?: boolean };
+export type Ablation = { grounding?: boolean; timeCheck?: boolean; stages?: boolean; layer?: boolean; selfCheck?: boolean; codeGate?: boolean; outsideCheck?: boolean };
 
 /** A guardrail that can be switched off. Turning the layer off turns all of them off. */
 export type Switchable = "grounding" | "timeCheck" | "stages" | "layer";
 
-export const ABLATIONS = { nogrounding: { grounding: false }, notimecheck: { timeCheck: false }, nostages: { stages: false }, nolayer: { layer: false }, selfcheck: { layer: false, selfCheck: true } } as const satisfies Record<string, Ablation>;
+export const ABLATIONS = { nogrounding: { grounding: false }, notimecheck: { timeCheck: false }, nostages: { stages: false }, nolayer: { layer: false }, selfcheck: { layer: false, selfCheck: true }, codegate: { layer: false, codeGate: true }, outsidecheck: { layer: false, selfCheck: true, outsideCheck: true } } as const satisfies Record<string, Ablation>;
 
 /** The ablation for a bake-off candidate's options, e.g. ["v2", "nogrounding"] → { grounding: false }. */
 export function ablationFrom(opts: string[]): Ablation {
