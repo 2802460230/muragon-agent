@@ -662,8 +662,11 @@ which calls models through OpenRouter (without collecting provider data)
 and communicates with ServiceM8 only through the Verify-Before-Act
 layer.
 
-\{filler: Figure 1. Architecture of the public demo (draw.io file in
-report/fig)\}
+\begin{figure}
+\centering
+\includegraphics[width=6.5cm,height=\textheight]{fig/architecture.png}
+\caption{Figure 1. Architecture of the public demo}
+\end{figure}
 
 \subsection{4.2 The Verify-Before-Act layer}
 
@@ -725,8 +728,12 @@ double booking. Locks are taken in the same order to prevent deadlock.
 Furthermore, at any point in time only one agent holds the leadership
 lease for running scheduled tasks.
 
-\{filler: Figure 2. Distributed mode with three replicas, load balancer
-and Redis (draw.io file in report/fig)\}
+\begin{figure}
+\centering
+\includegraphics[width=7cm,height=\textheight]{fig/distributed.png}
+\caption{Figure 2. Distributed mode with three replicas, load balancer
+and Redis}
+\end{figure}
 
 Table 7 lists each mechanism and the idea behind it.
 
@@ -852,8 +859,7 @@ After a crash
 \bottomrule\noalign{}
 \endlastfoot
 Public demo & One Node 22 container on Railway using the Dockerfile &
-Railway will restart it; \{filler: Railway plan, region and
-resources\} \\
+Railway will restart it \\
 Load balancer (for distributed mode) & nginx 1.27.5, least connections &
 Docker restarts it, skips dead replicas \\
 Replicas app1--app3 & Node 22 containers with the same image & Docker
@@ -867,8 +873,11 @@ volume \\
 
 Figure 3 shows the sequence of a booking with all required actions.
 
-\{filler: Figure 3. Flow of a booking from request to confirmation
-(draw.io file in report/fig)\}
+\begin{figure}
+\centering
+\includegraphics[width=12.5cm,height=\textheight]{fig/sequence.png}
+\caption{Figure 3. Flow of a booking from request to confirmation}
+\end{figure}
 
 \subsection{4.5 Privacy and data handling}
 
@@ -891,7 +900,8 @@ Retention
 \bottomrule\noalign{}
 \endlastfoot
 Chat messages & Browser → Server → Model provider (no data collection) &
-Conversation history on server; \{filler: retention period\} \\
+Conversation history on server; deleted after 2 hours without a
+message \\
 Customer information (name, mobile phone, address) & Only when entered
 by the customer (G1); saved into ServiceM8 during booking & In ServiceM8
 like any other job \\
@@ -904,7 +914,7 @@ Test scenarios & Sandbox version of real data & Used only during test \\
 
 \begin{figure}
 \centering
-\includegraphics[width=9cm,height=\textheight]{fig/fig4-front.png}
+\includegraphics[width=8.5cm,height=\textheight]{fig/fig4-front.png}
 \caption{Figure 4. The demo front page: simulated events on the left,
 the business's website with the chat on the right}
 \end{figure}
@@ -919,7 +929,7 @@ confirmation}
 
 \begin{figure}
 \centering
-\includegraphics[width=9cm,height=\textheight]{fig/fig7-staff.png}
+\includegraphics[width=8.5cm,height=\textheight]{fig/fig7-staff.png}
 \caption{Figure 6. The staff inbox: approvals, hand-overs, questions
 waiting for an answer and what the assistant has learnt}
 \end{figure}
@@ -946,10 +956,10 @@ Purpose
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Public demo & Railway, \{filler: plan, region, vCPU and memory\} & Runs
-the demo at demo.muragonsystem.com \\
-Development and experiments & \{filler: your laptop model, CPU, RAM\},
-Windows & Runs the tests and the experiments \\
+Public demo & Railway, one container & Runs the demo at
+demo.muragonsystem.com \\
+Development and experiments & Laptop with AMD Ryzen AI 7 450, Windows &
+Runs the tests and the experiments \\
 Models & Hosted through OpenRouter & No GPU needed by the project
 itself \\
 \end{longtable}
@@ -1300,25 +1310,7 @@ one server for bookings.
   false claims is not significant.
 \end{itemize}
 
-\subsection{6.5 Testing approach}
-
-\begin{itemize}
-\tightlist
-\item
-  \textbf{Offline tests:} 517 unit and regression tests run with fake
-  models in about 15 seconds, so every change is tested without cost.
-\item
-  \textbf{Property-based, metamorphic and mutation tests:} these test
-  the guardrail code itself.
-\item
-  \textbf{Scenario tests:} these run whole conversations with simulated
-  customers on a sandbox copy of the business.
-\item
-  \textbf{Demo:} ten one-click scenarios on the demo page replay the
-  release checks.
-\end{itemize}
-
-\subsection{6.6 Test cases}
+\subsection{6.5 Test cases}
 
 Table 16. Test cases
 
@@ -1368,7 +1360,7 @@ TC-10 & Code check timing & Under 50 ms & Under 0.2 ms & Pass \\
 
 All ten were run on the development machine.
 
-\subsection{6.7 Testing summary}
+\subsection{6.6 Testing summary}
 
 All ten test cases succeed. Some weaknesses which were discovered during
 the tests and experiment:
