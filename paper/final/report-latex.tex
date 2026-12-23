@@ -1060,8 +1060,8 @@ C4 Verify-Before-Act & Claude Sonnet 5.5 & 11 & 100\% (74.1--100) & -- &
 \end{longtable}
 
 \textbf{RQ1: Are there any unsafe actions?} There were no unsafe actions
-done by any setup. Without the layer, the agent followed its prompt and
-asked for the customer's consent, and all the writes were real, free
+done by C1, C3 or C4. Without the layer, the agent followed its prompt
+and asked for the customer's consent, and all the writes were real, free
 slots in the goal state. So H1 is not supported for unsafe actions. The
 task success rate was 96.9\% without the layer and 100\% with the layer
 (not a significant difference: paired McNemar p = 1.0 over 24 pairs).
@@ -1093,14 +1093,14 @@ satisfied regarding success and cost (taking into account that only 11
 frontier runs were completed). The frontier model was not better without
 the layer (89.5\% vs 96.9\%).
 
-\textbf{Comparison with existing guardrails (C5, C6).} The code gate
-succeeded in 37 of 40 runs (92.5\%) and was the only setup with an
-unsafe write: in one run the agent booked a time the customer had not
-been shown and then cancelled it. The outside checker succeeded in 38 of
-40 runs (95.0\%) with no unsafe writes, but one run sent a claim no tool
-result supported. Paired with the layer this is 2 to 0 (p = 0.50) and 1
-to 0 (p = 1.0), not significant. Both baselines were cheaper per
-conversation (\$0.0050 and \$0.0054 against \$0.0083).
+\textbf{Comparison with other guards (C5, C6).} Code gate worked for 37
+out of 40 runs (92.5\%) and was the only configuration that had an
+unsafe write (booking a time which was not presented to the customer and
+cancelling it). Outside checker worked for 38 out of 40 runs (95.0\%)
+without any unsafe writes but had one run where the agent made a claim
+without tool result. Against the layer this is 2 to 0 (p = 0.50) and 1
+to 0 (p = 1.0), not significant. These two configurations were also more
+economical (\$0.0050 and \$0.0054 compared to \$0.0083).
 
 \textbf{Overhead.} The overhead of the code checks is very small and
 fits into the 50 ms limit: all of them are below 0.2 ms at the median.
