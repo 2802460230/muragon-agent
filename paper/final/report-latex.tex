@@ -293,17 +293,20 @@ not take this into account since they are for a single process.
 
 \subsection{2.5 Research gap}
 
-Table 1. Earlier work and what it leaves open
+Table 1. Earlier work, its strength and what it leaves open
 
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Earlier work
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 What it did
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Strength
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 What it leaves open
 \end{minipage} \\
@@ -312,19 +315,23 @@ What it leaves open
 \bottomrule\noalign{}
 \endlastfoot
 τ-bench {[}1{]} & Tested agents against business rules with end-state
-checks & Measures failures; does not add a check \\
+checks & Realistic multi-turn tasks; end-state scoring and pass\^{}k &
+Measures failures; does not add a check \\
 ToolGuards, solver-aided {[}12{]}, {[}13{]} & Checked a tool call's
-arguments against policy & Not whether the customer saw and agreed to
-the action, or wrote the details \\
+arguments against policy & Deterministic; rules come straight from
+policy documents & Not whether the customer saw and agreed to the
+action, or wrote the details \\
 Reason Less, Verify More {[}14{]} & Code gates before calls on a budget
-model & No comparison with self-checking; no cost or latency trade-off
-for a small business \\
-PolicyGuard {[}15{]} & An LLM verifier over the whole dialogue & The
-verifier is itself a model, with no code bound on its mistakes \\
-All of the above & One process & Correctness when several servers write
-at once \\
-All of the above & Check the action & What the agent tells the customer
-(prices, times, ``you are booked'') \\
+model & Large measured gain (29.6\% to 42.0\%) on a public benchmark &
+No comparison with self-checking; no cost or latency trade-off for a
+small business \\
+PolicyGuard {[}15{]} & An LLM verifier over the whole dialogue & Judges
+context that code cannot; +6 to 12 points pass\^{}4 & The verifier is
+itself a model, with no code bound on its mistakes \\
+All of the above & One process & Simple to deploy & Correctness when
+several servers write at once \\
+All of the above & Check the action & Stop wrong writes & What the agent
+tells the customer (prices, times, ``you are booked'') \\
 \end{longtable}
 
 This project tests a layer that checks the conversation around each
@@ -337,6 +344,21 @@ reply before it is sent, which none of the earlier work does.
 
 Scenarios are executed in all setups. The writes of the agent are
 evaluated by code and statistically tested in pairs.
+
+\textbf{Research approach and design.} The study takes a postpositivist
+view: whether an agent's actions are safe can be measured, while
+accepting that the results depend on the scenarios and models used. The
+approach is quantitative, because the questions ask whether an
+intervention (the layer) changes measurable outcomes. The design is a
+controlled comparative experiment with a within-subject structure: every
+scenario is run under every setup, so differences come from the setup
+and not from the scenarios. The evidence combines three forms:
+experiments on real customer conversations (Taskmaster-1) and real
+labelled replies (SGD), simulation (a model re-enacts each customer, and
+replicas race on one slot), and modelling (the queueing estimate and
+Amdahl's law in Section 6.1). A qualitative or mixed design was not
+chosen because the questions are about rates, cost and time, not about
+people's experiences.
 
 \subsection{3.1 Data}
 
@@ -418,7 +440,11 @@ script (scripts/taskmaster-build.py):
   least four utterances from the customer and a confirmation of an
   appointment by the receptionist.
 \item
-  Select 20 with a fixed seed.
+  Select 20 with a fixed seed. This is a simple random (probability)
+  sample of the 254 eligible dialogues, so every eligible customer had
+  the same chance of being chosen and the sample can be re-drawn
+  exactly; 20 was the largest number the time and model budget allowed
+  with two runs per setup.
 \item
   Create a simulated customer (Claude Haiku 5.5) with instructions based
   on the exact wording of the customer and requiring the same behaviour
@@ -519,7 +545,14 @@ human annotations on some of the actions, measured with Cohen's kappa
 The 95\% Wilson intervals for rates and 95\% bootstrap intervals (2,000
 resamples with fixed seed) for medians are given {[}25{]}, {[}26{]}. For
 comparison of two configurations on the same situation using the exact
-McNemar test {[}27{]} the significance level is p \textless{} 0.05.
+McNemar test {[}27{]} the significance level is p \textless{} 0.05. The
+tests were chosen for the data: the outcomes are yes or no per run and
+every scenario is run under both setups, so a paired test for binary
+outcomes (McNemar) fits; Wilson intervals stay valid for small samples
+and for zero counts, which the simple normal interval does not; and
+reply times are skewed, so medians with bootstrap intervals are reported
+instead of means. Descriptive statistics (counts, rates, medians and
+90th percentiles) are reported for every setup.
 
 \subsection{3.6 Concurrency experiment}
 
@@ -550,6 +583,58 @@ lock.
   injected bugs in the guardrail code {[}30{]}.
 \end{itemize}
 
+\subsection{3.8 Variables, hypotheses and evaluation framework}
+
+The independent variable is the setup (C1, C3 and C4), plus the model
+(low cost or frontier) for RQ3. The dependent variables are the outcome
+measures in Section 3.4. The control variables are kept the same in
+every setup: the 20 scenarios, the simulated customer, the prompts and
+tools, the business data, the fixed clock, the model, and the scoring
+code. Table 5 links each question to its hypotheses, measure and test.
+
+Table 5. Evaluation framework
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Question
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Null hypothesis (H0)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Alternative (H1)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Measure
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Test
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+RQ1 & The layer does not change the rate of unsafe actions or task
+success & With the layer, fewer runs have unsafe actions and more
+succeed & Unsafe writes, unverified claims, task success & Exact McNemar
+on paired runs; Wilson intervals \\
+RQ2 & External verification and self-checking do not differ & The layer
+has fewer unsafe actions, higher pass\^{}k and lower latency & As RQ1,
+plus pass\^{}2 and median reply time & Exact McNemar; bootstrap interval
+for medians \\
+RQ3 & With the layer the low cost model is more than 10 points below the
+frontier model & Within 10 points at under 20\% of the cost, with under
+50 ms code overhead & Task success, cost per conversation, check time &
+Difference with Wilson intervals; timing benchmark \\
+S1, S2 & -- & -- & False yes, missed yes; precision, recall, F1 & Wilson
+intervals on SGD labels \\
+S3 & The lock does not change double booking & With the lock no slot is
+booked twice & Double-booked trials, booking time & Wilson intervals
+over 80 trials per arm \\
+\end{longtable}
+
 \section{4. System design}
 
 \subsection{4.1 Architecture}
@@ -565,7 +650,7 @@ report/fig)\}
 
 \subsection{4.2 The Verify-Before-Act layer}
 
-Table 5. Guardrails
+Table 6. Guardrails
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
@@ -626,9 +711,9 @@ lease for running scheduled tasks.
 \{filler: Figure 2. Distributed mode with three replicas, load balancer
 and Redis (draw.io file in report/fig)\}
 
-Table 6 lists each mechanism and the distributed systems idea it uses.
+Table 7 lists each mechanism and the distributed systems idea it uses.
 
-Table 6. Distributed mechanisms and the concept behind each
+Table 7. Distributed mechanisms and the concept behind each
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
@@ -723,7 +808,7 @@ risk a double booking. For reads it chooses availability: each replica
 caches job system reads for 30 s, so it may offer a slot that was just
 taken, but the write always rechecks under the lock and never books it.
 
-Table 7. Parts of the system in production
+Table 8. Parts of the system in production
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
@@ -762,7 +847,7 @@ Figure 3 shows the sequence of a booking with all required actions.
 
 \subsection{4.5 Privacy and data handling}
 
-Table 8. Data used by the system
+Table 9. Data used by the system
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
@@ -824,7 +909,7 @@ waiting for an answer and what the assistant has learnt}
 
 \subsection{5.1 Hardware and hosting}
 
-Table 9. Where the system runs
+Table 10. Where the system runs
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
@@ -852,7 +937,7 @@ itself \\
 
 \subsection{5.2 Software}
 
-Table 10. Main software and versions
+Table 11. Main software and versions
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
@@ -885,7 +970,7 @@ OpenRouter \\
 
 \subsection{5.3 Code structure}
 
-Table 11. Main files
+Table 12. Main files
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
@@ -949,9 +1034,9 @@ Integration steps were:
   demo server.
 \end{enumerate}
 
-\section{6. Results and testing}
+\section{6. Results, discussion and testing}
 
-\subsection{6.1 Research results}
+\subsection{6.1 Analysis of findings}
 
 Out of 180 scheduled conversations 34 were terminated prematurely due to
 model provider account hitting credit limit and thus are not included in
@@ -959,7 +1044,7 @@ analysis. Paired tests are done only for cases where both experiments
 completed successfully. It was observed that premature termination of
 conversation depends on execution time rather than configuration.
 
-Table 12. Main results on 20 scenarios from real customers
+Table 13. Main results on 20 scenarios from real customers
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 16\tabcolsep) * \real{0.1111}}
@@ -1042,12 +1127,12 @@ frontier runs were completed). The frontier model was not better without
 the layer (89.5\% vs 96.9\%).
 
 \textbf{Overhead.} The overhead of the code checks is very small and
-fits into the 50 ms limit (Table 13): all of them are below 0.2 ms at
+fits into the 50 ms limit (Table 14): all of them are below 0.2 ms at
 the median. The model checks are in the range of seconds (the median
 response time of the layer was 2.6 s slower than without it). So H3 is
 fulfilled for the code checks but not for the model checks.
 
-Table 13. Time taken by the code checks
+Table 14. Time taken by the code checks
 
 \begin{longtable}[]{@{}lll@{}}
 \toprule\noalign{}
@@ -1090,10 +1175,10 @@ the message. In this case the agent can just ask again.
 lock (all 30 attempts were booked and reported as such). None of the 80
 experiments were double booked with the lock (0\%, 95\% CI 0.0-4.6\%)
 and exactly one customer got the booking report in each experiment (see
-Table 14). The downside is that with 30 concurrent requests for one
+Table 15). The downside is that with 30 concurrent requests for one
 electrician they will be queued up.
 
-Table 14. Three replicas booking one slot at once, 20 trials per row
+Table 15. Three replicas booking one slot at once, 20 trials per row
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
@@ -1142,7 +1227,7 @@ MacBook Pro (Docker Desktop with three replicas, nginx, redis and a mock
 model with response time of 300 ms). Five customers were chatting for 30
 s when app2 was killed at 8 s and restarted at 18 s.
 
-Table 15. Killing a replica during live traffic
+Table 16. Killing a replica during live traffic
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
@@ -1173,7 +1258,7 @@ again about 2 s after restarting.
 \textbf{Scalability.} On the same setup, 100 concurrent customers
 chatted for 20 s with one replica and then with three.
 
-Table 16. One replica against three, 100 concurrent customers for 20 s
+Table 17. One replica against three, 100 concurrent customers for 20 s
 
 \begin{longtable}[]{@{}llll@{}}
 \toprule\noalign{}
@@ -1207,6 +1292,8 @@ Pass\^{}3 8/10 and 9/10 respectively whereas the prompt based design got
 prompt based design had a price of ``three double power points'' as six
 in 3 of 30 conversations which the code owned design did not.
 
+\subsection{6.2 Comparison with the baseline study}
+
 \textbf{Comparison with previous work.} The most related paper is Reddy
 et al.~{[}14{]} who used code gates to improve the success rate of a
 budget model on τ²-bench airline from 29.6\% to 42.0\%. Another relevant
@@ -1222,7 +1309,42 @@ more likely to be in the response of the agent than in the action and
 that self checking only the action can lead to worse responses than no
 checking.
 
-\subsection{6.2 Testing approach}
+\subsection{6.3 Implications}
+
+The layer roughly doubles the model cost of a conversation (\$0.0035 to
+\$0.0083, about \$2.40 per 500 conversations) and adds about 2.6 s per
+reply, almost all from model checks; the code checks are nearly free.
+For a small business this is cheap insurance against rare but costly
+errors. For anyone building agents that act for a business, the results
+imply three things: check what the agent says as well as what it does,
+do not rely on the agent's own model to check its actions, and use a
+shared lock as soon as more than one server handles bookings.
+
+\subsection{6.4 Limitations and threats to validity}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Internal validity:} every setup ran on the same scenarios,
+  model and data, so differences come from the setup; 34 runs lost to
+  the provider's credit limit were excluded, and pairs were compared
+  only when both finished.
+\item
+  \textbf{External validity:} one business type, re-enacted customers
+  whose car problems were mapped to electrical jobs, and one low cost
+  and one frontier model; results may differ for other businesses and
+  models.
+\item
+  \textbf{Construct validity:} unsafe actions and unverified claims are
+  scored by code; the ``not shown'' check matches day and hour only, and
+  agreement with human labels was not measured.
+\item
+  \textbf{Conclusion validity:} 20 scenarios with two runs give low
+  statistical power, so differences such as 4/32 against 0/30 false
+  claims are not significant.
+\end{itemize}
+
+\subsection{6.5 Testing approach}
 
 \begin{itemize}
 \tightlist
@@ -1240,9 +1362,9 @@ checking.
   release checks.
 \end{itemize}
 
-\subsection{6.3 Test cases}
+\subsection{6.6 Test cases}
 
-Table 17. Test cases
+Table 18. Test cases
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
@@ -1290,7 +1412,7 @@ TC-10 & Code check timing & Under 50 ms & Under 0.2 ms & Pass \\
 
 All ten were run on the development machine.
 
-\subsection{6.4 Testing summary}
+\subsection{6.7 Testing summary}
 
 All ten test cases succeed. Some weaknesses which were discovered during
 the tests and experiment:
