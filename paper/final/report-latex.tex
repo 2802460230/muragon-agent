@@ -222,24 +222,6 @@ text (web chat; SMS is planned). The public demo runs as one server on
 Railway; the distributed mode with three replicas runs locally with
 Docker.
 
-The main limits are:
-
-\begin{itemize}
-\tightlist
-\item
-  The customers' words are real, but a model re-enacts each customer,
-  and their car-repair need is changed to an electrical job.
-\item
-  The business configuration is constructed, although its prices are
-  checked against published Sydney prices.
-\item
-  The runs are small: 20 scenarios, two runs each for the low-cost model
-  and one for the frontier model.
-\item
-  The agent cannot diagnose electrical faults and never gives safety
-  advice beyond the business's fixed emergency wording.
-\end{itemize}
-
 \section{2. Literature review and research gap}
 
 \subsection{2.1 Tool using agents and their evaluation}
@@ -922,14 +904,14 @@ Test scenarios & Sandbox version of real data & Used only during test \\
 
 \begin{figure}
 \centering
-\includegraphics[width=15cm,height=\textheight]{fig/fig4-front.png}
+\includegraphics[width=9cm,height=\textheight]{fig/fig4-front.png}
 \caption{Figure 4. The demo front page: simulated events on the left,
 the business's website with the chat on the right}
 \end{figure}
 
 \begin{figure}
 \centering
-\includegraphics[width=6cm,height=\textheight]{fig/fig5-booking-chat.jpg}
+\includegraphics[width=3.5cm,height=\textheight]{fig/fig5-booking-chat.jpg}
 \caption{Figure 5. A chat that ends in a booking: the proposal with job,
 address, time and price, the customer's ``yes that works'', and the
 confirmation}
@@ -937,14 +919,8 @@ confirmation}
 
 \begin{figure}
 \centering
-\includegraphics[width=4cm,height=\textheight]{fig/fig6-scenarios.png}
-\caption{Figure 6. The ten one-click test scenarios on the demo page}
-\end{figure}
-
-\begin{figure}
-\centering
-\includegraphics[width=15cm,height=\textheight]{fig/fig7-staff.png}
-\caption{Figure 7. The staff inbox: approvals, hand-overs, questions
+\includegraphics[width=9cm,height=\textheight]{fig/fig7-staff.png}
+\caption{Figure 6. The staff inbox: approvals, hand-overs, questions
 waiting for an answer and what the assistant has learnt}
 \end{figure}
 
@@ -1011,72 +987,6 @@ claim check), Claude Sonnet 5.5 (frontier comparison) & through
 OpenRouter \\
 \end{longtable}
 
-\subsection{5.3 Code structure}
-
-Table 12. Main files
-
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-File or folder
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-What it does
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-src/engine/session.ts & One conversation: reads each message, runs the
-confirmation gate, writes bookings \\
-src/engine/tools.ts & The agent's tools, with the action checks of G2 \\
-src/engine/loop.ts & The agent's turn: model calls, tool calls, reply
-checks \\
-src/engine/reader.ts, confirm.ts, stages.ts & G1 grounding, the gate's
-code checks, G3 stages \\
-src/engine/checker.ts, verifier.ts & G4 code rules and claim-checking
-models \\
-src/engine/ablation.ts & Switches for the experiments (no layer,
-self-check) \\
-src/connectors/ & ServiceM8, the fixture copy, the locked and Redis
-connectors (G7) \\
-src/server/ & Web server, Redis store, Redis lock \\
-src/harness/actions.ts & Scores every write as safe or unsafe \\
-src/harness/run.ts, simulate.ts & Runs a scenario with a simulated
-customer \\
-scripts/bakeoff.ts, stats.ts & Runs the experiments and computes the
-statistics \\
-scripts/taskmaster-build.py, sgd-build.ts & Build the test data from the
-public datasets \\
-scripts/race-trials.ts & The concurrency experiment \\
-tests/ & 517 tests \\
-\end{longtable}
-
-\subsection{5.4 Integration}
-
-Integration steps were:
-
-\begin{enumerate}
-\def\labelenumi{\arabic{enumi}.}
-\tightlist
-\item
-  Engine development based on a copy of the company ServiceM8 data
-  (fixture) allowing fully offline tests.
-\item
-  ServiceM8 integration developed behind the same interface leaving
-  engine unchanged.
-\item
-  Guardrails integrated incrementally with separate tests for each.
-\item
-  Distributed mode (nginx, Redis storage, locks) integrated behind the
-  same interfaces. If no Redis server address is provided the system
-  behaves like a single process.
-\item
-  Experiment configurations integrated as flags which are not set by the
-  demo server.
-\end{enumerate}
-
 \section{6. Results, discussion and testing}
 
 \subsection{6.1 Analysis of findings}
@@ -1087,7 +997,7 @@ analysis. Paired tests are done only for cases where both experiments
 completed successfully. It was observed that premature termination of
 conversation depends on execution time rather than configuration.
 
-Table 13. Main results on 20 scenarios from real customers
+Table 12. Main results on 20 scenarios from real customers
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 16\tabcolsep) * \real{0.1111}}
@@ -1183,27 +1093,10 @@ to 0 (p = 1.0), not significant. Both baselines were cheaper per
 conversation (\$0.0050 and \$0.0054 against \$0.0083).
 
 \textbf{Overhead.} The overhead of the code checks is very small and
-fits into the 50 ms limit (Table 14): all of them are below 0.2 ms at
-the median. The model checks are in the range of seconds (the median
-response time of the layer was 2.6 s slower than without it). So H3 is
-fulfilled for the code checks but not for the model checks.
-
-Table 14. Time taken by the code checks
-
-\begin{longtable}[]{@{}lll@{}}
-\toprule\noalign{}
-Check & Median µs & 95th percentile µs \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-Reply rules (amounts, times, claims, others) & 9.8 & 16.1 \\
-Grounding: a detail is in the message & 0.9 & 1.6 \\
-Plain yes & 0.8 & 1.3 \\
-Acknowledgement only & 0.4 & 0.7 \\
-Time in the reply is not the proposal's & 4.1 & 6.4 \\
-The time is a real, free visit window & 189.9 & 318.6 \\
-\end{longtable}
+fits into the 50 ms limit: all of them are below 0.2 ms at the median.
+The model checks are in the range of seconds (the median response time
+of the layer was 2.6 s slower than without it). So H3 is fulfilled for
+the code checks but not for the model checks.
 
 \textbf{Gate with real data.} For the 812 real SGD confirmations the
 wordlist did not accept any of the 151 negative answers as a yes (0.0\%,
@@ -1231,10 +1124,10 @@ the message. In this case the agent can just ask again.
 lock (all 30 attempts were booked and reported as such). None of the 80
 experiments were double booked with the lock (0\%, 95\% CI 0.0-4.6\%)
 and exactly one customer got the booking report in each experiment (see
-Table 15). The downside is that with 30 concurrent requests for one
+Table 13). The downside is that with 30 concurrent requests for one
 electrician they will be queued up.
 
-Table 15. Three replicas booking one slot at once, 20 trials per row
+Table 13. Three replicas booking one slot at once, 20 trials per row
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
@@ -1283,7 +1176,7 @@ therefore this will simply be an uncontended lock round trip.
 response time of 300 ms). There were five customers chatting for 30 s
 and app2 was killed at 8 s and brought back up at 18 s.
 
-Table 16. Killing a replica in the middle of conversations
+Table 14. Killing a replica in the middle of conversations
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
@@ -1314,7 +1207,7 @@ app2 got traffic again about 2 s after restart.
 \textbf{Scalability test.} With the same configuration 100 concurrent
 customers chatted for 20 s first with one replica and then with three.
 
-Table 17. Comparison of one replica versus three replicas for 100
+Table 15. Comparison of one replica versus three replicas for 100
 concurrent customers for 20 s
 
 \begin{longtable}[]{@{}llll@{}}
@@ -1427,7 +1320,7 @@ one server for bookings.
 
 \subsection{6.6 Test cases}
 
-Table 18. Test cases
+Table 16. Test cases
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
