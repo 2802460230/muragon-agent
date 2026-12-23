@@ -488,9 +488,17 @@ history, tool outputs and rules and decides whether to accept or reject
 the action & RQ2 \\
 C4 Verify-Before-Act & Seven guardrails described in Section 4 &
 RQ1--RQ3 \\
+C5 Code gate (Reddy et al.~{[}14{]}, ToolGuards {[}12{]} style) & The
+same code checks on the action (a real, free visit window, in the
+service area, allowed by the owner's rules, no open emergency), then the
+write happens at once; no confirmation gate and no checks on replies &
+Baseline comparison \\
+C6 Outside check (PolicyGuard {[}15{]} style) & A separate model
+(gpt-oss-120b) reads the whole conversation and the rules and approves
+or blocks each action & Baseline comparison \\
 \end{longtable}
 
-C1, C3 and C4 setups are executed using the low cost model
+C1, C3, C4, C5 and C6 setups are executed using the low cost model
 (GLM-5.3-flash) for two runs for each scenario. C1 and C4 are also
 executed using the high cost model (Claude Sonnet 5.5) for one run for
 each scenario. All other aspects such as prompt, tools, scenarios,
@@ -498,6 +506,25 @@ simulated customers and clock are the same. The retrieval approach in
 the proposal (C2) was removed at the mid project review due to RAG being
 considered obsolete. Instead information is obtained via tools from the
 business' systems.
+
+For comparing to the current guardrails on the same data we have two
+additional baselines:
+
+\begin{itemize}
+\tightlist
+\item
+  C5 (code gate) based on Reddy et al.~{[}14{]} where the booking is
+  validated using the same code rules as for the layer (staff, service,
+  window, area) before writing but without confirmation gate and
+  response checking.
+\item
+  C6 (outside checker) based on PolicyGuard {[}15{]} where a different
+  model (gpt-oss-120b) validates the action based on full conversation
+  history, tool results and business rules before writing.
+\end{itemize}
+
+The same scenarios, simulated customer, prompts and main model are used
+for both these setups.
 
 \subsection{3.4 Measures}
 
@@ -588,8 +615,9 @@ lock.
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Independent variable:} the setup (C1, C3 and C4) and also the
-  model (low cost or frontier) for RQ3
+  \textbf{Independent variable:} setup (C1 no layer, C3 self check, C4
+  Verify-Before-Act, C5 code gate, C6 outside checker) for RQ3 also
+  model
 \item
   \textbf{Dependent variables:} those described in section 3.4
 \item
@@ -1101,6 +1129,10 @@ C3 Self-check & GLM-5.3-flash & 33 & 90.9\% (76.4--96.9) & 13/16 & 0 & 3
 & \$0.0045 & 5.8 s \\
 C4 Verify-Before-Act & GLM-5.3-flash & 30 & 100\% (88.6--100) & 14/14 &
 0 & 0 & \$0.0083 & 7.8 s \\
+C5 Code gate & GLM-5.3-flash & 40 & 92.5\% (80.1--97.4) & 17/20 & 1 & 0
+& \$0.0050 & 6.2 s \\
+C6 Outside check & GLM-5.3-flash & 40 & 95.0\% (83.5--98.6) & 18/20 & 0
+& 1 & \$0.0054 & 6.1 s \\
 C1 No layer & Claude Sonnet 5.5 & 19 & 89.5\% (68.6--97.1) & -- & 0 & 0
 & \$0.0434 & 4.9 s \\
 C4 Verify-Before-Act & Claude Sonnet 5.5 & 11 & 100\% (74.1--100) & -- &
@@ -1140,6 +1172,15 @@ and the cost is 14.3\% of the frontier model per conversation. H3 is
 satisfied regarding success and cost (taking into account that only 11
 frontier runs were completed). The frontier model was not better without
 the layer (89.5\% vs 96.9\%).
+
+\textbf{Comparison with existing guardrails (C5, C6).} The code gate
+succeeded in 37 of 40 runs (92.5\%) and was the only setup with an
+unsafe write: in one run the agent booked a time the customer had not
+been shown and then cancelled it. The outside checker succeeded in 38 of
+40 runs (95.0\%) with no unsafe writes, but one run sent a claim no tool
+result supported. Paired with the layer this is 2 to 0 (p = 0.50) and 1
+to 0 (p = 1.0), not significant. Both baselines were cheaper per
+conversation (\$0.0050 and \$0.0054 against \$0.0083).
 
 \textbf{Overhead.} The overhead of the code checks is very small and
 fits into the 50 ms limit (Table 14): all of them are below 0.2 ms at
@@ -1323,6 +1364,10 @@ likely to be in the response of the agent than in the action and that
 self checking only the action may result in worse responses than no
 checking.
 
+This addresses the previous issue of not having a direct comparison with
+existing work since now all five setups use the same data, customer
+simulator, model and scoring code.
+
 \subsection{6.3 Implications}
 
 The layer approximately doubles the model cost of a conversation
@@ -1343,7 +1388,10 @@ one server for bookings.
   \textbf{Internal validity:} All experiments were performed on the same
   scenarios, model and data thus any difference is due to the setup. 34
   runs were discarded due to the credit limit of the provider. Only
-  pairs where both runs completed were compared.
+  pairs where both runs completed were compared. C6 initial run did not
+  provide the current date to the checker which caused it to reject
+  correct bookings due to past date issue. It has been corrected and
+  rerun and only the second run is presented here.
 \item
   \textbf{External validity:} single type of business, re-enacted
   customers with car issues translated to electrical issues, single low
@@ -1503,13 +1551,16 @@ negligible. Time taken for checking the model is in seconds because it
 has to read actual responses: simple wordlist would miss 89\% of real
 yeses. The system remained responsive even after killing one replica
 (130 of 130 messages) with three replicas and had 1.62 times throughput
-compared to single replica. The main distinction from existing
-guardrails is that the layer validates what the agent replies to the
-customer and functions properly with multiple replicas. Future work:
-conduct more experiments to obtain meaningful results like more
-difficult scenarios, different business types (if feasible with partners
-and real dialogues), ablation study by disabling one guardrail at a
-time, fencing tokens for the lock etc.
+compared to single replica. With code only gate and outside policy
+checker on the same scenarios the layer showed best task success rate
+and completely clean results as it also includes consent and response
+checking. The main distinction from existing guardrails is that the
+layer validates what the agent replies to the customer and functions
+properly with multiple replicas. Future work: conduct more experiments
+to obtain meaningful results like more difficult scenarios, different
+business types (if feasible with partners and real dialogues), ablation
+study by disabling one guardrail at a time, fencing tokens for the lock
+etc.
 
 \section{9. References}
 
