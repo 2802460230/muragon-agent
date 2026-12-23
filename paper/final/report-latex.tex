@@ -345,20 +345,20 @@ reply before it is sent, which none of the earlier work does.
 Scenarios are executed in all setups. The writes of the agent are
 evaluated by code and statistically tested in pairs.
 
-\textbf{Research approach and design.} The study takes a postpositivist
-view: whether an agent's actions are safe can be measured, while
-accepting that the results depend on the scenarios and models used. The
-approach is quantitative, because the questions ask whether an
-intervention (the layer) changes measurable outcomes. The design is a
-controlled comparative experiment with a within-subject structure: every
-scenario is run under every setup, so differences come from the setup
-and not from the scenarios. The evidence combines three forms:
-experiments on real customer conversations (Taskmaster-1) and real
-labelled replies (SGD), simulation (a model re-enacts each customer, and
-replicas race on one slot), and modelling (the queueing estimate and
-Amdahl's law in Section 6.1). A qualitative or mixed design was not
-chosen because the questions are about rates, cost and time, not about
-people's experiences.
+\textbf{Research methodology.} The research is based on a postpositivist
+perspective where safety of an agent's actions is quantifiable but
+relative to models and situations. It is a quantitative research since
+the research questions are about the effect of an intervention (layer)
+on some quantifiable aspects. The research method is a controlled
+comparative experiment which is within subject (all scenarios are
+executed for all setups) thus eliminating effects of scenarios. The
+types of data collected are experiments using real customer dialogues
+(Taskmaster-1) and real labelled responses (SGD), simulation (model
+simulating each customer and parallel execution on a single resource)
+and modelling (queueing estimation and Amdahl's law in Section 6.1).
+Mixed or qualitative research method was not selected since the research
+questions concern quantities such as costs and times rather than user
+experience.
 
 \subsection{3.1 Data}
 
@@ -544,15 +544,15 @@ human annotations on some of the actions, measured with Cohen's kappa
 
 The 95\% Wilson intervals for rates and 95\% bootstrap intervals (2,000
 resamples with fixed seed) for medians are given {[}25{]}, {[}26{]}. For
-comparison of two configurations on the same situation using the exact
-McNemar test {[}27{]} the significance level is p \textless{} 0.05. The
-tests were chosen for the data: the outcomes are yes or no per run and
-every scenario is run under both setups, so a paired test for binary
-outcomes (McNemar) fits; Wilson intervals stay valid for small samples
-and for zero counts, which the simple normal interval does not; and
-reply times are skewed, so medians with bootstrap intervals are reported
-instead of means. Descriptive statistics (counts, rates, medians and
-90th percentiles) are reported for every setup.
+comparing two setups on the same situation with the exact McNemar test
+{[}27{]} the significance level is p \textless{} 0.05. The tests were
+selected according to the data. Since the results are yes/no for each
+run and all situations are tested with both setups a paired test for
+binary data (McNemar) is appropriate. Wilson intervals are also
+applicable for small samples and zero values unlike the normal interval.
+Since the response time distribution is skewed medians and bootstrap
+intervals are used instead of means. Descriptive statistics (rates,
+medians, 90th percentiles and counts) are provided for all setups.
 
 \subsection{3.6 Concurrency experiment}
 
@@ -585,12 +585,18 @@ lock.
 
 \subsection{3.8 Variables, hypotheses and evaluation framework}
 
-The independent variable is the setup (C1, C3 and C4), plus the model
-(low cost or frontier) for RQ3. The dependent variables are the outcome
-measures in Section 3.4. The control variables are kept the same in
-every setup: the 20 scenarios, the simulated customer, the prompts and
-tools, the business data, the fixed clock, the model, and the scoring
-code. Table 5 links each question to its hypotheses, measure and test.
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Independent variable:} the setup (C1, C3 and C4) and also the
+  model (low cost or frontier) for RQ3
+\item
+  \textbf{Dependent variables:} those described in section 3.4
+\item
+  \textbf{Control variables:} all setups will be using the same control
+  variables such as the 20 scenarios, simulated customer, prompts and
+  tools, business data, clock, model and scoring code
+\end{itemize}
 
 Table 5. Evaluation framework
 
@@ -616,23 +622,24 @@ Test
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-RQ1 & The layer does not change the rate of unsafe actions or task
-success & With the layer, fewer runs have unsafe actions and more
-succeed & Unsafe writes, unverified claims, task success & Exact McNemar
-on paired runs; Wilson intervals \\
-RQ2 & External verification and self-checking do not differ & The layer
-has fewer unsafe actions, higher pass\^{}k and lower latency & As RQ1,
-plus pass\^{}2 and median reply time & Exact McNemar; bootstrap interval
-for medians \\
-RQ3 & With the layer the low cost model is more than 10 points below the
-frontier model & Within 10 points at under 20\% of the cost, with under
-50 ms code overhead & Task success, cost per conversation, check time &
-Difference with Wilson intervals; timing benchmark \\
-S1, S2 & -- & -- & False yes, missed yes; precision, recall, F1 & Wilson
+RQ1 & The layer does not affect the frequency of unsafe acts or task
+success & With the layer there will be fewer instances of unsafe acts
+and more successful & Unsafe writes, unverified claims, task success &
+Exact McNemar on pairs, Wilson intervals \\
+RQ2 & External verification and self checking are equal & With the layer
+there will be fewer unsafe acts, more pass\^{}k and less latency & As
+RQ1 but including pass\^{}2 and median response time & Exact McNemar,
+bootstrap interval on medians \\
+RQ3 & Using the layer low cost model will be more than 10 points worse
+than frontier model & Within 10 points at less than 20\% of the price
+and less than 50 ms overhead in code & Task success, cost per
+conversation, check time & Difference, Wilson intervals, timing
+benchmark \\
+S1, S2 & -- & -- & False yes, missed yes, precision, recall, F1 & Wilson
 intervals on SGD labels \\
-S3 & The lock does not change double booking & With the lock no slot is
-booked twice & Double-booked trials, booking time & Wilson intervals
-over 80 trials per arm \\
+S3 & The lock does not affect double booking & With the lock no slot
+will be double booked & Double booked attempts, booking time & Wilson
+intervals over 80 trials per arm \\
 \end{longtable}
 
 \section{4. System design}
@@ -711,9 +718,9 @@ lease for running scheduled tasks.
 \{filler: Figure 2. Distributed mode with three replicas, load balancer
 and Redis (draw.io file in report/fig)\}
 
-Table 7 lists each mechanism and the distributed systems idea it uses.
+Table 7 lists each mechanism and the idea behind it.
 
-Table 7. Distributed mechanisms and the concept behind each
+Table 7. Mechanisms and idea behind them
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
@@ -731,82 +738,90 @@ Concept
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Three identical replicas behind nginx, least connections &
-docker-compose.yml, deploy/nginx.conf & Load balancing, horizontal
-scaling \\
-Conversation saved to Redis after every message; any replica can load it
-& src/server/store.ts & Stateless servers with shared state \\
-Per-conversation lock with lease and heartbeat &
-src/server/redis-lock.ts & Mutual exclusion across replicas \\
-Per-staff booking lock around check and write &
-src/connectors/locked.ts, redis-schedule.ts & Distributed lock
-(single-instance Redlock); fixes the check-then-act race \\
-Locks always taken in sorted order & same files & Deadlock prevention by
-global lock ordering \\
-Lease (TTL) and token-checked release in a Lua script & redis-lock.ts &
-A crashed holder cannot block others; a late holder cannot release
-another's lock \\
-Background timer runs on one replica per tick & RedisStore.leader &
-Lease-based leader election \\
-Job ids reserved in blocks with INCRBY & redis-schedule.ts & Unique ids
-without coordinating every write \\
-nginx max\_fails and proxy\_next\_upstream; the browser resends once &
-nginx.conf, web/index.html & Failure detection and failover \\
-nginx re-resolves replica names every 5 s & nginx.conf & A restarted
-replica rejoins automatically \\
-Redis append-only file; containers restart unless stopped &
-docker-compose.yml & Durability and self-healing \\
+Three copies of service behind nginx using least connections &
+deploy/nginx.conf, docker-compose.yml & Horizontal scaling and load
+balancing \\
+Storing conversation state in redis and being able to load from any copy
+& src/server/store.ts & State sharing among services \\
+Locking with lease and heartbeat & src/server/redis-lock.ts & Locking
+mechanism between replicas \\
+Locking for booking a staff member during check and write operations &
+redis-schedule.ts, src/connectors/locked.ts & Distributed locking (using
+single instance Redlock) : solves the check then act problem \\
+Taking locks in a sorted order & redis-schedule.ts,
+src/connectors/locked.ts & Avoid deadlock through ordered locking \\
+Token based releasing with TTL (lease) in lua script & redis-lock.ts &
+Prevents blocking of other processes when the lock owner crashes and
+prevents later lock owners to release someone else's lock \\
+Timer running in background in one of the replicas per tick &
+RedisStore.leader & Leader election through leasing \\
+Block reservation for job ids using INCRBY & redis-schedule.ts &
+Generation of unique job ids \\
+nginx proxy\_next\_upstream and max\_fails combined with browser resend
+once & nginx.conf, web/index.html & Failover mechanism \\
+nginx resolving replica names every 5 s & nginx.conf & Automatic
+recovery of replica on restart \\
+Self healing and persistence through redis append only file and
+containers restarting if not stopped & docker-compose.yml & Persistence
+and self healing \\
 \end{longtable}
 
-\textbf{Booking lock algorithm.} The job management system has no
-transactions: a booking is a check that the slot is free followed by
-three or four separate writes. Each replica runs:
+\textbf{Booking lock algorithm.} Booking is not transactional in the job
+system. It is a check for available slot followed by three or four
+writes. Algorithm on each replica is:
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  \textbf{Acquire:} SET lock:staff: NX PX 30000. Exactly one replica
-  succeeds; the others back off and retry.
+  \textbf{Acquire lock:} SET lock:staff: NX PX 30000: only one replica
+  will get the lock and rest will backoff and retry
 \item
-  \textbf{Heartbeat:} while the write runs, the holder extends the lease
-  every 10 s.
+  \textbf{Heartbeat:} During the writing process the lock owner will
+  refresh the lease every 10 s
 \item
-  \textbf{Recheck:} read the slot again from the job system, never from
-  a cache.
+  \textbf{Recheck:} Re-read the slot from the job system (not from
+  cache)
 \item
-  \textbf{Write:} create the client, job, contact and booking.
+  \textbf{Write:} Perform the write (create client, job, contact,
+  booking)
 \item
-  \textbf{Release:} delete the key only if it still holds this replica's
-  token (one atomic Lua script).
+  \textbf{Release:} Remove the lock only if it contains the current
+  replica token (done atomically in a lua script)
 \end{enumerate}
 
-\textbf{Why it cannot double-book.} Because SET NX is atomic, at most
-one replica holds the lock for a staff member at any time, and every
-write happens between a recheck and a release under that lock. A second
-replica can only enter after the first has written, so its recheck sees
-the slot as taken. Only bookings for the same staff member wait for each
-other; different staff are booked in parallel.
+The reason why double booking does not happen is due to the atomic
+nature of SET NX which ensures that only one replica can have the lock
+for a particular staff member at a given point of time. All writes are
+done within a recheck and release of the lock. Thus another replica will
+be able to acquire the lock only after the first one has performed the
+write and thus will see the slot as occupied during recheck. The locks
+for different staff members are acquired in parallel and only for the
+same staff member they are sequential.
 
-\textbf{When it can fail.} The guarantee holds while the holder renews
-its lease in time. With lease length L = 30 s and heartbeat interval h =
-10 s, a holder that pauses for P (a stalled process or network) keeps
-the lock only if P \textless{} L − h = 20 s. If a pause exceeds that,
-the lease expires, another replica can take the lock, recheck before the
-first one has written, and both write. A fencing token (a number that
-rises with every lock and is checked by the store) would close this gap;
-the job system cannot check one, so this is listed as a limitation.
+\textbf{Possible failure scenario.} This works as long as the lock owner
+refreshes its lease timely. In case of a delay of P (due to network or
+slow process) by the lock owner with lease length L = 30 s and heartbeat
+interval h = 10 s it will retain the lock only if P \textless{} L − h =
+20 s. Otherwise another replica will be able to get the lock, perform
+recheck before the first one has done its write and both will write. To
+fix this we need a fencing token (token which increases on each lock
+acquisition and is checked by the store) which is not possible in the
+job system. Hence this is a limitation.
 
-\textbf{Deadlock.} A booking that touches several staff members takes
-their locks in sorted order of staff id. With one global order there can
-be no cycle of replicas waiting for each other, so there is no deadlock;
-leases also release the locks of a crashed replica.
+\textbf{Deadlock.} The locks for multiple staff members involved in a
+booking are taken in sorted order of staff id. Since there is a single
+order for all locks there is no possibility of deadlock among replicas
+waiting for locks. Also leases ensure that locks of crashed replica are
+released.
 
-\textbf{Consistency and availability.} For bookings the design chooses
-consistency over availability: a booking waits for the lock rather than
-risk a double booking. For reads it chooses availability: each replica
-caches job system reads for 30 s, so it may offer a slot that was just
-taken, but the write always rechecks under the lock and never books it.
+\textbf{Availability vs consistency.} For booking operation consistency
+is preferred over availability since we wait for the lock instead of
+risking double booking. For reading operation availability is preferred
+since each replica caches reads from job system for 30 s and thus might
+provide a slot which has been recently booked. However the write
+operation will always recheck under the lock and hence will not book
+such slots.
 
 Table 8. Parts of the system in production
 
@@ -1212,22 +1227,22 @@ Median booking time (ms)
 200 & on & 0\% (0--16) & 1 & 3,453 \\
 \end{longtable}
 
-\textbf{Why the wait is long.} When using the lock there will be n
-simultaneous requests for the same person handled one at a time. So if a
-read/write operation takes t then the k-th request will have to wait
-approximately (k − 1)t and hence the median will wait approximately
-(n/2)t. For n=30 and t≈230 ms for 200 ms delay this gives 15 × 230 ≈3.45
-s which agrees with the observed value of 3,453 ms. Similarly for 100 ms
-it gives 15 × 133 ≈2.0 s compared with 1,918 ms observed. Normally there
-is at most one reservation in progress for a person at a time, so this
-will just be an uncontended lock round trip.
+\textbf{Why the wait is long.} With the lock there will be n
+simultaneous requests for the same person which will be processed
+sequentially. Thus if the read/write time is t then the k-th request
+will need to wait roughly (k − 1)t and thus the median will need to wait
+roughly (n/2)t. For n=30 and t≈230 ms for 200 ms delay this results in
+15 × 230 ≈3.45 s which matches the measured value of 3,453 ms. Likewise
+for 100 ms it results in 15 × 133 ≈2.0 s versus the measured 1,918 ms.
+Usually there is only one reservation going on for a person at a time
+therefore this will simply be an uncontended lock round trip.
 
-\textbf{Failover testing.} Catherine performed a failover test using a
-MacBook Pro (Docker Desktop with three replicas, nginx, redis and a mock
-model with response time of 300 ms). Five customers were chatting for 30
-s when app2 was killed at 8 s and restarted at 18 s.
+\textbf{Failover test.} Catherine did a failover test with a MacBook Pro
+(Docker Desktop with three replicas, nginx, redis and a mock model with
+response time of 300 ms). There were five customers chatting for 30 s
+and app2 was killed at 8 s and brought back up at 18 s.
 
-Table 16. Killing a replica during live traffic
+Table 16. Killing a replica in the middle of conversations
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
@@ -1251,14 +1266,15 @@ Conversations that lost a message
 130 & 130 (100\%) & 0 & 0 of 5 \\
 \end{longtable}
 
-app1 and app3 took over while app2 was down, because each conversation
-is in Redis and nginx skips a replica that fails; app2 received traffic
-again about 2 s after restarting.
+app2 was replaced by app1 and app3 while it was down as conversations
+are stored in Redis and nginx does not send requests to failed replicas.
+app2 got traffic again about 2 s after restart.
 
-\textbf{Scalability.} On the same setup, 100 concurrent customers
-chatted for 20 s with one replica and then with three.
+\textbf{Scalability test.} With the same configuration 100 concurrent
+customers chatted for 20 s first with one replica and then with three.
 
-Table 17. One replica against three, 100 concurrent customers for 20 s
+Table 17. Comparison of one replica versus three replicas for 100
+concurrent customers for 20 s
 
 \begin{longtable}[]{@{}llll@{}}
 \toprule\noalign{}
@@ -1275,73 +1291,72 @@ Errors & 0 & 0 & \\
 Replies per replica & 1,225 & about 660 each & evenly balanced \\
 \end{longtable}
 
-The improvement in throughput was 1.62× instead of 3× since all replicas
-were running on the same computer (CPU), same redis and same mock model
-server. According to Amdahl's law the speed up S = 1/((1−p)+p/N) where p
-is the fraction of the computation that can be done in parallel. For
-S=1.62 and N=3 we get p≈0.57 i.e., about 57\% of the computation was
-done in parallel. If they were run on different computers with
-replicated redis the fraction would be larger.
+The gain in throughput was 1.62× rather than 3× as all replicas were on
+the same machine (CPU), same redis and same mock model server. By
+Amdahl's law the speed up S = 1/((1−p)+p/N) where p is the portion of
+the computation that can be parallelized. For S=1.62 and N=3 we find
+p≈0.57 i.e., about 57\% of the computation was parallelized. This would
+be higher if they were on separate machines with replicated redis.
 
-\textbf{Previous experiment comparing rules in prompt vs rules in code.}
-A first experiment was done comparing the code owned design with a
-similar design but with rules specified in a long prompt. This was done
-on 10 hard cases twice. On two occasions the code owned design got
-Pass\^{}3 8/10 and 9/10 respectively whereas the prompt based design got
-7/10 and 9/10. The cost per conversation was about 24\% lower. The
-prompt based design had a price of ``three double power points'' as six
-in 3 of 30 conversations which the code owned design did not.
+\textbf{Comparison of previous experiment: rules in prompt versus rules
+in code.} A first experiment was done to compare the code owned design
+with a similar design but with rules given in a long prompt. This was
+done on 10 hard cases twice. The code owned design achieved Pass\^{}3
+8/10 and 9/10 respectively on two tries while the prompt based design
+achieved 7/10 and 9/10. The cost per conversation was about 24\% lower.
+The prompt based design had a price of ``three double power points'' as
+six in 3 of 30 conversations which the code owned design did not.
 
 \subsection{6.2 Comparison with the baseline study}
 
-\textbf{Comparison with previous work.} The most related paper is Reddy
-et al.~{[}14{]} who used code gates to improve the success rate of a
-budget model on τ²-bench airline from 29.6\% to 42.0\%. Another relevant
-work is PolicyGuard {[}15{]} which improves pass\^{}4 by 6 to 12 points.
-Since our base agent already works correctly in 96.9\% of the daily
-bookings at most three points can be improved and these results are not
-directly comparable due to differences in benchmark, domain and data.
-The contribution of this work is to provide information which is not
-covered by these papers namely errors in the responses of the agent,
-multi-server correctness and comparison with self checking within the
-same agent. Two novel results are that for daily bookings the error is
-more likely to be in the response of the agent than in the action and
-that self checking only the action can lead to worse responses than no
+\textbf{Comparison with other work.} The closest paper is Reddy et
+al.~{[}14{]} who improved the success rate of a budget model on τ²-bench
+airline using code gates from 29.6\% to 42.0\%. Another paper of
+interest is PolicyGuard {[}15{]} which improves pass\^{}4 by 6 to 12
+points. However, since our base agent is correct in 96.9\% of the daily
+bookings only at most three points can be improved and the results are
+not directly comparable. The value of this work is to give information
+not present in the above papers such as errors in the agent response,
+multi-server correctness and comparison with self checking in the same
+agent. Two new findings are that for daily bookings the error is more
+likely to be in the response of the agent than in the action and that
+self checking only the action may result in worse responses than no
 checking.
 
 \subsection{6.3 Implications}
 
-The layer roughly doubles the model cost of a conversation (\$0.0035 to
-\$0.0083, about \$2.40 per 500 conversations) and adds about 2.6 s per
-reply, almost all from model checks; the code checks are nearly free.
-For a small business this is cheap insurance against rare but costly
-errors. For anyone building agents that act for a business, the results
-imply three things: check what the agent says as well as what it does,
-do not rely on the agent's own model to check its actions, and use a
-shared lock as soon as more than one server handles bookings.
+The layer approximately doubles the model cost of a conversation
+(\$0.0035 to \$0.0083, about \$2.40 per 500 conversations) and takes
+about 2.6 s per reply (almost entirely due to model checks). The code
+checks are almost free. This is an affordable insurance for a small
+business for rare but expensive errors. For those developing agents that
+take actions for a business the implications are: check not only the
+action of the agent but also the response, do not use the model of the
+agent to check the action and use a shared lock if there is more than
+one server for bookings.
 
 \subsection{6.4 Limitations and threats to validity}
 
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Internal validity:} every setup ran on the same scenarios,
-  model and data, so differences come from the setup; 34 runs lost to
-  the provider's credit limit were excluded, and pairs were compared
-  only when both finished.
+  \textbf{Internal validity:} All experiments were performed on the same
+  scenarios, model and data thus any difference is due to the setup. 34
+  runs were discarded due to the credit limit of the provider. Only
+  pairs where both runs completed were compared.
 \item
-  \textbf{External validity:} one business type, re-enacted customers
-  whose car problems were mapped to electrical jobs, and one low cost
-  and one frontier model; results may differ for other businesses and
-  models.
+  \textbf{External validity:} single type of business, re-enacted
+  customers with car issues translated to electrical issues, single low
+  cost and frontier model. Other businesses and models could be
+  different.
 \item
-  \textbf{Construct validity:} unsafe actions and unverified claims are
-  scored by code; the ``not shown'' check matches day and hour only, and
-  agreement with human labels was not measured.
+  \textbf{Construct validity:} coding of unsafe actions and unverified
+  claims. The ``not shown'' validation is based on day and hour match
+  only. No validation against human labels.
 \item
-  \textbf{Conclusion validity:} 20 scenarios with two runs give low
-  statistical power, so differences such as 4/32 against 0/30 false
-  claims are not significant.
+  \textbf{Conclusion validity:} low statistical power due to 20
+  scenarios with two runs each. E.g. difference between 4/32 and 0/30
+  false claims is not significant.
 \end{itemize}
 
 \subsection{6.5 Testing approach}
@@ -1474,25 +1489,27 @@ the tests and experiment:
 
 \subsection{8.1 Conclusion}
 
-None of the 20 scenarios from real customers showed an unsafe booking so
-the theory about reduction in unsafe bookings with the layer could not
-be proven on this small sample. The effect of reducing false ``you are
-booked'' messages was seen with the layer and increasing with self
-checking. A low cost model gave same task success as a frontier model at
-14\% of the cost when using the layer. Without a shared lock although
-the check was done properly on each server all concurrent bookings
-succeeded. There was always one booking per test when using the lock.
-Checking time for the code is under a millisecond hence insignificant.
-Checking time for the model is seconds due to having to read real
-responses: just a wordlist will fail to catch 89\% of real yeses. The
-system continued to respond when one replica was killed (130 of 130
-messages) with three replicas and gave 1.62 times throughput of one
-replica. The difference with current guardrails is that the layer also
-checks what the agent says to the customer and works correctly across
-replicas. Future work: more tests to get significant differences
-including harder scenarios, different businesses (if possible with
-partners and real conversations), ablation study turning off one
-guardrail at a time, fencing tokens for the lock.
+None of the 20 scenarios from real customers were unsafe bookings and
+thus the hypothesis of reduction in unsafe bookings with the layer could
+not be verified from such small sample size. It was observed that the
+impact of fewer false ``you are booked'' messages can be achieved by the
+layer and that such messages were more frequent with self checking. Same
+task success rate as frontier model was obtained with low cost model
+with the layer at 14\% of the cost. Even though the check was performed
+correctly on each server without shared lock concurrent bookings were
+successful. With the lock there was always one booking per test. Time
+taken for checking the code is under a millisecond and therefore
+negligible. Time taken for checking the model is in seconds because it
+has to read actual responses: simple wordlist would miss 89\% of real
+yeses. The system remained responsive even after killing one replica
+(130 of 130 messages) with three replicas and had 1.62 times throughput
+compared to single replica. The main distinction from existing
+guardrails is that the layer validates what the agent replies to the
+customer and functions properly with multiple replicas. Future work:
+conduct more experiments to obtain meaningful results like more
+difficult scenarios, different business types (if feasible with partners
+and real dialogues), ablation study by disabling one guardrail at a
+time, fencing tokens for the lock etc.
 
 \section{9. References}
 
